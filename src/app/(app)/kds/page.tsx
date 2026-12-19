@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { num } from '@/lib/utils';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 import { isBlockedProfile } from '@/lib/feature-access';
 
@@ -108,7 +109,7 @@ export default function KitchenBoardPage() {
       if (fetchErr) throw fetchErr;
       setOrders((data || []) as KitchenOrder[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load kitchen orders.');
+      setError(friendlyError(err, "We couldn't load kitchen orders right now. Please try again.", 'KDS_LOAD'));
     } finally {
       setLoading(false);
     }
@@ -198,7 +199,7 @@ export default function KitchenBoardPage() {
         )
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update kitchen order status.');
+      setError(friendlyError(err, "We couldn't update this order's status. Please try again.", 'KDS_UPDATE'));
     } finally {
       setUpdatingId(null);
     }
@@ -317,7 +318,7 @@ export default function KitchenBoardPage() {
         activeOrders.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
             <ChefHat className="mx-auto h-10 w-10 text-zinc-300" />
-            <p className="mt-3 text-sm font-bold text-zinc-700">All active kitchen tickets are cleared</p>
+            <p className="mt-3 text-sm font-bold text-zinc-700">{MESSAGES.emptyKitchen}</p>
             <p className="mt-1 text-xs text-zinc-500">New lounge food orders sent to the kitchen will appear here.</p>
           </div>
         ) : (

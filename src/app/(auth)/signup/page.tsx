@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle2, Clock, Eye, EyeOff, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { DEPARTMENT_OPTIONS } from '@/lib/business-config';
 import { SIGNUP_ROLE_OPTIONS } from '@/lib/feature-access';
 
@@ -109,7 +110,7 @@ export default function StaffSignupPage() {
       });
       if (oauthErr) throw oauthErr;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start Google sign-in.');
+      setError(friendlyError(err, MESSAGES.googleSignInUnavailable, 'SIGNUP_GOOGLE'));
       setGoogleLoading(false);
     }
   }
@@ -163,7 +164,7 @@ export default function StaffSignupPage() {
       }
       setMessage(payload.message || 'Account created successfully.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account. Please try again.');
+      setError(friendlyError(err, "We couldn't create your account right now. Please try again.", 'SIGNUP_CREATE'));
     } finally {
       setLoading(false);
     }
@@ -207,7 +208,7 @@ export default function StaffSignupPage() {
         'Your staff access request has been submitted. Your account remains without elevated privileges until approved by an administrator.'
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to submit the staff access request.');
+      setError(friendlyError(err, "We couldn't submit your staff access request. Please try again.", 'SIGNUP_REQUEST'));
     } finally {
       setLoading(false);
     }
@@ -445,6 +446,7 @@ export default function StaffSignupPage() {
 
         <div className="auth-divider"><span>Already have an account?</span></div>
         <Link href="/login" className="auth-secondary-button">Back to Sign In</Link>
+        <p className="mt-4 text-center text-[11px] text-zinc-500">Your sign-in is protected and secure.</p>
       </section>
     </main>
   );

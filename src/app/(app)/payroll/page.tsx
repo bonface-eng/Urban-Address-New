@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Banknote, Download, Lock, Plus, RefreshCcw, Search, Wallet } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, fmtDate, num } from '@/lib/utils';
+import { friendlyError } from '@/lib/messages';
 import { ADMIN_STAFF_ROLES } from '@/lib/feature-access';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
@@ -107,7 +108,7 @@ export default function PayrollPage() {
       setJobs((jobsRes.data || []) as JobRow[]);
       setAdvances((advRes.data || []) as AdvanceRow[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load payroll data.');
+      setError(friendlyError(err, "We couldn't load payroll right now. Please try again.", 'PAYROLL_LOAD'));
     } finally {
       setLoading(false);
     }
@@ -218,7 +219,7 @@ export default function PayrollPage() {
       setAdvReason('');
       loadPayroll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to record salary advance.');
+      setError(friendlyError(err, "We couldn't record this salary advance. Please try again.", 'PAYROLL_ADVANCE'));
     } finally {
       setSavingAdv(false);
     }
@@ -235,7 +236,7 @@ export default function PayrollPage() {
           dark
         />
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-          Payroll financial records are protected by role-based access and Supabase RLS. Only SUPER ADMIN, ADMIN, or MANAGER accounts may access this module.
+          Payroll records are restricted to authorised management. Ask an administrator if you need access.
         </div>
       </div>
     );

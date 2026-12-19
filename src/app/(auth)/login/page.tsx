@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 
 type LoginMode = 'password' | 'pin';
 
@@ -43,7 +44,7 @@ function LoginForm() {
       router.replace(next);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.');
+      setError(friendlyError(err, MESSAGES.wrongLogin, 'LOGIN_PASSWORD'));
     } finally {
       setLoading(false);
     }
@@ -71,7 +72,7 @@ function LoginForm() {
       router.replace(payload.redirectTo || next);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'PIN sign-in failed. Please try again.');
+      setError(friendlyError(err, MESSAGES.pinInvalid, 'LOGIN_PIN'));
       setPin('');
     } finally {
       setLoading(false);
@@ -91,7 +92,7 @@ function LoginForm() {
       });
       if (oauthErr) throw oauthErr;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start Google sign-in.');
+      setError(friendlyError(err, MESSAGES.googleSignInUnavailable, 'LOGIN_GOOGLE'));
       setGoogleLoading(false);
     }
   }
@@ -224,6 +225,7 @@ function LoginForm() {
 
         <div className="auth-divider"><span>New staff member?</span></div>
         <Link href="/signup" className="auth-secondary-button">Create a staff account</Link>
+        <p className="mt-4 text-center text-[11px] text-zinc-500">Your sign-in is protected and secure.</p>
       </section>
     </main>
   );

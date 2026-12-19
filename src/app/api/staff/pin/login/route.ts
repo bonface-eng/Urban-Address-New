@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!isSupabaseAdminConfigured()) {
       return NextResponse.json(
-        { error: 'PIN sign-in requires server configuration. Please sign in with email and password.' },
+        { error: 'Quick PIN sign-in is unavailable right now. Please sign in with your email and password.' },
         { status: 503 }
       );
     }
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     const tokenHash = linkData?.properties?.hashed_token;
     if (linkError || !tokenHash || linkData?.user?.id !== profile.id) {
       return NextResponse.json(
-        { error: 'PIN verified, but a secure session could not be established. Use email and password.' },
+        { error: 'We signed you in, but something interrupted the session. Please use your email and password.' },
         { status: 503 }
       );
     }
@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
     if (sessionError || !sessionData.user || sessionData.user.id !== profile.id || !sessionData.session) {
       await sessionClient.auth.signOut().catch(() => undefined);
       return NextResponse.json(
-        { error: 'PIN verified, but session exchange failed. Use email and password.' },
+        { error: 'We verified your PIN, but couldn\'t finish signing you in. Please use your email and password.' },
         { status: 503 }
       );
     }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Building2, ExternalLink, Lock, MapPin, Pencil, Phone, Plus, Search, Star } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type BranchLocation = {
@@ -91,7 +92,7 @@ export default function BranchesPage() {
       if (fetchErr) throw fetchErr;
       setBranches((data || []) as BranchRow[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load branches.');
+      setError(friendlyError(err, "We couldn't load branches right now. Please try again.", 'BRANCHES_LOAD'));
     } finally {
       setLoading(false);
     }
@@ -207,7 +208,7 @@ export default function BranchesPage() {
       resetForm();
       loadBranches();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save branch record.');
+      setError(friendlyError(err, "We couldn't save this branch. Please check your entries and try again.", 'BRANCHES_SAVE'));
     } finally {
       setSaving(false);
     }
@@ -224,7 +225,7 @@ export default function BranchesPage() {
       setNotice('Primary branch updated.');
       loadBranches();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update primary branch.');
+      setError(friendlyError(err, "We couldn't update the main branch right now.", 'BRANCHES_PRIMARY'));
     }
   }
 
@@ -245,7 +246,7 @@ export default function BranchesPage() {
       setNotice(`Branch "${branch.name}" ${branch.status === 'ACTIVE' ? 'deactivated' : 'activated'}.`);
       loadBranches();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to change branch status.');
+      setError(friendlyError(err, "We couldn't update this branch's status. Please try again.", 'BRANCHES_STATUS'));
     }
   }
 
@@ -298,7 +299,7 @@ export default function BranchesPage() {
             <div className="space-y-3">{[...Array(2)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-zinc-100" />)}</div>
           ) : visibleBranches.length === 0 ? (
             <div className="rounded-xl border border-dashed border-zinc-300 px-5 py-12 text-center text-sm text-zinc-500">
-              No branch records found.
+              {MESSAGES.emptyBranches}
             </div>
           ) : (
             <div className="space-y-3">
@@ -373,7 +374,7 @@ export default function BranchesPage() {
               <Lock className="h-8 w-8 text-[#FF6A00]" />
               <p className="mt-3 text-sm font-bold text-zinc-900">Read-Only Branch View</p>
               <p className="mt-1 text-xs text-zinc-600">
-                Creating or updating branch records requires Super Admin privileges enforced by Supabase RLS.
+                Creating or updating branch records requires Super Admin access.
               </p>
             </div>
           ) : (

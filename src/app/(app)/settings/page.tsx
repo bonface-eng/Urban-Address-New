@@ -11,6 +11,7 @@ import {
   UserCog,
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { PageHeader } from '@/components/ui/page-header';
 
 type ProfileState = {
@@ -71,7 +72,7 @@ export default function ProfileSettingsPage() {
         .maybeSingle();
       if (!active) return;
       if (error) {
-        setMsg({ type: 'err', text: error.message });
+        setMsg({ type: 'err', text: friendlyError(error, "We couldn't load your profile right now. Please refresh.", 'SETTINGS_LOAD') });
       } else if (data) {
         const p: ProfileState = {
           id: data.id,
@@ -140,7 +141,7 @@ export default function ProfileSettingsPage() {
       });
       setMsg({ type: 'ok', text: 'Profile details updated successfully.' });
     } catch (err) {
-      setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Unable to save profile.' });
+      setMsg({ type: 'err', text: friendlyError(err, "We couldn't save your profile. Please try again.", 'SETTINGS_SAVE') });
     } finally {
       setSavingProfile(false);
     }
@@ -165,7 +166,7 @@ export default function ProfileSettingsPage() {
       setConfirmPassword('');
       setMsg({ type: 'ok', text: 'Password updated successfully.' });
     } catch (err) {
-      setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Unable to change password.' });
+      setMsg({ type: 'err', text: friendlyError(err, "We couldn't update your password. Please try again.", 'SETTINGS_PASSWORD') });
     } finally {
       setSavingPassword(false);
     }
@@ -196,7 +197,7 @@ export default function ProfileSettingsPage() {
       setConfirmPin('');
       setMsg({ type: 'ok', text: payload.message || 'Your staff PIN has been configured securely.' });
     } catch (err) {
-      setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Unable to save PIN.' });
+      setMsg({ type: 'err', text: friendlyError(err, MESSAGES.pinUnavailable, 'SETTINGS_PIN_SAVE') });
     } finally {
       setSavingPin(false);
     }
@@ -212,7 +213,7 @@ export default function ProfileSettingsPage() {
       setProfile((p) => (p ? { ...p, has_pin: false } : p));
       setMsg({ type: 'ok', text: payload.message || 'Staff PIN removed.' });
     } catch (err) {
-      setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Unable to remove PIN.' });
+      setMsg({ type: 'err', text: friendlyError(err, "We couldn't remove your PIN right now. Please try again.", 'SETTINGS_PIN_REMOVE') });
     } finally {
       setSavingPin(false);
     }
@@ -359,7 +360,7 @@ export default function ProfileSettingsPage() {
                 </span>
               </div>
               <p className="mt-2 text-xs leading-5 text-zinc-600">
-                Set a 4 to 6 digit numeric PIN for quick staff sign-in alongside email and password. PINs are hashed with salted <code className="rounded bg-white px-1 py-0.5 text-[#C2410C] ring-1 ring-[#FFEDD5]">scrypt</code> on the server and never stored in plaintext.
+                Set a 4 to 6 digit numeric PIN for quick sign-in alongside your email and password. Your PIN is securely protected and never stored as plain text.
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">

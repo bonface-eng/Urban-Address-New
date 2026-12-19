@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
@@ -61,7 +62,7 @@ export default function LoungePOS() {
         .eq('unit', 'LOUNGE')
         .order('name');
       if (!mounted) return;
-      if (error) setMsg({ type: 'err', text: error.message });
+      if (error) setMsg({ type: 'err', text: friendlyError(error, "We couldn't load lounge items right now. Please refresh.", 'LOUNGE_PRODUCTS_LOAD') });
       setProducts((data || []) as Product[]);
       setLoading(false);
     })();
@@ -118,7 +119,7 @@ export default function LoungePOS() {
       .eq('type', 'LOUNGE')
       .order('timestamp_ms', { ascending: false })
       .limit(50);
-    if (error) { setMsg({ type: 'err', text: error.message }); return; }
+    if (error) { setMsg({ type: 'err', text: friendlyError(error, "We couldn't load saved bills right now.", 'LOUNGE_HELD_LOAD') }); return; }
     setHeldBills((data || []) as HeldBill[]);
     setShowHeld(true);
   }
@@ -188,7 +189,7 @@ export default function LoungePOS() {
       clearCart();
       setMsg({ type: 'ok', text: `Bill held (${orderId.slice(0, 8)}).` });
     } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to hold bill.' });
+      setMsg({ type: 'err', text: friendlyError(e, "We couldn't save this bill. Please try again.", 'LOUNGE_HOLD') });
     } finally {
       setHoldBusy(false);
     }
@@ -204,7 +205,7 @@ export default function LoungePOS() {
       setKitchenSent(true);
       setMsg({ type: 'ok', text: kitchenSent ? `Kitchen order updated (${orderId.slice(0, 8)}).` : `Sent to kitchen (${orderId.slice(0, 8)}). Bill is still unpaid and recallable.` });
     } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to send to kitchen.' });
+      setMsg({ type: 'err', text: friendlyError(e, "We couldn't send this order to the kitchen. Please try again.", 'LOUNGE_KITCHEN') });
     } finally {
       setKitchenBusy(false);
     }
@@ -219,7 +220,7 @@ export default function LoungePOS() {
     for (const line of cart) {
       if (line.trackStock === false) continue;
       const { data: inv, error: invErr } = await supabase.from('inventory').select('stock_level,track_stock,name').eq('id', line.productId).maybeSingle();
-      if (invErr) { setMsg({ type: 'err', text: invErr.message }); return; }
+      if (invErr) { setMsg({ type: 'err', text: friendlyError(invErr, "We couldn't check stock availability right now. Please try again.", 'LOUNGE_STOCK_CHECK') }); return; }
       if (inv && inv.track_stock !== false && num(inv.stock_level) < num(line.quantity)) {
         setMsg({ type: 'err', text: `Insufficient stock for ${line.name}. Available: ${num(inv.stock_level)}` });
         return;
@@ -300,7 +301,7 @@ export default function LoungePOS() {
       clearCart();
       resetOrderState();
     } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' });
+      setMsg({ type: 'err', text: friendlyError(e, "We couldn't complete this sale. Please try again.", 'LOUNGE_CHECKOUT') });
     } finally {
       saleInFlightRef.current = false;
       setBusy(false);
@@ -312,7 +313,7 @@ export default function LoungePOS() {
     setReceiptHistory(markReceiptReprinted('LOUNGE', key));
     setReceipt({ ...entry, isReprint: true });
     setShowReprint(false);
-    setMsg({ type: 'ok', text: `Opened reprint copy for ${key}. No duplicate order or stock deduction created.` });
+    setMsg({ type: 'ok', text: MESSAGES.receiptReprint });
   }
 
   const cartPanel = (

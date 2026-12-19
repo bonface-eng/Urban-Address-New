@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC_PATHS = new Set(['/login', '/login/', '/signup', '/signup/']);
+const PUBLIC_PATHS = new Set(['/', '/login', '/login/', '/signup', '/signup/', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest']);
 const PUBLIC_API_PREFIXES = ['/api/auth/callback', '/api/auth/signup', '/api/staff/pin/login'];
 
 export async function middleware(request: NextRequest) {

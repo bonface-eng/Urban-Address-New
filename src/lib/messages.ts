@@ -36,6 +36,13 @@ export const MESSAGES = {
   saleCompleted: 'Sale completed. Thank you!',
   sentToKitchen: 'Bill sent to the kitchen.',
   billHeld: 'Bill saved. You can recall it any time.',
+  billUpdated: 'Saved bill updated.',
+  heldBillCleared: 'Held bill cleared.',
+  heldBillClearFailed: "We couldn't clear this bill. Please try again.",
+  heldBillClearDenied: "You don't have permission to clear this bill.",
+  heldBillClearPendingSetup:
+    "Clearing held bills isn't enabled yet. Please ask an administrator to finish setup.",
+  heldBillAlreadyPaid: "This bill has already been paid and can't be cleared.",
   receiptReprint: 'Duplicate copy opened. No new sale was created.',
   profileSaved: 'Your profile details were updated.',
   passwordUpdated: 'Your password has been updated.',

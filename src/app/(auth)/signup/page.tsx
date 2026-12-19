@@ -179,7 +179,7 @@ export default function StaffSignupPage() {
         )}
 
         <div className="auth-divider"><span>Already have an account?</span></div>
-        <Link href="/login" className="auth-secondary-button" onClick={() => { if (hasSession) router.push('/dashboard'); }}>Back to Sign In</Link>
+        <Link href="/login" className="auth-secondary-button">Back to Sign In</Link>
       </section>
     </main>
   );

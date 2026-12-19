@@ -239,7 +239,7 @@ export default function DashboardPage() {
           )}
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <Card>
+            <Card className="min-w-0">
               <CardHeader><CardTitle>Recent Transactions</CardTitle></CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
@@ -264,7 +264,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="min-w-0">
               <CardHeader><CardTitle>Low Stock Items</CardTitle></CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">

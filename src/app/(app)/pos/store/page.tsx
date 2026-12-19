@@ -1,218 +1,161 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { History, Plus, Printer, ShieldCheck, ShoppingBag, X } from 'lucide-react';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
+import { generateReceiptNumber } from '@/lib/business-config';
+import type { ReceiptData } from '@/lib/receipt-utils';
+import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
 import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
-import { PauseCircle, Printer, Search, ShoppingBag } from 'lucide-react';
+import { ReceiptPreview } from '@/components/pos/receipt-preview';
+import { PageHeader } from '@/components/ui/page-header';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
-type Product = { id: string; name: string; category: string; price: number; stock_level: number; unit: string; department: string | null; track_stock: boolean; barcode: string | null };
-type HeldBill = { id: string; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; discount: number | null; customer_name: string | null; payment_method: string | null };
-
+/**
+ * Retail Shop POS (Phase 2 #8 + Phase 11).
+ *
+ * Live Supabase `inventory` and `orders` selling workflows have been removed from this page.
+ * Receipt generation, 58mm/80mm thermal printing, TXT export, M-Pesa ref capture, and
+ * duplicate-free reprinting are fully restored using local session state.
+ */
 export default function StorePOS() {
-  const supabase = getSupabaseBrowserClient();
-  const [products, setProducts] = useState<Product[]>([]);
+  const [cashierName, setCashierName] = useState('Staff');
   const [cart, setCart] = useState<CartLine[]>([]);
-  const [q, setQ] = useState('');
+  const [itemName, setItemName] = useState('');
+  const [itemCategory, setItemCategory] = useState('Retail');
+  const [itemPrice, setItemPrice] = useState('');
+  const [itemQty, setItemQty] = useState('1');
+
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
-  const [cashTendered, setCashTendered] = useState<number>(0);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [holdBusy, setHoldBusy] = useState(false);
+  const [paymentRef, setPaymentRef] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [cashTendered, setCashTendered] = useState(0);
+
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [history, setHistory] = useState<ReceiptData[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [receipt, setReceipt] = useState<any>(null);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [cashierName, setCashierName] = useState<string>('Staff');
-  const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
-  const [showHeld, setShowHeld] = useState(false);
-  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const checkoutLockRef = useRef(false);
 
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setUserId(user.id);
-        const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
-        if (profile?.display_name) setCashierName(profile.display_name);
-      }
-      const { data, error } = await supabase
-        .from('inventory')
-        .select('id,name,category,price,stock_level,unit,department,track_stock,barcode')
-        .eq('archived', false)
-        .eq('unit', 'STORE')
-        .order('name');
-      if (!mounted) return;
-      if (error) setMsg({ type: 'err', text: error.message });
-      setProducts((data || []) as Product[]);
-      setLoading(false);
-    })();
-    return () => { mounted = false; };
-  }, [supabase]);
-
-  const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    return products.filter(p => !term || `${p.name} ${p.category} ${p.barcode || ''}`.toLowerCase().includes(term));
-  }, [products, q]);
+    setHistory(loadReceiptHistory('STORE'));
+    const supabase = getSupabaseBrowserClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user?.user_metadata?.full_name) setCashierName(String(user.user_metadata.full_name));
+      else if (user?.email) setCashierName(user.email.split('@')[0]);
+    });
+  }, []);
 
   const totals = useMemo(() => cartTotal(cart, discount), [cart, discount]);
   const changeDue = paymentMethod === 'CASH' ? Math.max(0, num(cashTendered) - totals.total) : 0;
   const cartCount = useMemo(() => cart.reduce((s, l) => s + l.quantity, 0), [cart]);
 
-  function addProduct(p: Product) {
-    setCart(prev => {
-      const found = prev.find(l => l.productId === p.id);
-      const nextQty = (found?.quantity || 0) + 1;
-      if (p.track_stock !== false && nextQty > num(p.stock_level)) {
-        setMsg({ type: 'err', text: `Insufficient stock for ${p.name}. Available: ${num(p.stock_level)}` });
-        return prev;
-      }
-      if (found) return prev.map(l => l.productId === p.id ? { ...l, quantity: nextQty } : l);
-      return [...prev, { productId: p.id, name: p.name, price: num(p.price), quantity: 1, category: p.category, department: p.department, trackStock: p.track_stock !== false, stockLevel: num(p.stock_level) }];
+  function addCustomItem(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanName = itemName.trim();
+    const price = num(itemPrice);
+    const qty = Math.max(1, num(itemQty, 1));
+    if (!cleanName || price <= 0) {
+      setMsg({ type: 'err', text: 'Enter a valid item name and unit price greater than 0.' });
+      return;
+    }
+    setCart((prev) => [
+      ...prev,
+      {
+        productId: makeId(),
+        name: cleanName,
+        price,
+        quantity: qty,
+        category: itemCategory.trim() || 'Retail',
+        department: 'STORE',
+        trackStock: false,
+      },
+    ]);
+    setItemName('');
+    setItemPrice('');
+    setItemQty('1');
+    setMsg(null);
+  }
+
+  function updateQty(id: string, delta: number) {
+    setCart((prev) => prev.map((l) => (l.productId === id ? { ...l, quantity: l.quantity + delta } : l)).filter((l) => l.quantity > 0));
+  }
+  function removeLine(id: string) { setCart((prev) => prev.filter((l) => l.productId !== id)); }
+  function undoRemove(line: CartLine, index: number) {
+    setCart((prev) => {
+      const next = [...prev];
+      next.splice(Math.min(index, next.length), 0, line);
+      return next;
     });
   }
-  function updateQty(id: string, delta: number) { setCart(prev => prev.map(l => l.productId === id ? { ...l, quantity: l.quantity + delta } : l).filter(l => l.quantity > 0)); }
-  function removeLine(id: string) { setCart(prev => prev.filter(l => l.productId !== id)); }
-  function undoRemove(line: CartLine, index: number) { setCart(prev => { const next = [...prev]; next.splice(Math.min(index, next.length), 0, line); return next; }); }
-  function clear() { setCart([]); setDiscount(0); setCashTendered(0); setMsg(null); }
-
-  function buildItems(status: 'DRAFT' | 'COMMITTED') {
-    return cart.map(l => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category, department: l.department || 'STORE', status }));
+  function clear() {
+    setCart([]);
+    setDiscount(0);
+    setCashTendered(0);
+    setPaymentRef('');
+    setCustomerName('');
+    setMsg(null);
   }
 
-  async function loadHeld() {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('id,total,timestamp_ms,created_at,items,discount,customer_name,payment_method')
-      .eq('status', 'PENDING')
-      .eq('type', 'STORE')
-      .order('timestamp_ms', { ascending: false })
-      .limit(50);
-    if (error) { setMsg({ type: 'err', text: error.message }); return; }
-    setHeldBills((data || []) as HeldBill[]);
-    setShowHeld(true);
-  }
-
-  function recallBill(order: HeldBill) {
-    const items = Array.isArray(order.items) ? (order.items as any[]) : [];
-    setCart(items.map((it: any) => ({
-      productId: String(it.productId || it.id || ''),
-      name: String(it.name || 'Item'),
-      price: num(it.price),
-      quantity: Math.max(1, num(it.quantity, 1)),
-      category: String(it.category || 'General'),
-      department: it.department || 'STORE',
-      trackStock: true,
-    })));
-    setDiscount(num(order.discount));
-    setPaymentMethod(order.payment_method || 'CASH');
-    setEditingOrderId(order.id);
-    setShowHeld(false);
-    setMsg({ type: 'ok', text: `Recalled bill ${String(order.id).slice(0, 8)}. Completing checkout will update this same order.` });
-  }
-
-  async function holdBill() {
-    if (cart.length === 0 || busy || holdBusy) return;
-    setHoldBusy(true); setMsg(null);
-    try {
-      const now = Date.now();
-      const payload = {
-        type: 'STORE',
-        department: 'STORE',
-        status: 'PENDING',
-        total: totals.total,
-        discount: totals.discount,
-        payment_method: paymentMethod,
-        cashier_id: userId,
-        cashier_name: cashierName,
-        timestamp_ms: now,
-        updated_at_ms: now,
-        items: buildItems('DRAFT'),
-      };
-      if (editingOrderId) {
-        const { error } = await supabase.from('orders').update(payload).eq('id', editingOrderId).eq('status', 'PENDING');
-        if (error) throw error;
-        setMsg({ type: 'ok', text: `Held bill updated (${editingOrderId.slice(0, 8)}).` });
-      } else {
-        const orderId = makeId();
-        const { error } = await supabase.from('orders').insert({ id: orderId, ...payload, created_at: new Date(now).toISOString() });
-        if (error) throw error;
-        setMsg({ type: 'ok', text: `Bill held (${orderId.slice(0, 8)}).` });
-      }
-      setEditingOrderId(null);
-      clear();
-    } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to hold bill.' });
-    } finally {
-      setHoldBusy(false);
+  function generateReceipt() {
+    if (cart.length === 0 || checkoutLockRef.current) return;
+    if (paymentMethod === 'CASH' && num(cashTendered) < totals.total) {
+      setMsg({ type: 'err', text: 'Cash tendered is less than the total due.' });
+      return;
     }
-  }
-
-  async function completeSale() {
-    if (cart.length === 0 || busy || holdBusy) return;
-    if (paymentMethod === 'CASH' && num(cashTendered) < totals.total) { setMsg({ type: 'err', text: 'Cash tendered is less than total.' }); return; }
-    // Stock check
-    for (const line of cart) {
-      if (line.trackStock === false) continue;
-      const { data: inv, error: invErr } = await supabase.from('inventory').select('stock_level,track_stock,name').eq('id', line.productId).maybeSingle();
-      if (invErr) { setMsg({ type: 'err', text: invErr.message }); return; }
-      if (inv && inv.track_stock !== false && num(inv.stock_level) < num(line.quantity)) {
-        setMsg({ type: 'err', text: `Insufficient stock for ${line.name}. Available: ${num(inv.stock_level)}` });
-        return;
-      }
+    if (paymentMethod === 'MPESA' && !paymentRef.trim()) {
+      setMsg({ type: 'err', text: 'Enter the M-Pesa transaction reference code.' });
+      return;
     }
-    setBusy(true); setMsg(null);
+
+    checkoutLockRef.current = true;
     try {
+      const id = makeId();
       const now = Date.now();
-      const orderPayload = {
+      const receiptNumber = generateReceiptNumber('STORE', id);
+      const nextReceipt: ReceiptData = {
+        id,
+        receiptNumber,
         type: 'STORE',
-        department: 'STORE',
         status: 'PAID',
-        total: totals.total,
+        items: cart.map((l) => ({
+          productId: l.productId,
+          name: l.name,
+          price: l.price,
+          quantity: l.quantity,
+          category: l.category,
+        })),
+        subtotal: totals.subtotal,
         discount: totals.discount,
-        payment_method: paymentMethod,
-        cashier_id: userId,
-        cashier_name: cashierName,
-        timestamp_ms: now,
-        paid_at: now,
-        updated_at_ms: now,
-        cash_tendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
-        change_due: paymentMethod === 'CASH' ? changeDue : null,
-        payment_status: 'PAID',
-        items: buildItems('COMMITTED'),
+        total: totals.total,
+        paymentMethod,
+        paymentRef: paymentRef.trim() || null,
+        cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
+        changeDue: paymentMethod === 'CASH' ? changeDue : null,
+        balanceDue: 0,
+        cashierName,
+        customerName: customerName.trim() || null,
+        timestamp: now,
+        isReprint: false,
       };
-      let orderId = editingOrderId;
-      if (editingOrderId) {
-        const { error } = await supabase.from('orders').update(orderPayload).eq('id', editingOrderId).eq('status', 'PENDING');
-        if (error) throw error;
-      } else {
-        orderId = makeId();
-        const { error } = await supabase.from('orders').insert({ id: orderId, ...orderPayload, created_at: new Date(now).toISOString() });
-        if (error) throw error;
-      }
-
-      for (const line of cart) {
-        if (line.trackStock === false) continue;
-        const { data: inv } = await supabase.from('inventory').select('stock_level,track_stock').eq('id', line.productId).maybeSingle();
-        if (inv && inv.track_stock !== false) {
-          const newLevel = num(inv.stock_level) - num(line.quantity);
-          await supabase.from('inventory').update({ stock_level: newLevel, updated_at_ms: Date.now() }).eq('id', line.productId);
-        }
-      }
-
-      setReceipt({ id: orderId, ...orderPayload, items: cart, createdAt: new Date(now).toLocaleString('en-KE') });
-      setMsg({ type: 'ok', text: `Sale completed. Receipt ${String(orderId).slice(0, 8)}.` });
-      setEditingOrderId(null);
-      setCart([]); setDiscount(0); setCashTendered(0);
-    } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' });
+      setReceipt(nextReceipt);
+      setHistory(saveReceiptToHistory('STORE', nextReceipt));
+      setMsg({ type: 'ok', text: `Receipt ${receiptNumber} generated (local session — no live Supabase inventory/orders written).` });
+      clear();
     } finally {
-      setBusy(false);
+      checkoutLockRef.current = false;
     }
+  }
+
+  function handleReprint(entry: ReceiptData) {
+    const id = entry.receiptNumber || entry.id;
+    setHistory(markReceiptReprinted('STORE', id));
+    setReceipt({ ...entry, isReprint: true });
+    setShowHistory(false);
+    setMsg({ type: 'ok', text: `Opened duplicate reprint copy for ${id}. No duplicate transaction created.` });
   }
 
   const cartPanel = (
@@ -225,137 +168,178 @@ export default function StorePOS() {
         onQtyChange={updateQty}
         onRemove={removeLine}
         onUndoRemove={undoRemove}
-        onClear={() => clear()}
-        onHold={holdBill}
-        onCheckout={completeSale}
-        holdLabel={editingOrderId ? 'Update Hold' : 'Hold'}
-        checkoutLabel="Checkout"
-        holdLoading={holdBusy}
-        checkoutLoading={busy}
+        onClear={clear}
+        onCheckout={generateReceipt}
+        checkoutLabel="Issue Receipt"
         checkoutDisabled={cart.length === 0}
-        checkoutDisabledReason={cart.length === 0 ? 'Add items to the cart to continue.' : undefined}
-        ariaLabel="Retail shop checkout cart"
+        checkoutDisabledReason={cart.length === 0 ? 'Add items to generate a receipt.' : undefined}
+        ariaLabel="Retail shop receipt cart"
       >
         <div className="space-y-3">
-          <label className="block text-xs font-medium text-zinc-700">Discount (KES)
-            <input type="number" min={0} value={discount} onChange={e => setDiscount(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          <label className="block text-xs font-semibold text-zinc-700">
+            Customer Name (optional)
+            <input
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Walk-in customer"
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+            />
           </label>
-          <label className="block text-xs font-medium text-zinc-700">Payment method
-            <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+          <label className="block text-xs font-semibold text-zinc-700">
+            Discount (KES)
+            <input
+              type="number"
+              min={0}
+              value={discount}
+              onChange={(e) => setDiscount(num(e.target.value))}
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-zinc-700">
+            Payment Method
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF7000]"
+            >
               <option value="CASH">Cash</option>
               <option value="MPESA">M-Pesa</option>
               <option value="CARD">Card</option>
               <option value="MOBILE">Mobile</option>
             </select>
           </label>
+          {paymentMethod === 'MPESA' && (
+            <label className="block text-xs font-semibold text-zinc-700">
+              M-Pesa Transaction Reference
+              <input
+                value={paymentRef}
+                onChange={(e) => setPaymentRef(e.target.value.toUpperCase())}
+                placeholder="e.g. SKJ48X9P21"
+                className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 font-mono text-sm uppercase outline-none focus:border-[#FF7000]"
+              />
+            </label>
+          )}
           {paymentMethod === 'CASH' && (
-            <label className="block text-xs font-medium text-zinc-700">Cash tendered
-              <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
-              <span className="mt-1 block text-[11px] text-zinc-500">Change: <span className="font-medium tabular-nums text-zinc-700">{fmtKES(changeDue)}</span></span>
+            <label className="block text-xs font-semibold text-zinc-700">
+              Cash Tendered (KES)
+              <input
+                type="number"
+                min={0}
+                value={cashTendered}
+                onChange={(e) => setCashTendered(num(e.target.value))}
+                className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+              />
+              <span className="mt-1 block text-[11px] text-zinc-500">
+                Change: <strong className="tabular-nums text-zinc-800">{fmtKES(changeDue)}</strong>
+              </span>
             </label>
           )}
         </div>
       </CheckoutCart>
 
       {receipt && (
-        <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-            <h3 className="text-sm font-semibold text-zinc-900">Receipt</h3>
-            <button onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><Printer className="h-3.5 w-3.5" /> Print</button>
-          </div>
-          <div className="p-4">
-            <div id="print-root" className="space-y-2 text-sm">
-              <div className="text-center"><p className="font-bold">URBAN AUTO EXPRESS</p><p className="text-xs text-zinc-500">Retail Shop Receipt</p></div>
-              <div className="border-t border-dashed border-zinc-300 pt-2 text-xs text-zinc-600">
-                <p>Receipt: {String(receipt.id).slice(0, 8)}</p>
-                <p>Date: {receipt.createdAt}</p>
-                <p>Cashier: {receipt.cashier_name}</p>
-                <p>Payment: {receipt.payment_method}</p>
-              </div>
-              <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1">
-                {receipt.items.map((l: CartLine) => (<div key={l.productId} className="flex justify-between text-xs"><span>{l.name} x{l.quantity}</span><span className="tabular-nums">{fmtKES(l.price * l.quantity)}</span></div>))}
-              </div>
-              <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1 text-xs">
-                <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{fmtKES(cartTotal(receipt.items).subtotal)}</span></div>
-                <div className="flex justify-between"><span>Discount</span><span className="tabular-nums">{fmtKES(num(receipt.discount))}</span></div>
-                <div className="flex justify-between font-bold text-sm"><span>Total</span><span className="tabular-nums">{fmtKES(num(receipt.total))}</span></div>
-                {receipt.payment_method === 'CASH' && <><div className="flex justify-between"><span>Cash</span><span className="tabular-nums">{fmtKES(num(receipt.cash_tendered))}</span></div><div className="flex justify-between"><span>Change</span><span className="tabular-nums">{fmtKES(num(receipt.change_due))}</span></div></>}
-              </div>
-              <p className="pt-2 text-center text-[11px] text-zinc-500">Thank you for your business.</p>
-            </div>
-          </div>
-        </div>
+        <ReceiptPreview
+          data={receipt}
+          onClose={() => setReceipt(null)}
+        />
       )}
     </div>
   );
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-sm">
-              <ShoppingBag className="h-7 w-7" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Operations</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">Retail Shop POS</h1>
-              <p className="mt-1 text-sm text-zinc-500">Sell retail products using live Supabase inventory and orders.</p>
-            </div>
-          </div>
-          <button type="button" onClick={loadHeld} className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-            <PauseCircle className="h-4 w-4 text-zinc-500" />
-            Recall Bill
+      <PageHeader
+        eyebrow="Operations · Receipt Terminal"
+        title="Retail Shop POS"
+        description="Live Supabase inventory and order workflows have been removed from Retail POS. Issue local retail receipts with full 58mm/80mm thermal printing and duplicate-free reprinting."
+        icon={ShoppingBag}
+        dark
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowHistory(true)}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800"
+          >
+            <History className="h-4 w-4 text-[#FF7000]" />
+            Reprint Receipts ({history.length})
           </button>
+        }
+      />
+
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-950 px-5 py-3.5 text-xs text-zinc-300">
+        <div className="flex items-start gap-2.5">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7000]" />
+          <p>
+            <strong className="text-white">Offline / Receipt-Only Mode:</strong> Zero queries are sent to Supabase <code className="text-orange-300">inventory</code> or <code className="text-orange-300">orders</code>. Historical store records in the database remain completely untouched.
+          </p>
         </div>
       </div>
 
-      {msg && <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
+      {msg && (
+        <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+          {msg.text}
+        </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-100 p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Catalogue</p>
-                <h2 className="mt-1 text-lg font-bold text-zinc-900">Products</h2>
-              </div>
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, barcode..." className="h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
-              </div>
+        <form onSubmit={addCustomItem} className="h-fit space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF7000]">Manual Line Entry</p>
+            <h2 className="mt-0.5 text-lg font-bold text-zinc-900">Add Retail Item to Receipt</h2>
+            <p className="mt-1 text-xs text-zinc-500">Enter item details directly to build a thermal retail receipt.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-xs font-semibold text-zinc-700 sm:col-span-2">
+              Product / Accessory Name *
+              <input
+                required
+                value={itemName}
+                onChange={(e) => setItemName(e.target.value)}
+                placeholder="e.g. Car Air Freshener, Microfibre Cloth"
+                className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-zinc-700">
+              Category
+              <input
+                value={itemCategory}
+                onChange={(e) => setItemCategory(e.target.value)}
+                className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-xs font-semibold text-zinc-700">
+                Unit Price (KES) *
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={itemPrice}
+                  onChange={(e) => setItemPrice(e.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                />
+              </label>
+              <label className="block text-xs font-semibold text-zinc-700">
+                Quantity *
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  value={itemQty}
+                  onChange={(e) => setItemQty(e.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                />
+              </label>
             </div>
           </div>
-          <div className="p-5">
-            {loading ? (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}</div>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map(p => {
-                  const out = p.track_stock !== false && num(p.stock_level) <= 0;
-                  return (
-                    <button key={p.id} type="button" onClick={() => !out && addProduct(p)} disabled={out} className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${out ? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200 bg-white hover:border-[#F97316]/40 hover:shadow-sm'}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-zinc-900">{p.name}</p>
-                          <p className="mt-0.5 text-[11px] uppercase tracking-[0.04em] text-zinc-500">{p.category}</p>
-                        </div>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${out ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{out ? 'Out' : `${num(p.stock_level)}`}</span>
-                      </div>
-                      <p className="mt-4 text-base font-bold tabular-nums text-[#F97316]">{fmtKES(num(p.price))}</p>
-                    </button>
-                  );
-                })}
-                {filtered.length === 0 && (
-                  <div className="col-span-full rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-10 text-center">
-                    <p className="text-sm font-medium text-zinc-700">No products found</p>
-                    <p className="mt-1 text-xs text-zinc-500">Try a different search term.</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+          <button
+            type="submit"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800"
+          >
+            <Plus className="h-4 w-4 text-[#FF7000]" /> Add to Receipt
+          </button>
+        </form>
 
         <div className="xl:sticky xl:top-20 xl:self-start">
           <PosCartDrawer itemCount={cartCount} total={totals.total}>
@@ -364,40 +348,43 @@ export default function StorePOS() {
         </div>
       </div>
 
-      {showHeld && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Recall held store bills">
-          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
+      {showHistory && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Reprint retail receipts">
+          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
               <div>
-                <h3 className="font-semibold text-zinc-900">Recall Store Bill</h3>
-                <p className="mt-0.5 text-xs text-zinc-500">Select a held bill to restore it. Checkout will complete the same order.</p>
+                <h3 className="text-sm font-bold text-zinc-900">Retail Receipt Reprint History</h3>
+                <p className="text-xs text-zinc-500">Reprinting marks the copy as DUPLICATE and creates zero new transactions.</p>
               </div>
-              <button onClick={() => setShowHeld(false)} className="min-h-[44px] rounded-lg px-3 text-sm font-medium text-zinc-500 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">Close</button>
+              <button type="button" onClick={() => setShowHistory(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100">
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="max-h-[60vh] overflow-auto p-4">
-              {heldBills.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-zinc-700">No held store bills</p>
-                  <p className="mt-1 text-xs text-zinc-500">Held bills will appear here when you use Hold.</p>
-                </div>
+            <div className="max-h-[60vh] space-y-2 overflow-y-auto p-4">
+              {history.length === 0 ? (
+                <p className="py-10 text-center text-sm text-zinc-500">No recent retail receipts in this session.</p>
               ) : (
-                <div className="space-y-2">
-                  {heldBills.map(b => {
-                    const itemsCount = Array.isArray(b.items) ? b.items.length : 0;
-                    return (
-                      <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-100 p-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-zinc-900">{String(b.id).slice(0, 8)} {b.customer_name ? <span className="font-normal text-zinc-500">· {b.customer_name}</span> : null}</p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">{b.timestamp_ms ? new Date(num(b.timestamp_ms)).toLocaleString('en-KE') : (b.created_at ? new Date(b.created_at).toLocaleString('en-KE') : '—')} · {itemsCount} items</p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm font-semibold tabular-nums text-zinc-900">{fmtKES(num(b.total))}</span>
-                          <button onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#ea6a10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                history.map((h) => (
+                  <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
+                    <div>
+                      <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id}</p>
+                      <p className="text-[11px] text-zinc-500">
+                        {h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} · {h.items.length} item(s)
+                        {h.reprintCount ? ` · Reprinted ${h.reprintCount}×` : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleReprint(h)}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold text-white hover:bg-[#e56400]"
+                      >
+                        <Printer className="h-3.5 w-3.5" /> Reprint
+                      </button>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </div>

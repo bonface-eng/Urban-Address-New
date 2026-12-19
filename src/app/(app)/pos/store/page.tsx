@@ -10,6 +10,8 @@ import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { buildReceiptFromOrder } from '@/lib/receipt-builder';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { getPeriodBounds, matchesPeriod, type PeriodFilter } from '@/lib/period-filters';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
 import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
@@ -66,6 +68,7 @@ export default function StorePOS() {
   const [receiptDialogOpen, setReceiptDialogOpen] = useState(false);
   const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [historyPeriod, setHistoryPeriod] = useState<PeriodFilter>('ALL_TIME');
   const [userId, setUserId] = useState<string | null>(null);
   const [cashierName, setCashierName] = useState<string>('Staff');
   const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
@@ -533,11 +536,22 @@ export default function StorePOS() {
               </div>
               <button type="button" onClick={() => setShowHistory(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-[#FFF7ED]"><X className="h-4 w-4" /></button>
             </div>
+            <div className="border-b border-zinc-100 px-4 py-2.5">
+              <PeriodStationBar
+                period={historyPeriod}
+                onPeriodChange={setHistoryPeriod}
+                showStation={false}
+                compact
+              />
+            </div>
             <div className="max-h-[60vh] space-y-2 overflow-y-auto p-4">
-              {receiptHistory.length === 0 ? (
-                <p className="py-10 text-center text-sm text-zinc-500">No recent retail receipts yet.</p>
-              ) : (
-                receiptHistory.map((h) => (
+              {(() => {
+                const bounds = getPeriodBounds(historyPeriod);
+                const visibleHistory = receiptHistory.filter((h) => matchesPeriod(h.timestamp, bounds));
+                if (visibleHistory.length === 0) {
+                  return <p className="py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</p>;
+                }
+                return visibleHistory.map((h) => (
                   <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
                     <div>
                       <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id}</p>
@@ -545,13 +559,13 @@ export default function StorePOS() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
-                      <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]">
+                      <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]">
                         <Printer className="h-3.5 w-3.5" /> Reprint
                       </button>
                     </div>
                   </div>
-                ))
-              )}
+                ));
+              })()}
             </div>
           </div>
         </div>

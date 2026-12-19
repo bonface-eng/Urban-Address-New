@@ -5,6 +5,9 @@ import { Banknote, Receipt, RefreshCcw, TrendingUp, Wallet } from 'lucide-react'
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { formatActiveFilterSummary, getPeriodBounds } from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type OrderRow = {
@@ -29,27 +32,40 @@ type PettyCashRow = {
 
 export default function FinancePage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
+    defaultPeriod: 'TODAY',
+    defaultStation: 'ALL',
+  });
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [pettyCash, setPettyCash] = useState<PettyCashRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
+
   const loadFinance = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [oRes, pRes] = await Promise.all([
-        supabase
-          .from('orders')
-          .select('id,type,status,total,payment_method,timestamp_ms,created_at')
-          .order('timestamp_ms', { ascending: false })
-          .limit(2000),
-        supabase
-          .from('petty_cash')
-          .select('id,amount,reason,status,requester_name,timestamp_ms,created_at')
-          .order('created_at', { ascending: false })
-          .limit(500),
-      ]);
+      const bounds = getPeriodBounds(period);
+      let ordersQuery = supabase
+        .from('orders')
+        .select('id,type,status,total,payment_method,timestamp_ms,created_at')
+        .order('timestamp_ms', { ascending: false })
+        .limit(2000);
+      if (bounds.startMs !== null) ordersQuery = ordersQuery.gte('timestamp_ms', bounds.startMs);
+      if (bounds.endMs !== null) ordersQuery = ordersQuery.lte('timestamp_ms', bounds.endMs);
+      if (station !== 'ALL') ordersQuery = ordersQuery.eq('type', station);
+
+      let pettyQuery = supabase
+        .from('petty_cash')
+        .select('id,amount,reason,status,requester_name,timestamp_ms,created_at')
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (bounds.startIso) pettyQuery = pettyQuery.gte('created_at', bounds.startIso);
+      if (bounds.endIso) pettyQuery = pettyQuery.lte('created_at', bounds.endIso);
+
+      const [oRes, pRes] = await Promise.all([ordersQuery, pettyQuery]);
       if (oRes.error) throw oRes.error;
       setOrders((oRes.data || []) as OrderRow[]);
       setPettyCash((pRes.data || []) as PettyCashRow[]);
@@ -61,11 +77,12 @@ export default function FinancePage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, period, station]);
 
   useEffect(() => {
+    if (!hydrated) return;
     loadFinance();
-  }, [loadFinance]);
+  }, [loadFinance, hydrated]);
 
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.status === 'PAID');
@@ -96,9 +113,9 @@ export default function FinancePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sales & Finance"
+        eyebrow={`Sales & Finance · ${filterSummary}`}
         title="Finance"
-        description="Track paid revenue by payment method, department totals, and petty cash spending."
+        description={`Paid revenue by payment method and petty cash spending for ${filterSummary} (Africa/Nairobi time).`}
         icon={Receipt}
         dark
         actions={
@@ -106,11 +123,18 @@ export default function FinancePage() {
             type="button"
             onClick={loadFinance}
             disabled={loading}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         }
+      />
+
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
       />
 
       {error && (

@@ -5,6 +5,8 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { getPeriodBounds, matchesPeriod, type PeriodFilter } from '@/lib/period-filters';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
@@ -38,6 +40,7 @@ export default function LoungePOS() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [receiptDialogOpen, setReceiptDialogOpen] = useState(false);
   const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
+  const [historyPeriod, setHistoryPeriod] = useState<PeriodFilter>('ALL_TIME');
   const [showReprint, setShowReprint] = useState(false);
   const saleInFlightRef = useRef(false);
   const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
@@ -504,21 +507,34 @@ export default function LoungePOS() {
               </div>
               <button type="button" onClick={() => setShowReprint(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100"><X className="h-4 w-4" /></button>
             </div>
+            <div className="border-b border-zinc-100 px-4 py-2.5">
+              <PeriodStationBar
+                period={historyPeriod}
+                onPeriodChange={setHistoryPeriod}
+                showStation={false}
+                compact
+              />
+            </div>
             <div className="max-h-[60vh] space-y-2 overflow-y-auto p-4">
-              {receiptHistory.length === 0 ? (
-                <p className="py-10 text-center text-sm text-zinc-500">No recent lounge receipts yet.</p>
-              ) : receiptHistory.map((h) => (
-                <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
-                  <div>
-                    <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id}</p>
-                    <p className="text-[11px] text-zinc-500">{h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} {h.tableNumber ? `· Table ${h.tableNumber}` : ''}</p>
+              {(() => {
+                const bounds = getPeriodBounds(historyPeriod);
+                const visibleHistory = receiptHistory.filter((h) => matchesPeriod(h.timestamp, bounds));
+                if (visibleHistory.length === 0) {
+                  return <p className="py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</p>;
+                }
+                return visibleHistory.map((h) => (
+                  <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
+                    <div>
+                      <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id}</p>
+                      <p className="text-[11px] text-zinc-500">{h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} {h.tableNumber ? `· Table ${h.tableNumber}` : ''}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
+                      <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
-                    <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
-                  </div>
-                </div>
-              ))}
+                ));
+              })()}
             </div>
           </div>
         </div>

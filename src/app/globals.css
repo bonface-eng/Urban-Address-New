@@ -134,10 +134,13 @@
     visibility: hidden !important;
   }
   #print-root,
-  #print-root * {
+  #print-root *,
+  #payslip-print-root,
+  #payslip-print-root * {
     visibility: visible !important;
   }
-  #print-root {
+  #print-root,
+  #payslip-print-root {
     display: block !important;
     position: fixed !important;
     top: 0 !important;
@@ -148,5 +151,13 @@
     color: black !important;
     box-shadow: none !important;
     border: none !important;
+  }
+  #payslip-print-root .payslip-page {
+    break-after: page;
+    page-break-after: always;
+  }
+  #payslip-print-root .payslip-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 }

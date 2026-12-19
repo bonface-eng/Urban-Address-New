@@ -52,6 +52,13 @@ export const MESSAGES = {
   staffSaved: 'Team member details saved.',
   staffDeactivated: 'Team member deactivated.',
   passwordResetSent: 'Password reset email sent.',
+  noAccessPage: "You don't have access to this page. Ask an administrator if you need it.",
+  noAccountAccess: 'Your account has no access yet. Please contact an administrator.',
+  noPermissionAction: "You don't have permission to do this.",
+  syncedLive: 'Updated. Everyone will see the change straight away.',
+  backOnline: "You're back online.",
+  connectionLost: 'Connection lost. Trying to reconnect...',
+  conflictNotice: 'Someone else updated this item. Showing the latest details.',
 
   // Empty states
   emptyGeneric: 'Nothing here yet. Add your first item to get started.',

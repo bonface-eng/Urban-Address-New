@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdminCaller } from '@/lib/server-admin-guard';
 import {
   ADMIN_PROTECTION_ROLES,
@@ -137,11 +138,15 @@ export async function POST(request: NextRequest) {
     });
     if (logErr) console.warn('[STAFF_AUDIT_WARN]', logErr.message);
 
+    revalidatePath('/staff');
+    revalidatePath('/commissions');
+    revalidatePath('/dashboard');
+
     return NextResponse.json({
       ok: true,
       message: payFieldsSkipped
         ? 'Team member details saved. Pay settings will be available once enabled.'
-        : MESSAGES.staffSaved,
+        : MESSAGES.syncedLive,
       payFieldsSkipped,
     });
   } catch (err) {

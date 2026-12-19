@@ -298,7 +298,7 @@ export function CheckoutCart({
                   onClick={onSecondary}
                   disabled={!hasItems || !!secondaryDisabled || isBusy}
                   title={secondaryDisabled && secondaryDisabledReason ? secondaryDisabledReason : undefined}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#18181B] px-4 text-sm font-bold uppercase tracking-[0.08em] text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 text-sm font-bold uppercase tracking-[0.08em] text-[#C2410C] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {secondaryLoading ? 'Sending...' : secondaryLabel}
                 </button>
@@ -315,7 +315,7 @@ export function CheckoutCart({
             onClick={onCheckout}
             disabled={!hasItems || !!checkoutDisabled || isBusy}
             title={checkoutDisabled && checkoutDisabledReason ? checkoutDisabledReason : undefined}
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] px-4 text-sm font-bold uppercase tracking-[0.1em] text-white shadow-[0_8px_20px_-8px_rgba(249,115,22,0.65)] transition hover:bg-[#ea6a10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] px-4 text-sm font-bold uppercase tracking-[0.1em] text-white shadow-[0_8px_20px_-8px_rgba(249,115,22,0.65)] transition hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CreditCard className="h-4 w-4" aria-hidden="true" />
             {checkoutLoading ? 'Processing...' : checkoutLabel}

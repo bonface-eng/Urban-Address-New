@@ -242,7 +242,7 @@ export default function KitchenBoardPage() {
             type="button"
             onClick={loadOrders}
             disabled={loading}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#e56400] disabled:opacity-60"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -267,7 +267,7 @@ export default function KitchenBoardPage() {
             type="button"
             onClick={() => setTab('active')}
             className={`min-h-[40px] rounded-xl px-4 text-xs font-bold uppercase tracking-wider transition ${
-              tab === 'active' ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+              tab === 'active' ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
             }`}
           >
             Active Tickets ({activeOrders.length})
@@ -276,7 +276,7 @@ export default function KitchenBoardPage() {
             type="button"
             onClick={() => setTab('completed')}
             className={`min-h-[40px] rounded-xl px-4 text-xs font-bold uppercase tracking-wider transition ${
-              tab === 'completed' ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+              tab === 'completed' ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
             }`}
           >
             Completed ({completedOrders.length})
@@ -288,7 +288,7 @@ export default function KitchenBoardPage() {
                 type="button"
                 onClick={() => setPrepFilter(f)}
                 className={`min-h-[40px] rounded-full px-3.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                  prepFilter === f ? 'bg-[#FF7000] text-white' : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400'
+                  prepFilter === f ? 'bg-[#FF6A00] text-white' : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400'
                 }`}
               >
                 {f}
@@ -302,7 +302,7 @@ export default function KitchenBoardPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order, table, item..."
-            className="h-10 w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF7000] focus:ring-2 focus:ring-[#FF7000]/20"
+            className="h-10 w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
           />
         </div>
       </div>
@@ -335,14 +335,14 @@ export default function KitchenBoardPage() {
                     isReady
                       ? 'border-emerald-400 ring-1 ring-emerald-200'
                       : isPreparing
-                        ? 'border-[#FF7000] ring-1 ring-orange-200'
+                        ? 'border-[#FF6A00] ring-1 ring-orange-200'
                         : 'border-zinc-200'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-lg bg-zinc-950 px-2.5 py-1 font-mono text-xs font-bold text-white">
+                        <span className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 font-mono text-xs font-bold text-[#C2410C]">
                           {order.table_number ? `Table ${order.table_number}` : `#${order.id.slice(0, 6).toUpperCase()}`}
                         </span>
                         <span
@@ -350,7 +350,7 @@ export default function KitchenBoardPage() {
                             isReady
                               ? 'bg-emerald-100 text-emerald-800'
                               : isPreparing
-                                ? 'bg-orange-100 text-[#FF7000]'
+                                ? 'bg-orange-100 text-[#FF6A00]'
                                 : 'bg-zinc-100 text-zinc-700'
                           }`}
                         >
@@ -366,7 +366,7 @@ export default function KitchenBoardPage() {
                     </div>
                     <div className="text-right">
                       <p className="inline-flex items-center gap-1 font-mono text-xs font-bold text-zinc-900">
-                        <Clock className="h-3.5 w-3.5 text-[#FF7000]" />
+                        <Clock className="h-3.5 w-3.5 text-[#FF6A00]" />
                         {waitLabel(order)}
                       </p>
                       <p className={`mt-1 text-[10px] font-bold uppercase ${order.status === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}`}>
@@ -379,7 +379,7 @@ export default function KitchenBoardPage() {
                     {displayItems.map((it, idx) => (
                       <div key={idx} className="flex items-start justify-between gap-2 text-sm">
                         <div className="min-w-0">
-                          <span className="font-bold text-[#FF7000]">{num(it.quantity, 1)}×</span>{' '}
+                          <span className="font-bold text-[#FF6A00]">{num(it.quantity, 1)}×</span>{' '}
                           <span className="font-medium text-zinc-900">{it.name || 'Item'}</span>
                           {it.notes && <p className="text-xs italic text-red-600">Note: {it.notes}</p>}
                         </div>
@@ -393,7 +393,7 @@ export default function KitchenBoardPage() {
                         type="button"
                         disabled={updatingId === order.id}
                         onClick={() => updateStatus(order.id, 'PREPARING')}
-                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF7000] px-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400] disabled:opacity-50"
+                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF6A00] px-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-50"
                       >
                         <Play className="h-3.5 w-3.5" /> Start Prep
                       </button>
@@ -413,7 +413,7 @@ export default function KitchenBoardPage() {
                         type="button"
                         disabled={updatingId === order.id}
                         onClick={() => updateStatus(order.id, 'SERVED')}
-                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 disabled:opacity-50"
+                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF6A00] px-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50"
                       >
                         <CheckCheck className="h-3.5 w-3.5" /> Mark Served
                       </button>

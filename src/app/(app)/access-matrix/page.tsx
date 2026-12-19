@@ -292,7 +292,7 @@ export default function AccessMatrixPage() {
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -321,7 +321,7 @@ export default function AccessMatrixPage() {
             type="button"
             onClick={() => setTab(t.id as typeof tab)}
             className={`min-h-[42px] rounded-xl px-4 text-xs font-bold uppercase tracking-wider transition ${
-              tab === t.id ? 'bg-zinc-950 text-white' : 'border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF7000]'
+              tab === t.id ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:text-[#C2410C]'
             }`}
           >
             {t.label}
@@ -334,8 +334,8 @@ export default function AccessMatrixPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-950 text-left text-[10px] font-bold uppercase tracking-wider text-zinc-300">
-                  <th className="sticky left-0 z-10 bg-zinc-950 px-4 py-3">Feature</th>
+                <tr className="border-b border-[#FFEDD5] bg-[#FFF9F2] text-left text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                  <th className="sticky left-0 z-10 bg-[#FFF9F2] px-4 py-3">Feature</th>
                   {FEATURE_ROLES.map((role) => (
                     <th key={role} className="px-2 py-3 text-center whitespace-nowrap">
                       {role.replace('_', ' ')}
@@ -356,7 +356,7 @@ export default function AccessMatrixPage() {
                       return (
                         <td key={role} className="px-2 py-2 text-center">
                           {locked ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold text-[#FF7000]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
                               Manage
                             </span>
                           ) : (
@@ -402,7 +402,7 @@ export default function AccessMatrixPage() {
                   <p className="text-sm font-bold text-zinc-900">{req.display_name || 'Unnamed Applicant'}</p>
                   <p className="text-xs text-zinc-500">{req.email}</p>
                   <p className="mt-1.5 text-xs text-zinc-700">
-                    Requested Role: <span className="rounded-full bg-orange-50 px-2 py-0.5 font-bold text-[#FF7000]">{req.requested_role || '—'}</span> · Departments:{' '}
+                    Requested Role: <span className="rounded-full bg-orange-50 px-2 py-0.5 font-bold text-[#FF6A00]">{req.requested_role || '—'}</span> · Departments:{' '}
                     <strong>{(req.requested_units || []).join(', ') || 'None'}</strong>
                   </p>
                   {req.approval_requested_at && (
@@ -447,16 +447,16 @@ export default function AccessMatrixPage() {
                     type="button"
                     onClick={() => setSelectedUserId(s.id)}
                     className={`w-full rounded-xl border p-3 text-left transition ${
-                      selected ? 'border-[#FF7000] bg-zinc-950 text-white' : 'border-zinc-200 bg-white hover:border-zinc-400'
+                      selected ? 'border-[#FF6A00] bg-[#FFF7ED] text-zinc-900 shadow-sm' : 'border-zinc-200 bg-white hover:border-[#FED7AA]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-xs font-bold">{s.display_name || s.email}</p>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${blocked ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${blocked ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
                         {blocked ? 'Suspended' : 'Active'}
                       </span>
                     </div>
-                    <p className={`mt-0.5 truncate text-[11px] ${selected ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    <p className={`mt-0.5 truncate text-[11px] ${selected ? 'text-[#C2410C]' : 'text-zinc-500'}`}>
                       {s.role} · {(s.assigned_units || []).join(', ') || 'No unit'}
                     </p>
                   </button>

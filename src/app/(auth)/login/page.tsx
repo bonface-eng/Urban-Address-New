@@ -109,12 +109,12 @@ function LoginForm() {
         </div>
 
         {/* Mode Switcher */}
-        <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-zinc-950 p-1">
+        <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-1">
           <button
             type="button"
             onClick={() => { setMode('password'); setError(null); }}
             className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
-              mode === 'password' ? 'bg-[#FF7000] text-white' : 'text-zinc-400 hover:text-white'
+              mode === 'password' ? 'bg-[#FF6A00] text-white shadow-sm' : 'text-zinc-600 hover:text-[#C2410C]'
             }`}
           >
             <Mail className="h-3.5 w-3.5" /> Email
@@ -123,7 +123,7 @@ function LoginForm() {
             type="button"
             onClick={() => { setMode('pin'); setError(null); }}
             className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
-              mode === 'pin' ? 'bg-[#FF7000] text-white' : 'text-zinc-400 hover:text-white'
+              mode === 'pin' ? 'bg-[#FF6A00] text-white shadow-sm' : 'text-zinc-600 hover:text-[#C2410C]'
             }`}
           >
             <KeyRound className="h-3.5 w-3.5" /> Staff PIN
@@ -165,7 +165,7 @@ function LoginForm() {
           <form onSubmit={onPinSubmit} className="auth-form">
             <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-[11px] leading-4 text-zinc-600">
               <div className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF7000]" />
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF6A00]" />
                 <span>
                   PINs are verified securely on the backend with rate-limiting and temporary lockout after repeated failed attempts.
                 </span>

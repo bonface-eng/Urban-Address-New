@@ -182,7 +182,7 @@ export default function StorePOS() {
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Walk-in customer"
-              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
             />
           </label>
           <label className="block text-xs font-semibold text-zinc-700">
@@ -192,7 +192,7 @@ export default function StorePOS() {
               min={0}
               value={discount}
               onChange={(e) => setDiscount(num(e.target.value))}
-              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
             />
           </label>
           <label className="block text-xs font-semibold text-zinc-700">
@@ -200,7 +200,7 @@ export default function StorePOS() {
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF7000]"
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
             >
               <option value="CASH">Cash</option>
               <option value="MPESA">M-Pesa</option>
@@ -215,7 +215,7 @@ export default function StorePOS() {
                 value={paymentRef}
                 onChange={(e) => setPaymentRef(e.target.value.toUpperCase())}
                 placeholder="e.g. SKJ48X9P21"
-                className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 font-mono text-sm uppercase outline-none focus:border-[#FF7000]"
+                className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 font-mono text-sm uppercase outline-none focus:border-[#FF6A00]"
               />
             </label>
           )}
@@ -227,7 +227,7 @@ export default function StorePOS() {
                 min={0}
                 value={cashTendered}
                 onChange={(e) => setCashTendered(num(e.target.value))}
-                className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
               />
               <span className="mt-1 block text-[11px] text-zinc-500">
                 Change: <strong className="tabular-nums text-zinc-800">{fmtKES(changeDue)}</strong>
@@ -258,19 +258,19 @@ export default function StorePOS() {
           <button
             type="button"
             onClick={() => setShowHistory(true)}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
           >
-            <History className="h-4 w-4 text-[#FF7000]" />
+            <History className="h-4 w-4 text-[#FF6A00]" />
             Reprint Receipts ({history.length})
           </button>
         }
       />
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-950 px-5 py-3.5 text-xs text-zinc-300">
+      <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] px-5 py-3.5 text-xs text-zinc-700 shadow-sm">
         <div className="flex items-start gap-2.5">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7000]" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6A00]" />
           <p>
-            <strong className="text-white">Offline / Receipt-Only Mode:</strong> Zero queries are sent to Supabase <code className="text-orange-300">inventory</code> or <code className="text-orange-300">orders</code>. Historical store records in the database remain completely untouched.
+            <strong className="text-zinc-900">Offline / Receipt-Only Mode:</strong> Zero queries are sent to Supabase <code className="rounded bg-white px-1 py-0.5 text-[#C2410C] ring-1 ring-[#FFEDD5]">inventory</code> or <code className="rounded bg-white px-1 py-0.5 text-[#C2410C] ring-1 ring-[#FFEDD5]">orders</code>. Historical store records in the database remain completely untouched.
           </p>
         </div>
       </div>
@@ -284,7 +284,7 @@ export default function StorePOS() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <form onSubmit={addCustomItem} className="h-fit space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF7000]">Manual Line Entry</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">Manual Line Entry</p>
             <h2 className="mt-0.5 text-lg font-bold text-zinc-900">Add Retail Item to Receipt</h2>
             <p className="mt-1 text-xs text-zinc-500">Enter item details directly to build a thermal retail receipt.</p>
           </div>
@@ -296,7 +296,7 @@ export default function StorePOS() {
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 placeholder="e.g. Car Air Freshener, Microfibre Cloth"
-                className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
               />
             </label>
             <label className="block text-xs font-semibold text-zinc-700">
@@ -304,7 +304,7 @@ export default function StorePOS() {
               <input
                 value={itemCategory}
                 onChange={(e) => setItemCategory(e.target.value)}
-                className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -317,7 +317,7 @@ export default function StorePOS() {
                   step="any"
                   value={itemPrice}
                   onChange={(e) => setItemPrice(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                 />
               </label>
               <label className="block text-xs font-semibold text-zinc-700">
@@ -328,16 +328,16 @@ export default function StorePOS() {
                   min={1}
                   value={itemQty}
                   onChange={(e) => setItemQty(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000]"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                 />
               </label>
             </div>
           </div>
           <button
             type="submit"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]"
           >
-            <Plus className="h-4 w-4 text-[#FF7000]" /> Add to Receipt
+            <Plus className="h-4 w-4 text-white" /> Add to Receipt
           </button>
         </form>
 
@@ -378,7 +378,7 @@ export default function StorePOS() {
                       <button
                         type="button"
                         onClick={() => handleReprint(h)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold text-white hover:bg-[#e56400]"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]"
                       >
                         <Printer className="h-3.5 w-3.5" /> Reprint
                       </button>

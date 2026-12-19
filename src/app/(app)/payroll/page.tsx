@@ -254,7 +254,7 @@ export default function PayrollPage() {
             <button
               type="button"
               onClick={() => setShowAdvanceModal(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
             >
               <Plus className="h-3.5 w-3.5" /> Record Advance
             </button>
@@ -262,7 +262,7 @@ export default function PayrollPage() {
               type="button"
               onClick={exportCsv}
               disabled={rows.length === 0}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400] disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" /> Export CSV
             </button>
@@ -288,7 +288,7 @@ export default function PayrollPage() {
               type="button"
               onClick={() => setPeriod(p)}
               className={`min-h-[38px] rounded-full px-4 text-xs font-bold uppercase tracking-wider transition ${
-                period === p ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                period === p ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
               }`}
             >
               {p === 'MONTH' ? 'This Month' : p === 'WEEK' ? 'Last 7 Days' : 'All Verified'}
@@ -308,7 +308,7 @@ export default function PayrollPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search employee or role..."
-            className="h-10 w-full rounded-xl border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-[#FF7000]"
+            className="h-10 w-full rounded-xl border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
           />
         </div>
       </div>
@@ -412,7 +412,7 @@ export default function PayrollPage() {
             </label>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setShowAdvanceModal(false)} className="min-h-[40px] rounded-xl border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Cancel</button>
-              <button type="submit" disabled={savingAdv} className="min-h-[40px] rounded-xl bg-[#FF7000] px-4 text-xs font-bold text-white hover:bg-[#e56400] disabled:opacity-50">
+              <button type="submit" disabled={savingAdv} className="min-h-[40px] rounded-xl bg-[#FF6A00] px-4 text-xs font-bold text-white hover:bg-[#EA580C] disabled:opacity-50">
                 {savingAdv ? 'Saving…' : 'Save Advance'}
               </button>
             </div>

@@ -392,10 +392,10 @@ export default function LoungePOS() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800">
-              <History className="h-4 w-4 text-[#FF7000]" /> Reprint ({receiptHistory.length})
+            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
+              <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
             </button>
-            <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400]">
+            <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]">
               <PauseCircle className="h-4 w-4" /> Recall Bill
             </button>
           </div>
@@ -420,7 +420,7 @@ export default function LoungePOS() {
             <div className="mt-4 -mx-1 overflow-x-auto px-1 pb-1">
               <div className="flex min-w-max gap-2">
                 {categories.map(c => (
-                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-[#18181B] text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900'}`}>
+                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'}`}>
                     {c}
                   </button>
                 ))}
@@ -486,7 +486,7 @@ export default function LoungePOS() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
-                    <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold text-white hover:bg-[#e56400]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
+                    <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
                   </div>
                 </div>
               ))}
@@ -528,7 +528,7 @@ export default function LoungePOS() {
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="text-sm font-semibold tabular-nums text-zinc-900">{fmtKES(num(b.total))}</span>
-                          <button onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#ea6a10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                          <button onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
                         </div>
                       </div>
                     );

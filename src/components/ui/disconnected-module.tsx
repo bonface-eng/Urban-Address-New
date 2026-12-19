@@ -30,9 +30,9 @@ export function DisconnectedModulePage({
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#FF7000]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00] ring-1 ring-[#FFEDD5]">
               <DatabaseZap className="h-5 w-5" />
             </div>
             <div>
@@ -42,14 +42,14 @@ export function DisconnectedModulePage({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 text-white shadow-sm">
+        <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-6 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-emerald-400 ring-1 ring-zinc-800">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF6A00] ring-1 ring-[#FED7AA]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white">Historical Data Protected</h2>
-              <p className="mt-1.5 text-sm leading-6 text-zinc-400">{preservedNote}</p>
+              <h2 className="text-sm font-bold text-zinc-900">Historical Data Protected</h2>
+              <p className="mt-1.5 text-sm leading-6 text-zinc-600">{preservedNote}</p>
             </div>
           </div>
         </div>
@@ -63,11 +63,11 @@ export function DisconnectedModulePage({
               <Link
                 key={link.href}
                 href={link.href}
-                className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-[#FF7000] hover:shadow-md"
+                className="group rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-zinc-900 group-hover:text-[#FF7000]">{link.label}</h3>
-                  <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF7000]" />
+                  <h3 className="text-sm font-bold text-zinc-900 group-hover:text-[#FF6A00]">{link.label}</h3>
+                  <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF6A00]" />
                 </div>
                 <p className="mt-1.5 text-xs leading-5 text-zinc-500">{link.description}</p>
               </Link>

@@ -3,12 +3,24 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { LogOut, Menu, UserCog, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight, LogOut, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { friendlyError } from '@/lib/messages';
-import { NAV_GROUPS, NAV_ITEMS } from './nav';
+import { friendlyError, MESSAGES } from '@/lib/messages';
+import {
+  buildResolvedPermissionsMap,
+  canAccessRoute,
+  getFirstAllowedRoute,
+  isAccountActive,
+  type FeatureKey,
+  type PermissionSubject,
+} from '@/lib/permissions';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
+import { LivePermissionsProvider } from '@/components/permissions/live-permissions-provider';
+import { NoAccessView } from '@/components/auth/no-access-view';
+import { ConnectionIndicator } from './connection-indicator';
+import { NAV_GROUPS, NAV_ITEMS, type NavItem } from './nav';
 
 function getInitials(name?: string | null, email?: string | null): string {
   const source = (name || '').trim();
@@ -20,28 +32,119 @@ function getInitials(name?: string | null, email?: string | null): string {
   return (email || 'U').slice(0, 1).toUpperCase();
 }
 
+function canSeeNavItem(item: NavItem, perms: Record<FeatureKey, boolean>): boolean {
+  if (item.feature === 'commissions_any') {
+    return Boolean(perms.commissions_all || perms.commissions_own);
+  }
+  return Boolean(perms[item.feature]);
+}
+
 export function AppShell({
   children,
+  userId,
   email,
   displayName,
   role,
+  isSuperAdmin = false,
+  assignedUnits = [],
+  initialPermissions,
 }: {
   children: React.ReactNode;
+  userId: string;
   email?: string | null;
   displayName?: string | null;
   role?: string | null;
+  isSuperAdmin?: boolean;
+  assignedUnits?: string[];
+  initialPermissions: Record<FeatureKey, boolean>;
 }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Desktop hover-expand / focus-within rail (overlay, zero content shift)
-  const [railExpanded, setRailExpanded] = useState(false);
+  // Live subject & permissions (updated immediately via Supabase Realtime when admin changes role/status)
+  const [liveSubject, setLiveSubject] = useState<PermissionSubject>({
+    role,
+    isSuperAdmin,
+    status: 'active',
+    approvalStatus: 'approved',
+    disabled: false,
+    assignedUnits,
+  });
+  const [liveDisplayName, setLiveDisplayName] = useState<string | null | undefined>(displayName);
+  const [liveNotice, setLiveNotice] = useState<string | null>(null);
+
+  const permissions = useMemo<Record<FeatureKey, boolean>>(() => {
+    if (
+      liveSubject.role === role &&
+      Boolean(liveSubject.isSuperAdmin) === isSuperAdmin &&
+      liveSubject.disabled !== true &&
+      (liveSubject.status || 'active') === 'active' &&
+      JSON.stringify(liveSubject.assignedUnits || []) === JSON.stringify(assignedUnits)
+    ) {
+      return initialPermissions;
+    }
+    return buildResolvedPermissionsMap(liveSubject);
+  }, [liveSubject, role, isSuperAdmin, assignedUnits, initialPermissions]);
+
+  // Subscribe to own profile row for live role / status updates
+  const { status: realtimeStatus } = useRealtimeTable<{
+    id: string;
+    role: string | null;
+    is_super_admin: boolean | null;
+    status: string | null;
+    approval_status: string | null;
+    disabled: boolean | null;
+    assigned_units: string[] | null;
+    display_name: string | null;
+  }>({
+    table: 'profiles',
+    filter: userId ? `id=eq.${userId}` : undefined,
+    enabled: Boolean(userId),
+    channelKey: `self-perm-${userId}`,
+    onChange: (payload) => {
+      if (payload.eventType === 'DELETE' || !payload.new) return;
+      const next = payload.new;
+      const nextSubject: PermissionSubject = {
+        role: next.role ?? liveSubject.role,
+        isSuperAdmin: next.is_super_admin ?? liveSubject.isSuperAdmin,
+        status: next.status ?? liveSubject.status,
+        approvalStatus: next.approval_status ?? liveSubject.approvalStatus,
+        disabled: Boolean(next.disabled),
+        assignedUnits: Array.isArray(next.assigned_units) ? next.assigned_units : liveSubject.assignedUnits,
+      };
+      if (next.display_name) setLiveDisplayName(next.display_name);
+      setLiveSubject(nextSubject);
+
+      // Suspended / rejected / deactivated -> graceful sign out
+      if (!isAccountActive(nextSubject)) {
+        setLiveNotice(MESSAGES.declinedAccount);
+        const supabase = getSupabaseBrowserClient();
+        void supabase.auth.signOut().finally(() => {
+          router.push('/login');
+          router.refresh();
+        });
+        return;
+      }
+
+      // If current page is no longer allowed, redirect gracefully
+      if (!canAccessRoute(nextSubject, pathname)) {
+        const safe = getFirstAllowedRoute(nextSubject);
+        setLiveNotice('Your access was updated. Redirecting to an allowed page.');
+        if (safe) router.push(safe);
+      } else {
+        setLiveNotice('Your permissions were updated.');
+        setTimeout(() => setLiveNotice(null), 4000);
+      }
+    },
+  });
+
+  // Desktop (>=1024px) hover-expand / focus-within rail (overlay, zero content shift)
+  const [desktopExpanded, setDesktopExpanded] = useState(false);
   const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Mobile (<1024px) off-canvas drawer
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const closeDrawerButtonRef = useRef<HTMLButtonElement | null>(null);
+  // Mobile & tablet (<1024px) ">" chevron expand/collapse rail (overlay, zero content shift)
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
 
   // Top-right profile dropdown menu
   const [profileOpen, setProfileOpen] = useState(false);
@@ -58,15 +161,15 @@ export function AppShell({
     }
   }, []);
 
-  const expandRail = useCallback(() => {
+  const expandDesktopRail = useCallback(() => {
     clearCollapseTimer();
-    setRailExpanded(true);
+    setDesktopExpanded(true);
   }, [clearCollapseTimer]);
 
-  const scheduleCollapseRail = useCallback(() => {
+  const scheduleCollapseDesktopRail = useCallback(() => {
     clearCollapseTimer();
     collapseTimerRef.current = setTimeout(() => {
-      setRailExpanded(false);
+      setDesktopExpanded(false);
     }, 150);
   }, [clearCollapseTimer]);
 
@@ -75,8 +178,8 @@ export function AppShell({
   // Close menus on route change
   useEffect(() => {
     setProfileOpen(false);
-    setMobileOpen(false);
-    setRailExpanded(false);
+    setMobileExpanded(false);
+    setDesktopExpanded(false);
   }, [pathname]);
 
   // Profile menu: outside click + Escape
@@ -95,7 +198,6 @@ export function AppShell({
     }
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
-    // Focus first item when opened via keyboard/click
     requestAnimationFrame(() => menuItemRefs.current[0]?.focus());
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
@@ -103,25 +205,18 @@ export function AppShell({
     };
   }, [profileOpen]);
 
-  // Mobile drawer: Escape + focus handling
+  // Mobile/tablet expanded rail: Escape closes and returns focus to chevron
   useEffect(() => {
-    if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => closeDrawerButtonRef.current?.focus());
-
+    if (!mobileExpanded) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setMobileOpen(false);
-        menuButtonRef.current?.focus();
+        setMobileExpanded(false);
+        mobileToggleRef.current?.focus();
       }
     }
     document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [mobileOpen]);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileExpanded]);
 
   function onMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const items = menuItemRefs.current.filter((el): el is HTMLElement => Boolean(el));
@@ -159,13 +254,25 @@ export function AppShell({
     }
   }
 
-  const initials = getInitials(displayName, email);
-  const formattedRole = role ? role.replace(/_/g, ' ') : null;
+  const visibleItems = useMemo(
+    () => NAV_ITEMS.filter((item) => canSeeNavItem(item, permissions)),
+    [permissions],
+  );
 
-  const NavList = ({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) => (
+  const canOpenCurrentRoute = useMemo(
+    () => canAccessRoute(liveSubject, pathname),
+    [liveSubject, pathname],
+  );
+  const safeHref = useMemo(() => getFirstAllowedRoute(liveSubject), [liveSubject]);
+
+  const initials = getInitials(liveDisplayName, email);
+  const formattedRole = liveSubject.role ? liveSubject.role.replace(/_/g, ' ') : null;
+
+  const renderNavList = (expanded: boolean, onNavigate?: () => void) => (
     <nav aria-label="Main navigation" className="flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2 py-3">
       {NAV_GROUPS.map((group) => {
-        const items = NAV_ITEMS.filter((i) => i.group === group);
+        const items = visibleItems.filter((i) => i.group === group);
+        if (items.length === 0) return null;
         return (
           <section key={group} className="space-y-1">
             {expanded ? (
@@ -187,17 +294,17 @@ export function AppShell({
                   aria-current={active ? 'page' : undefined}
                   title={!expanded ? item.label : undefined}
                   className={cn(
-                    'group relative flex h-10 w-full items-center rounded-lg border-l-[3px] text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 motion-reduce:transition-none',
+                    'group relative flex h-11 w-full items-center rounded-lg border-l-[3px] text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 motion-reduce:transition-none',
                     expanded ? 'gap-2.5 px-2.5' : 'justify-center px-0',
                     active
                       ? 'border-[#FF6A00] bg-[#FFF7ED] font-semibold text-[#C2410C]'
-                      : 'border-transparent text-zinc-600 hover:bg-[#FAF9F7] hover:text-zinc-900'
+                      : 'border-transparent text-zinc-600 hover:bg-[#FAF9F7] hover:text-zinc-900',
                   )}
                 >
                   <Icon
                     className={cn(
                       'h-[18px] w-[18px] shrink-0 transition-colors duration-150 motion-reduce:transition-none',
-                      active ? 'text-[#FF6A00]' : 'text-zinc-400 group-hover:text-zinc-700'
+                      active ? 'text-[#FF6A00]' : 'text-zinc-400 group-hover:text-zinc-700',
                     )}
                     aria-hidden="true"
                   />
@@ -206,7 +313,7 @@ export function AppShell({
                       'min-w-0 truncate transition-all duration-150 ease-out motion-reduce:transition-none',
                       expanded
                         ? 'translate-x-0 opacity-100'
-                        : 'pointer-events-none w-0 -translate-x-1 overflow-hidden opacity-0'
+                        : 'pointer-events-none w-0 -translate-x-1 overflow-hidden opacity-0',
                     )}
                   >
                     {item.label}
@@ -221,192 +328,216 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9F7]">
-      {/* Desktop (>=1024px) fixed overlay hover-expand rail — zero layout shift */}
-      <aside
-        onMouseEnter={expandRail}
-        onMouseLeave={scheduleCollapseRail}
-        onFocusCapture={expandRail}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            scheduleCollapseRail();
-          }
-        }}
-        className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden h-screen flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:flex',
-          railExpanded ? 'w-[224px] shadow-xl shadow-zinc-900/10' : 'w-[56px] shadow-none'
-        )}
-      >
-        <div className={cn('flex h-16 shrink-0 items-center border-b border-zinc-100', railExpanded ? 'px-3.5' : 'justify-center px-1')}>
-          <Link href="/dashboard" aria-label="Urban Auto Express Dashboard" className="flex min-w-0 items-center gap-2 overflow-hidden">
-            {railExpanded ? (
-              <Image
-                src="/assets/logo.png"
-                alt="Urban Auto Express"
-                width={126}
-                height={36}
-                className="h-8 w-auto shrink-0 object-contain"
-              />
-            ) : (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF6A00] text-xs font-black text-white">
-                U
-              </span>
-            )}
-          </Link>
-        </div>
-
-        {/* Clean navigation only — no email, sign out, or profile settings in sidebar footer */}
-        <NavList expanded={railExpanded} />
-      </aside>
-
-      {/* Mobile & tablet (<1024px) off-canvas drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <div className="absolute inset-0 bg-black/35" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex h-full w-[264px] flex-col border-r border-zinc-200 bg-white text-zinc-900 shadow-2xl">
-            <div className="flex h-16 shrink-0 items-center justify-between border-b border-zinc-100 px-4">
-              <Image src="/assets/logo.png" alt="Urban Auto Express" width={114} height={34} className="h-8 w-auto object-contain" />
-              <button
-                ref={closeDrawerButtonRef}
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  menuButtonRef.current?.focus();
-                }}
-                aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <NavList expanded onNavigate={() => setMobileOpen(false)} />
-          </aside>
-        </div>
-      )}
-
-      {/* Main area with fixed left offset equal to collapsed rail width on desktop */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[56px]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white px-4 md:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-700 hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 lg:hidden"
-              aria-label="Open navigation menu"
-              aria-expanded={mobileOpen}
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="lg:hidden">
-              <Image src="/assets/logo.png" alt="Urban Auto Express" width={104} height={32} className="h-7 w-auto object-contain" />
-            </div>
-            <div className="hidden lg:block">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF6A00]">Urban Auto Express</p>
-              <p className="text-sm font-bold text-zinc-900">Business Operations Platform</p>
-            </div>
+    <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
+      <div className="flex min-h-screen bg-[#FAF9F7]">
+        {/* Desktop (>=1024px) fixed overlay hover-expand rail — zero layout shift */}
+        <aside
+          onMouseEnter={expandDesktopRail}
+          onMouseLeave={scheduleCollapseDesktopRail}
+          onFocusCapture={expandDesktopRail}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              scheduleCollapseDesktopRail();
+            }
+          }}
+          className={cn(
+            'fixed inset-y-0 left-0 z-40 hidden h-screen flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:flex',
+            desktopExpanded ? 'w-[224px] shadow-xl shadow-zinc-900/10' : 'w-[56px] shadow-none',
+          )}
+        >
+          <div className={cn('flex h-16 shrink-0 items-center border-b border-zinc-100', desktopExpanded ? 'px-3.5' : 'justify-center px-1')}>
+            <Link href={safeHref || '/dashboard'} aria-label="Urban Auto Express Dashboard" className="flex min-w-0 items-center gap-2 overflow-hidden">
+              {desktopExpanded ? (
+                <Image
+                  src="/assets/logo.png"
+                  alt="Urban Auto Express"
+                  width={126}
+                  height={36}
+                  className="h-8 w-auto shrink-0 object-contain"
+                />
+              ) : (
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF6A00] text-xs font-black text-white">
+                  U
+                </span>
+              )}
+            </Link>
           </div>
+          {renderNavList(desktopExpanded)}
+        </aside>
 
-          {/* Top-right Profile Dropdown Menu */}
-          <div ref={profileContainerRef} className="relative flex items-center gap-2">
-            {displayName || email ? (
-              <span className="hidden max-w-[180px] truncate text-xs font-medium text-zinc-600 sm:block">
-                {displayName || email}
-              </span>
-            ) : null}
-
+        {/* Mobile & tablet (<1024px) slim 56px rail with ">" chevron expand/collapse toggle */}
+        {mobileExpanded && (
+          <div
+            className="fixed inset-0 z-40 bg-black/25 lg:hidden"
+            aria-hidden="true"
+            onClick={() => setMobileExpanded(false)}
+          />
+        )}
+        <aside
+          id="mobile-sidebar-rail"
+          aria-label="Navigation menu"
+          className={cn(
+            'fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:hidden',
+            mobileExpanded ? 'w-[224px] shadow-2xl shadow-zinc-900/15' : 'w-[56px] shadow-none',
+          )}
+        >
+          <div className={cn('flex h-16 shrink-0 items-center border-b border-zinc-100', mobileExpanded ? 'justify-between px-2.5' : 'justify-center px-1')}>
+            {mobileExpanded && (
+              <Link href={safeHref || '/dashboard'} onClick={() => setMobileExpanded(false)} className="min-w-0 overflow-hidden">
+                <Image
+                  src="/assets/logo.png"
+                  alt="Urban Auto Express"
+                  width={112}
+                  height={32}
+                  className="h-7 w-auto shrink-0 object-contain"
+                />
+              </Link>
+            )}
             <button
-              ref={profileButtonRef}
+              ref={mobileToggleRef}
               type="button"
-              aria-haspopup="menu"
-              aria-expanded={profileOpen}
-              aria-label="Open account menu"
-              onClick={() => {
-                setSignOutError(null);
-                setProfileOpen((prev) => !prev);
-              }}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF7ED] text-xs font-bold text-[#FF6A00] ring-1 ring-[#FED7AA] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
+              onClick={() => setMobileExpanded((prev) => !prev)}
+              aria-label={mobileExpanded ? 'Collapse menu' : 'Expand menu'}
+              aria-expanded={mobileExpanded}
+              aria-controls="mobile-sidebar-rail"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
             >
-              {initials}
+              <ChevronRight
+                className={cn(
+                  'h-5 w-5 transition-transform duration-200 ease-out motion-reduce:transition-none',
+                  mobileExpanded && 'rotate-180',
+                )}
+                aria-hidden="true"
+              />
             </button>
+          </div>
+          {renderNavList(mobileExpanded, () => setMobileExpanded(false))}
+        </aside>
 
-            {profileOpen && (
-              <div
-                role="menu"
-                aria-label="Account menu"
-                onKeyDown={onMenuKeyDown}
-                className="absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10"
-              >
-                {/* Header */}
-                <div className="border-b border-[#FFEDD5] bg-[#FFF9F2] p-3.5">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white">
-                      {initials}
+        {/* Main area keeps fixed left offset equal to collapsed rail width (56px) on ALL viewports — zero reflow */}
+        <div className="flex min-w-0 flex-1 flex-col pl-[56px]">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white px-3 sm:px-5 md:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="lg:hidden">
+                <Image src="/assets/logo.png" alt="Urban Auto Express" width={104} height={32} className="h-7 w-auto object-contain" />
+              </div>
+              <div className="hidden lg:block">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF6A00]">Urban Auto Express</p>
+                <p className="text-sm font-bold text-zinc-900">Business Operations Platform</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <ConnectionIndicator status={realtimeStatus} />
+
+              {/* Top-right Profile Dropdown Menu */}
+              <div ref={profileContainerRef} className="relative flex items-center gap-2">
+                {liveDisplayName || email ? (
+                  <span className="hidden max-w-[180px] truncate text-xs font-medium text-zinc-600 sm:block">
+                    {liveDisplayName || email}
+                  </span>
+                ) : null}
+
+                <button
+                  ref={profileButtonRef}
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={profileOpen}
+                  aria-label="Open account menu"
+                  onClick={() => {
+                    setSignOutError(null);
+                    setProfileOpen((prev) => !prev);
+                  }}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF7ED] text-xs font-bold text-[#FF6A00] ring-1 ring-[#FED7AA] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
+                >
+                  {initials}
+                </button>
+
+                {profileOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Account menu"
+                    onKeyDown={onMenuKeyDown}
+                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-4.5rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10"
+                  >
+                    <div className="border-b border-[#FFEDD5] bg-[#FFF9F2] p-3.5">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white">
+                          {initials}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          {liveDisplayName && (
+                            <p className="truncate text-sm font-bold text-zinc-900" title={liveDisplayName}>
+                              {liveDisplayName}
+                            </p>
+                          )}
+                          {email && (
+                            <p className="truncate text-xs text-zinc-600" title={email}>
+                              {email}
+                            </p>
+                          )}
+                          {formattedRole && (
+                            <span className="mt-1.5 inline-flex rounded-full border border-[#FED7AA] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                              {formattedRole}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      {displayName && (
-                        <p className="truncate text-sm font-bold text-zinc-900" title={displayName}>
-                          {displayName}
-                        </p>
-                      )}
-                      {email && (
-                        <p className="truncate text-xs text-zinc-600" title={email}>
-                          {email}
-                        </p>
-                      )}
-                      {formattedRole && (
-                        <span className="mt-1.5 inline-flex rounded-full border border-[#FED7AA] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-                          {formattedRole}
-                        </span>
-                      )}
+
+                    <div className="p-1.5">
+                      <Link
+                        ref={(el) => { menuItemRefs.current[0] = el; }}
+                        href="/settings"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:bg-[#FFF7ED] focus-visible:text-[#C2410C] focus-visible:outline-none"
+                      >
+                        <UserCog className="h-4 w-4 shrink-0 text-[#FF6A00]" aria-hidden="true" />
+                        <span>Profile Settings</span>
+                      </Link>
+
+                      <button
+                        ref={(el) => { menuItemRefs.current[1] = el; }}
+                        type="button"
+                        role="menuitem"
+                        disabled={signingOut}
+                        onClick={handleSignOut}
+                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:outline-none disabled:opacity-60"
+                      >
+                        <LogOut className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                        <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
+                      </button>
                     </div>
+
+                    {signOutError && (
+                      <p role="alert" className="border-t border-red-100 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+                        {signOutError}
+                      </p>
+                    )}
                   </div>
-                </div>
-
-                {/* Menu items */}
-                <div className="p-1.5">
-                  <Link
-                    ref={(el) => { menuItemRefs.current[0] = el; }}
-                    href="/settings"
-                    role="menuitem"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:bg-[#FFF7ED] focus-visible:text-[#C2410C] focus-visible:outline-none"
-                  >
-                    <UserCog className="h-4 w-4 shrink-0 text-[#FF6A00]" aria-hidden="true" />
-                    <span>Profile Settings</span>
-                  </Link>
-
-                  <button
-                    ref={(el) => { menuItemRefs.current[1] = el; }}
-                    type="button"
-                    role="menuitem"
-                    disabled={signingOut}
-                    onClick={handleSignOut}
-                    className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:outline-none disabled:opacity-60"
-                  >
-                    <LogOut className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
-                    <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
-                  </button>
-                </div>
-
-                {signOutError && (
-                  <p role="alert" className="border-t border-red-100 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                    {signOutError}
-                  </p>
                 )}
               </div>
-            )}
-          </div>
-        </header>
+            </div>
+          </header>
 
-        <main id="app-main-content" className="flex-1 p-4 md:p-6">
-          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
-        </main>
+          {liveNotice && (
+            <div role="status" className="border-b border-[#FED7AA] bg-[#FFF7ED] px-4 py-2 text-center text-xs font-medium text-[#C2410C]">
+              {liveNotice}
+            </div>
+          )}
 
-        <footer className="border-t-[3px] border-[#FF6A00] bg-[#F8F6F2] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
-          <span className="font-semibold text-zinc-800">Urban Auto Express</span> · Business Operations Platform
-        </footer>
+          <main id="app-main-content" className="flex-1 p-3 sm:p-4 md:p-6">
+            <div className="mx-auto w-full max-w-[1600px]">
+              {canOpenCurrentRoute ? children : <NoAccessView safeHref={safeHref} />}
+            </div>
+          </main>
+
+          <footer className="border-t-[3px] border-[#FF6A00] bg-[#F8F6F2] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
+            <span className="font-semibold text-zinc-800">Urban Auto Express</span> · Business Operations Platform
+          </footer>
+        </div>
       </div>
-    </div>
+    </LivePermissionsProvider>
   );
 }

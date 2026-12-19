@@ -37,6 +37,7 @@ import { usePeriodStationParams } from '@/lib/use-period-station-params';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { PayslipDialog } from '@/components/commissions/payslip-dialog';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { PageHeader } from '@/components/ui/page-header';
 
 type ApiSummaryResponse = CommissionsSummaryResult & {
@@ -120,6 +121,9 @@ export default function AttendantCommissionsPage() {
     if (!hydrated) return;
     loadSummary();
   }, [loadSummary, hydrated]);
+
+  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated, onChange: loadSummary, onRefetch: loadSummary });
+  useRealtimeTable({ table: 'carwash_jobs', enabled: hydrated, onChange: loadSummary, onRefetch: loadSummary });
 
   const filteredRows = useMemo(() => {
     const list = data?.rows || [];

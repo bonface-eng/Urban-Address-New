@@ -14,6 +14,7 @@ import {
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 import { isBlockedProfile } from '@/lib/feature-access';
 
@@ -118,6 +119,8 @@ export default function KitchenBoardPage() {
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  useRealtimeTable({ table: 'orders', filter: 'type=eq.LOUNGE', onChange: loadOrders, onRefetch: loadOrders });
 
   const kitchenOrders = useMemo(() => {
     return orders.filter((o) => {

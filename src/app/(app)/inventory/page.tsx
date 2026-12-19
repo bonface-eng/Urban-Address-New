@@ -19,6 +19,8 @@ import {
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
+import { mergeRealtimeRow } from '@/lib/realtime-merge';
 import { ADMIN_STAFF_ROLES } from '@/lib/feature-access';
 import { buildInventoryCsv } from '@/lib/inventory-validation';
 import { ProductCard } from '@/components/inventory/product-card';
@@ -119,6 +121,22 @@ export default function InventoryPage() {
   useEffect(() => {
     loadInventory();
   }, [loadInventory]);
+
+  // Live Realtime sync across open windows/devices (merges updates without full reloads)
+  useRealtimeTable<InventoryItem & Record<string, unknown>>({
+    table: 'inventory',
+    onChange: (payload) => {
+      setItems((prev) =>
+        mergeRealtimeRow(prev as Array<InventoryItem & Record<string, unknown>>, payload, {
+          sortFn: (a, b) => String(a.name || '').localeCompare(String(b.name || '')),
+        }) as InventoryItem[],
+      );
+      if (editingItem && payload.eventType === 'UPDATE' && payload.new?.id === editingItem.id) {
+        setNotice(MESSAGES.conflictNotice);
+      }
+    },
+    onRefetch: loadInventory,
+  });
 
   const scoped = useMemo(() => {
     return items.filter((i) => {

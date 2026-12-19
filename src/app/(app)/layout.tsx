@@ -1,34 +1,47 @@
 import { redirect } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getServerVerifiedUser } from '@/lib/server-permissions';
+import {
+  buildResolvedPermissionsMap,
+  getFirstAllowedRoute,
+  isAccountActive,
+} from '@/lib/permissions';
 import { AppShell } from '@/components/layout/app-shell';
+import { NoAccessView } from '@/components/auth/no-access-view';
+import { MESSAGES } from '@/lib/messages';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
+  const verified = await getServerVerifiedUser();
+  if (!verified) redirect('/login');
 
-  let displayName: string | null =
-    typeof user.user_metadata?.full_name === 'string'
-      ? user.user_metadata.full_name
-      : typeof user.user_metadata?.display_name === 'string'
-        ? user.user_metadata.display_name
-        : null;
-  let role: string | null = null;
+  const active = isAccountActive(verified.subject);
+  const safeHref = getFirstAllowedRoute(verified.subject, verified.roleMatrix);
+  const permissions = buildResolvedPermissionsMap(verified.subject, verified.roleMatrix);
 
-  try {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('display_name, role')
-      .eq('id', user.id)
-      .maybeSingle();
-    if (profile?.display_name) displayName = String(profile.display_name);
-    if (profile?.role) role = String(profile.role);
-  } catch {
-    // Keep layout rendering smoothly with auth metadata fallback.
+  if (!active || !safeHref) {
+    const approval = String(verified.subject.approvalStatus || '').toLowerCase();
+    const message =
+      approval === 'pending'
+        ? MESSAGES.pendingApproval
+        : verified.subject.disabled || String(verified.subject.status || '').toLowerCase() === 'suspended'
+          ? MESSAGES.declinedAccount
+          : MESSAGES.noAccountAccess;
+    return (
+      <div className="min-h-screen bg-[#FAF9F7]">
+        <NoAccessView title="No Access Yet" message={message} safeHref={null} />
+      </div>
+    );
   }
 
   return (
-    <AppShell email={user.email} displayName={displayName} role={role}>
+    <AppShell
+      userId={verified.id}
+      email={verified.email}
+      displayName={verified.displayName}
+      role={verified.subject.role}
+      isSuperAdmin={Boolean(verified.subject.isSuperAdmin)}
+      assignedUnits={verified.subject.assignedUnits ? [...verified.subject.assignedUnits] : []}
+      initialPermissions={permissions}
+    >
       {children}
     </AppShell>
   );

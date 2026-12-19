@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdminCaller } from '@/lib/server-admin-guard';
 import {
   extractStoragePathFromPublicUrl,
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requireAdminCaller();
+    const auth = await requireAdminCaller('inventory_edit');
     if (!auth.ok) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -83,7 +84,13 @@ export async function POST(request: NextRequest) {
     });
     if (logErr) console.warn('[INVENTORY_AUDIT_WARN]', logErr.message);
 
-    return NextResponse.json({ ok: true, message: MESSAGES.productSaved, item: updated });
+    revalidatePath('/inventory');
+    revalidatePath('/dashboard');
+    revalidatePath('/pos/store');
+    revalidatePath('/pos/lounge');
+    revalidatePath('/pos/carwash');
+
+    return NextResponse.json({ ok: true, message: MESSAGES.syncedLive, item: updated });
   } catch (err) {
     console.error('[INVENTORY_UPDATE_UNEXPECTED]', err instanceof Error ? err.message : err);
     return NextResponse.json({ error: MESSAGES.saveFailed }, { status: 500 });

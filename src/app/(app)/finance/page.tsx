@@ -5,6 +5,7 @@ import { Banknote, Receipt, RefreshCcw, TrendingUp, Wallet } from 'lucide-react'
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { formatActiveFilterSummary, getPeriodBounds } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
@@ -83,6 +84,9 @@ export default function FinancePage() {
     if (!hydrated) return;
     loadFinance();
   }, [loadFinance, hydrated]);
+
+  useRealtimeTable({ table: 'orders', enabled: hydrated, onChange: loadFinance, onRefetch: loadFinance });
+  useRealtimeTable({ table: 'petty_cash', enabled: hydrated, onChange: loadFinance, onRefetch: loadFinance });
 
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.status === 'PAID');

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { ADMIN_STAFF_ROLES } from '@/lib/feature-access';
+import { canAccess } from '@/lib/permissions';
+import { requirePermission } from '@/lib/server-permissions';
 import { matchesStation, parseStationParam } from '@/lib/period-filters';
 import { MESSAGES } from '@/lib/messages';
 
@@ -12,24 +12,12 @@ const STAFF_ROLES = new Set([
 
 export async function GET(request: NextRequest) {
   try {
-    const supabase = await createSupabaseServerClient();
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) {
-      return NextResponse.json({ error: MESSAGES.signInRequired }, { status: 401 });
+    const auth = await requirePermission('staff_view');
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
-
-    const { data: me } = await supabase
-      .from('profiles')
-      .select('id, role, is_super_admin, disabled, status')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (!me || me.disabled === true || ['suspended', 'deactivated', 'deleted'].includes(String(me.status || '').toLowerCase())) {
-      return NextResponse.json({ error: MESSAGES.declinedAccount }, { status: 403 });
-    }
-
-    const role = String(me.role || '').toUpperCase();
-    const isAdmin = Boolean(me.is_super_admin) || ADMIN_STAFF_ROLES.has(role);
+    const { supabase, caller } = auth;
+    const isAdmin = canAccess(caller.subject, 'staff_manage', caller.roleMatrix);
     const station = parseStationParam(request.nextUrl.searchParams.get('station'), 'ALL');
 
     const baseCols = 'id,display_name,email,role,status,account_type,phone_number,assigned_units,approval_status,disabled';
@@ -112,7 +100,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       rows: staffOnly,
       isAdmin,
-      actorId: String(me.id),
+      actorId: caller.id,
       payFieldsAvailable,
     });
   } catch (err) {

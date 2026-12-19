@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { formatActiveFilterSummary, stationToSlug } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
@@ -83,6 +84,8 @@ export default function StaffPage() {
     if (!hydrated) return;
     loadStaff();
   }, [loadStaff, hydrated]);
+
+  useRealtimeTable({ table: 'profiles', enabled: hydrated, onChange: loadStaff, onRefetch: loadStaff });
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

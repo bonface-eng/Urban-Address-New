@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { canAccess } from '@/lib/permissions';
+import { getServerVerifiedUser } from '@/lib/server-permissions';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { ADMIN_STAFF_ROLES, effectiveRoleKey } from '@/lib/feature-access';
 import { getPeriodBounds, parsePeriodParam, parseStationParam } from '@/lib/period-filters';
 import {
   buildCommissionsSummary,
@@ -15,32 +16,24 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const supabase = await createSupabaseServerClient();
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) {
+    const verified = await getServerVerifiedUser();
+    if (!verified) {
       return NextResponse.json({ error: MESSAGES.signInRequired }, { status: 401 });
     }
 
     const { data: me, error: meErr } = await supabase
       .from('profiles')
       .select('id, uid, display_name, email, role, is_super_admin, status, disabled, assigned_units')
-      .eq('id', user.id)
+      .eq('id', verified.id)
       .maybeSingle();
 
     if (meErr || !me) {
       return NextResponse.json({ error: MESSAGES.permissionDenied }, { status: 403 });
     }
-    if (me.disabled === true || ['suspended', 'deactivated', 'deleted'].includes(String(me.status || '').toLowerCase())) {
-      return NextResponse.json({ error: MESSAGES.declinedAccount }, { status: 403 });
-    }
 
-    const role = String(me.role || '').toUpperCase();
-    const roleKey = effectiveRoleKey(role, me.assigned_units);
-    const isAdminOrManager = Boolean(me.is_super_admin) || ADMIN_STAFF_ROLES.has(role);
-    const canViewAll =
-      isAdminOrManager ||
-      role === 'SUPERVISOR' ||
-      roleKey === 'CASHIER_CARWASH';
-    const isAttendant = role === 'ATTENDANT';
+    const canViewAll = canAccess(verified.subject, 'commissions_all', verified.roleMatrix);
+    const isAttendant = canAccess(verified.subject, 'commissions_own', verified.roleMatrix);
+    const isAdminOrManager = canAccess(verified.subject, 'staff_manage', verified.roleMatrix);
 
     if (!canViewAll && !isAttendant) {
       return NextResponse.json({ error: MESSAGES.permissionDenied }, { status: 403 });

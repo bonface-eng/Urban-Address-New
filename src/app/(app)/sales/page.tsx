@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, ClipboardList, Printer, RefreshCcw, Search }
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { formatActiveFilterSummary, getPeriodBounds } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
@@ -86,6 +87,8 @@ export default function SalesPage() {
     if (!hydrated) return;
     loadSales();
   }, [loadSales, hydrated]);
+
+  useRealtimeTable({ table: 'orders', enabled: hydrated, onChange: loadSales, onRefetch: loadSales });
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

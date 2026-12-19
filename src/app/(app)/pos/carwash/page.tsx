@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { getPeriodBounds, matchesPeriod, type PeriodFilter } from '@/lib/period-filters';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { isMotorbikeService, makesFor, modelsFor, type VehicleKind } from '@/lib/vehicles';
@@ -97,6 +98,28 @@ export default function CarwashPOS() {
   const [heldSearch, setHeldSearch] = useState('');
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
 
+  const refreshCatalog = useCallback(async () => {
+    const [svcRes, invRes, attRes] = await Promise.all([
+      supabase.from('carwash_services').select('id,name,category,price,commission,service_type').order('name'),
+      supabase.from('inventory').select('id,name,category,price,commission,service_type,unit').eq('archived', false).eq('unit', 'CARWASH').order('name'),
+      supabase.from('profiles').select('id,display_name,role').eq('role', 'ATTENDANT').order('display_name'),
+    ]);
+    const svc = (svcRes.data && svcRes.data.length > 0) ? svcRes.data : (invRes.data || []);
+    setServices((svc || []).map((s: any) => ({
+      id: s.id,
+      name: s.name,
+      category: s.category || 'Car Wash',
+      price: num(s.price),
+      commission: s.commission != null ? num(s.commission) : null,
+      service_type: s.service_type,
+      unit: s.unit,
+    })));
+    setAttendants((attRes.data || []) as Attendant[]);
+    if (svcRes.error && invRes.error) {
+      setMsg({ type: 'err', text: friendlyError(invRes.error, "We couldn't load car wash services right now. Please refresh.", 'CARWASH_SERVICES_LOAD') });
+    }
+  }, [supabase]);
+
   useEffect(() => {
     let mounted = true;
     setReceiptHistory(loadReceiptHistory('CARWASH'));
@@ -108,28 +131,15 @@ export default function CarwashPOS() {
         const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
         if (profile?.display_name) setCashierName(profile.display_name);
       }
-      const [svcRes, invRes, attRes] = await Promise.all([
-        supabase.from('carwash_services').select('id,name,category,price,commission,service_type').order('name'),
-        supabase.from('inventory').select('id,name,category,price,commission,service_type,unit').eq('archived', false).eq('unit', 'CARWASH').order('name'),
-        supabase.from('profiles').select('id,display_name,role').eq('role', 'ATTENDANT').order('display_name'),
-      ]);
       if (!mounted) return;
-      const svc = (svcRes.data && svcRes.data.length > 0) ? svcRes.data : (invRes.data || []);
-      setServices((svc || []).map((s: any) => ({
-        id: s.id,
-        name: s.name,
-        category: s.category || 'Car Wash',
-        price: num(s.price),
-        commission: s.commission != null ? num(s.commission) : null,
-        service_type: s.service_type,
-        unit: s.unit,
-      })));
-      setAttendants((attRes.data || []) as Attendant[]);
-      if (svcRes.error && invRes.error) setMsg({ type: 'err', text: friendlyError(invRes.error, "We couldn't load car wash services right now. Please refresh.", 'CARWASH_SERVICES_LOAD') });
-      setLoading(false);
+      await refreshCatalog();
+      if (mounted) setLoading(false);
     })();
     return () => { mounted = false; };
-  }, [supabase]);
+  }, [supabase, refreshCatalog]);
+
+  useRealtimeTable({ table: 'carwash_services', onChange: refreshCatalog, onRefetch: refreshCatalog });
+  useRealtimeTable({ table: 'inventory', filter: 'unit=eq.CARWASH', onChange: refreshCatalog, onRefetch: refreshCatalog });
 
   // Customer lookup (best-effort; falls back to free text)
   useEffect(() => {

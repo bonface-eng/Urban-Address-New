@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
-import { Search, Plus, Minus, Trash2, Printer, PauseCircle } from 'lucide-react';
+import { CheckoutCart } from '@/components/pos/checkout-cart';
+import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
+import { PauseCircle, Printer, Search, UtensilsCrossed } from 'lucide-react';
 
 type Product = { id: string; name: string; category: string; price: number; stock_level: number; unit: string; department: string | null; track_stock: boolean; image_url: string | null };
+type HeldBill = { id: string; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; discount: number | null; customer_name: string | null; status: string | null; prep_status: string | null; kitchen_status: string | null; payment_method: string | null };
 
 export default function LoungePOS() {
   const supabase = getSupabaseBrowserClient();
@@ -20,12 +22,16 @@ export default function LoungePOS() {
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [holdBusy, setHoldBusy] = useState(false);
+  const [kitchenBusy, setKitchenBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [receipt, setReceipt] = useState<any>(null);
-  const [heldBills, setHeldBills] = useState<any[]>([]);
+  const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
   const [showHeld, setShowHeld] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cashierName, setCashierName] = useState<string>('Staff');
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [kitchenSent, setKitchenSent] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -37,10 +43,15 @@ export default function LoungePOS() {
         const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
         if (profile?.display_name) setCashierName(profile.display_name);
       }
-      const { data, error } = await supabase.from('inventory').select('id,name,category,price,stock_level,unit,department,track_stock,image_url').eq('archived', false).eq('unit', 'LOUNGE').order('name');
+      const { data, error } = await supabase
+        .from('inventory')
+        .select('id,name,category,price,stock_level,unit,department,track_stock,image_url')
+        .eq('archived', false)
+        .eq('unit', 'LOUNGE')
+        .order('name');
       if (!mounted) return;
       if (error) setMsg({ type: 'err', text: error.message });
-      setProducts((data || []) as any);
+      setProducts((data || []) as Product[]);
       setLoading(false);
     })();
     return () => { mounted = false; };
@@ -54,6 +65,7 @@ export default function LoungePOS() {
 
   const totals = useMemo(() => cartTotal(cart, discount), [cart, discount]);
   const changeDue = paymentMethod === 'CASH' ? Math.max(0, num(cashTendered) - totals.total) : 0;
+  const cartCount = useMemo(() => cart.reduce((s, l) => s + l.quantity, 0), [cart]);
 
   function addProduct(p: Product) {
     setCart(prev => {
@@ -71,63 +83,139 @@ export default function LoungePOS() {
     setCart(prev => prev.map(l => l.productId === id ? { ...l, quantity: l.quantity + delta } : l).filter(l => l.quantity > 0));
   }
   function removeLine(id: string) { setCart(prev => prev.filter(l => l.productId !== id)); }
-  function clearCart() { setCart([]); setDiscount(0); setCashTendered(0); setReceipt(null); setMsg(null); }
+  function undoRemove(line: CartLine, index: number) { setCart(prev => { const next = [...prev]; next.splice(Math.min(index, next.length), 0, line); return next; }); }
+  function resetOrderState() { setEditingOrderId(null); setKitchenSent(false); }
+  function clearCart() { setCart([]); setDiscount(0); setCashTendered(0); setMsg(null); resetOrderState(); }
+
+  function buildOrderItems(status: 'DRAFT' | 'COMMITTED') {
+    return cart.map((l) => ({
+      productId: l.productId,
+      name: l.name,
+      price: l.price,
+      quantity: l.quantity,
+      category: l.category,
+      department: l.department || 'LOUNGE',
+      status,
+    }));
+  }
 
   async function loadHeld() {
-    if (!userId) return;
-    const { data } = await supabase.from('orders').select('id,total,timestamp_ms,items,customer_name,status,type').eq('status', 'PENDING').eq('type', 'LOUNGE').order('timestamp_ms', { ascending: false }).limit(50);
-    setHeldBills(data || []);
+    const { data, error } = await supabase
+      .from('orders')
+      .select('id,total,timestamp_ms,created_at,items,discount,customer_name,status,prep_status,kitchen_status,payment_method')
+      .eq('status', 'PENDING')
+      .eq('type', 'LOUNGE')
+      .order('timestamp_ms', { ascending: false })
+      .limit(50);
+    if (error) { setMsg({ type: 'err', text: error.message }); return; }
+    setHeldBills((data || []) as HeldBill[]);
     setShowHeld(true);
   }
 
-  async function holdBill() {
-    if (cart.length === 0 || busy) return;
-    setBusy(true); setMsg(null);
-    try {
-      const orderId = makeId();
-      const now = Date.now();
-      const payload: any = {
-        id: orderId,
-        type: 'LOUNGE',
-        department: 'LOUNGE',
-        status: 'PENDING',
-        total: totals.total,
-        discount: totals.discount,
-        payment_method: paymentMethod,
-        cashier_id: userId,
-        cashier_name: cashierName,
-        timestamp_ms: now,
-        created_at: new Date(now).toISOString(),
-        updated_at_ms: now,
-        items: cart.map((l, i) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category, department: l.department || 'LOUNGE', status: 'DRAFT' })),
-        branch_name: null,
-      };
-      const { error } = await supabase.from('orders').insert(payload);
-      if (error) throw error;
-      setMsg({ type: 'ok', text: `Bill held (${orderId.slice(0, 8)}).` });
-      clearCart();
-    } catch (e: any) { setMsg({ type: 'err', text: e?.message || 'Failed to hold bill.' }); }
-    finally { setBusy(false); }
+  function recallBill(order: HeldBill) {
+    const items = Array.isArray(order.items) ? (order.items as any[]) : [];
+    setCart(items.map((it: any) => ({
+      productId: String(it.productId || it.id || ''),
+      name: String(it.name || 'Item'),
+      price: num(it.price),
+      quantity: Math.max(1, num(it.quantity, 1)),
+      category: String(it.category || 'General'),
+      department: it.department || 'LOUNGE',
+      trackStock: true,
+    })));
+    setDiscount(num(order.discount));
+    setPaymentMethod(order.payment_method || 'CASH');
+    setEditingOrderId(order.id);
+    setKitchenSent(order.prep_status === 'NEW' || order.kitchen_status === 'NEW' || order.prep_status === 'PREPARING' || order.prep_status === 'READY');
+    setShowHeld(false);
+    setMsg({ type: 'ok', text: `Recalled lounge bill ${String(order.id).slice(0, 8)}. ${order.prep_status ? `Kitchen status: ${order.prep_status}.` : ''} Completing checkout will update this same order.` });
   }
 
-  async function recallBill(order: any) {
-    const items = Array.isArray(order.items) ? order.items : [];
-    setCart(items.map((it: any) => ({ productId: it.productId, name: it.name, price: num(it.price), quantity: num(it.quantity), category: it.category || 'General', department: it.department || 'LOUNGE', trackStock: true })));
-    setDiscount(num(order.discount));
-    setShowHeld(false);
-    setMsg({ type: 'ok', text: `Recalled bill ${String(order.id).slice(0, 8)}. Completing it will update the existing order.` });
-    // mark that we are editing this order
-    (window as any).__editingLoungeOrderId = order.id;
+  async function savePendingOrder(opts: { kitchen: boolean }) {
+    if (cart.length === 0) return null;
+    const now = Date.now();
+    const payload: Record<string, unknown> = {
+      type: 'LOUNGE',
+      department: 'LOUNGE',
+      status: 'PENDING',
+      total: totals.total,
+      discount: totals.discount,
+      payment_method: paymentMethod,
+      cashier_id: userId,
+      cashier_name: cashierName,
+      timestamp_ms: now,
+      updated_at_ms: now,
+      items: buildOrderItems('DRAFT'),
+    };
+    if (opts.kitchen) {
+      // Existing schema: prep_status allows NULL/NEW/PREPARING/READY/SERVED.
+      // Set both prep_status and kitchen_status for compatibility with existing columns.
+      payload.prep_status = 'NEW';
+      payload.kitchen_status = 'NEW';
+    }
+
+    if (editingOrderId) {
+      const { error } = await supabase.from('orders').update(payload).eq('id', editingOrderId).eq('status', 'PENDING');
+      if (error) throw error;
+      return editingOrderId;
+    }
+
+    const orderId = makeId();
+    const { error } = await supabase.from('orders').insert({ id: orderId, ...payload, created_at: new Date(now).toISOString() });
+    if (error) throw error;
+    return orderId;
+  }
+
+  async function holdBill() {
+    if (cart.length === 0 || busy || holdBusy || kitchenBusy) return;
+    setHoldBusy(true); setMsg(null);
+    try {
+      const orderId = await savePendingOrder({ kitchen: false });
+      if (!orderId) return;
+      setEditingOrderId(null);
+      setKitchenSent(false);
+      clearCart();
+      setMsg({ type: 'ok', text: `Bill held (${orderId.slice(0, 8)}).` });
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e?.message || 'Failed to hold bill.' });
+    } finally {
+      setHoldBusy(false);
+    }
+  }
+
+  async function sendToKitchen() {
+    if (cart.length === 0 || busy || holdBusy || kitchenBusy) return;
+    setKitchenBusy(true); setMsg(null);
+    try {
+      const orderId = await savePendingOrder({ kitchen: true });
+      if (!orderId) return;
+      setEditingOrderId(orderId);
+      setKitchenSent(true);
+      setMsg({ type: 'ok', text: kitchenSent ? `Kitchen order updated (${orderId.slice(0, 8)}).` : `Sent to kitchen (${orderId.slice(0, 8)}). Bill is still unpaid and recallable.` });
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e?.message || 'Failed to send to kitchen.' });
+    } finally {
+      setKitchenBusy(false);
+    }
   }
 
   async function completeSale() {
-    if (cart.length === 0 || busy) return;
+    if (cart.length === 0 || busy || holdBusy || kitchenBusy) return;
     if (paymentMethod === 'CASH' && num(cashTendered) < totals.total) { setMsg({ type: 'err', text: 'Cash tendered is less than total.' }); return; }
+    // Stock check before payment completion
+    for (const line of cart) {
+      if (line.trackStock === false) continue;
+      const { data: inv, error: invErr } = await supabase.from('inventory').select('stock_level,track_stock,name').eq('id', line.productId).maybeSingle();
+      if (invErr) { setMsg({ type: 'err', text: invErr.message }); return; }
+      if (inv && inv.track_stock !== false && num(inv.stock_level) < num(line.quantity)) {
+        setMsg({ type: 'err', text: `Insufficient stock for ${line.name}. Available: ${num(inv.stock_level)}` });
+        return;
+      }
+    }
     setBusy(true); setMsg(null);
     try {
       const now = Date.now();
-      const editingId = (window as any).__editingLoungeOrderId || null;
-      const orderPayload: any = {
+      const orderPayload: Record<string, unknown> = {
         type: 'LOUNGE',
         department: 'LOUNGE',
         status: 'PAID',
@@ -142,11 +230,18 @@ export default function LoungePOS() {
         cash_tendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
         change_due: paymentMethod === 'CASH' ? changeDue : null,
         payment_status: 'PAID',
-        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category, department: l.department || 'LOUNGE', status: 'COMMITTED' })),
+        items: buildOrderItems('COMMITTED'),
       };
-      let orderId = editingId;
-      if (editingId) {
-        const { error } = await supabase.from('orders').update(orderPayload).eq('id', editingId).eq('status', 'PENDING');
+      // Keep prep_status as-is if already sent to kitchen; do not invent values.
+      // If never sent, leave kitchen fields untouched (null).
+      if (kitchenSent) {
+        // preserve NEW/PREPARING/READY state by not overwriting it here.
+        // kitchen_status remains as previously set.
+      }
+
+      let orderId = editingOrderId;
+      if (editingOrderId) {
+        const { error } = await supabase.from('orders').update(orderPayload).eq('id', editingOrderId).eq('status', 'PENDING');
         if (error) throw error;
       } else {
         orderId = makeId();
@@ -154,7 +249,7 @@ export default function LoungePOS() {
         if (error) throw error;
       }
 
-      // Deduct stock for tracked items
+      // Deduct stock for tracked items (only on completed checkout).
       for (const line of cart) {
         if (line.trackStock === false) continue;
         const { data: inv } = await supabase.from('inventory').select('stock_level,track_stock').eq('id', line.productId).maybeSingle();
@@ -164,173 +259,224 @@ export default function LoungePOS() {
         }
       }
 
-      (window as any).__editingLoungeOrderId = null;
       setReceipt({ id: orderId, ...orderPayload, items: cart, createdAt: new Date(now).toLocaleString('en-KE') });
       setMsg({ type: 'ok', text: `Sale completed. Receipt ${String(orderId).slice(0, 8)}.` });
-      setCart([]); setDiscount(0); setCashTendered(0);
-    } catch (e: any) { setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' }); }
-    finally { setBusy(false); }
+      clearCart();
+      resetOrderState();
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' });
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">Operations</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">Lounge POS</h1>
-          <p className="mt-1 text-sm text-zinc-500">Sell lounge products using live Supabase inventory and orders.</p>
+  const cartPanel = (
+    <div className="space-y-4">
+      <CheckoutCart
+        items={cart}
+        total={totals.total}
+        subtotal={totals.subtotal}
+        discount={totals.discount}
+        onQtyChange={updateQty}
+        onRemove={removeLine}
+        onUndoRemove={undoRemove}
+        onClear={clearCart}
+        onHold={holdBill}
+        onCheckout={completeSale}
+        holdLabel={editingOrderId ? 'Update Hold' : 'Hold'}
+        checkoutLabel="Checkout"
+        onSecondary={sendToKitchen}
+        secondaryLabel={kitchenSent ? 'Resend / Update' : 'Send to Kitchen'}
+        showSecondary={true}
+        secondaryLoading={kitchenBusy}
+        secondaryDisabled={cart.length === 0 || busy || holdBusy}
+        secondaryDisabledReason={cart.length === 0 ? 'Add items before sending to kitchen.' : undefined}
+        holdLoading={holdBusy}
+        checkoutLoading={busy}
+        checkoutDisabled={cart.length === 0}
+        checkoutDisabledReason={cart.length === 0 ? 'Add items to the cart to continue.' : undefined}
+        ariaLabel="Lounge checkout cart"
+      >
+        <div className="space-y-3">
+          {kitchenSent && editingOrderId && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
+              <span className="font-semibold">Kitchen order sent</span> (#{editingOrderId.slice(0, 8)}). You can resend/update, or checkout to complete the same bill.
+            </div>
+          )}
+          <label className="block text-xs font-medium text-zinc-700">Discount (KES)
+            <input type="number" min={0} value={discount} onChange={e => setDiscount(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </label>
+          <label className="block text-xs font-medium text-zinc-700">Payment method
+            <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="CASH">Cash</option>
+              <option value="MPESA">M-Pesa</option>
+              <option value="CARD">Card</option>
+              <option value="MOBILE">Mobile</option>
+            </select>
+          </label>
+          {paymentMethod === 'CASH' && (
+            <label className="block text-xs font-medium text-zinc-700">Cash tendered
+              <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+              <span className="mt-1 block text-[11px] text-zinc-500">Change: <span className="font-medium tabular-nums text-zinc-700">{fmtKES(changeDue)}</span></span>
+            </label>
+          )}
         </div>
-        <div className="flex gap-2">
-          <button onClick={loadHeld} className="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50"><PauseCircle className="h-4 w-4" /> Held Bills</button>
+      </CheckoutCart>
+
+      {receipt && (
+        <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+            <h3 className="text-sm font-semibold text-zinc-900">Receipt</h3>
+            <button onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><Printer className="h-3.5 w-3.5" /> Print</button>
+          </div>
+          <div className="p-4">
+            <div id="print-root" className="space-y-2 text-sm">
+              <div className="text-center"><p className="font-bold">URBAN AUTO EXPRESS</p><p className="text-xs text-zinc-500">Lounge Receipt</p></div>
+              <div className="border-t border-dashed border-zinc-300 pt-2 text-xs text-zinc-600">
+                <p>Receipt: {String(receipt.id).slice(0, 8)}</p>
+                <p>Date: {receipt.createdAt}</p>
+                <p>Cashier: {receipt.cashier_name}</p>
+                <p>Payment: {receipt.payment_method}</p>
+              </div>
+              <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1">
+                {receipt.items.map((l: CartLine) => (<div key={l.productId} className="flex justify-between text-xs"><span>{l.name} x{l.quantity}</span><span className="tabular-nums">{fmtKES(l.price * l.quantity)}</span></div>))}
+              </div>
+              <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1 text-xs">
+                <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{fmtKES(cartTotal(receipt.items).subtotal)}</span></div>
+                <div className="flex justify-between"><span>Discount</span><span className="tabular-nums">{fmtKES(num(receipt.discount))}</span></div>
+                <div className="flex justify-between font-bold text-sm"><span>Total</span><span className="tabular-nums">{fmtKES(num(receipt.total))}</span></div>
+                {receipt.payment_method === 'CASH' && <><div className="flex justify-between"><span>Cash</span><span className="tabular-nums">{fmtKES(num(receipt.cash_tendered))}</span></div><div className="flex justify-between"><span>Change</span><span className="tabular-nums">{fmtKES(num(receipt.change_due))}</span></div></>}
+              </div>
+              <p className="pt-2 text-center text-[11px] text-zinc-500">Thank you for your business.</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-sm">
+              <UtensilsCrossed className="h-7 w-7" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Operations</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">Lounge POS</h1>
+              <p className="mt-1 text-sm text-zinc-500">Sell lounge products, send orders to kitchen, and complete checkout.</p>
+            </div>
+          </div>
+          <button type="button" onClick={loadHeld} className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+            <PauseCircle className="h-4 w-4 text-zinc-500" />
+            Recall Bill
+          </button>
         </div>
       </div>
 
-      {msg && <div className={`rounded-md border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
+      {msg && <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-        <Card className="min-w-0">
-          <CardHeader className="gap-4 border-b border-zinc-100 pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <CardTitle>Products</CardTitle>
-              <div className="relative">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white shadow-sm">
+          <div className="border-b border-zinc-100 p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Catalogue</p>
+                <h2 className="mt-1 text-lg font-bold text-zinc-900">Products</h2>
+              </div>
+              <div className="relative w-full sm:w-72">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products..." className="h-10 w-64 rounded-md border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products..." className="h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {categories.map(c => (
-                <button key={c} onClick={() => setCategory(c)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${category === c ? 'bg-primary text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}`}>{c}</button>
-              ))}
+            <div className="mt-4 -mx-1 overflow-x-auto px-1 pb-1">
+              <div className="flex min-w-max gap-2">
+                {categories.map(c => (
+                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-[#18181B] text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900'}`}>
+                    {c}
+                  </button>
+                ))}
+              </div>
             </div>
-          </CardHeader>
-          <CardContent className="p-4">
-            {loading ? <p className="py-10 text-center text-sm text-zinc-500">Loading products...</p> : (
+          </div>
+          <div className="p-5">
+            {loading ? (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}</div>
+            ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map(p => {
                   const out = p.track_stock !== false && num(p.stock_level) <= 0;
                   return (
-                    <button key={p.id} onClick={() => !out && addProduct(p)} disabled={out} className={`rounded-xl border p-4 text-left transition ${out ? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200 bg-white hover:border-primary/40 hover:shadow-sm'}`}>
+                    <button key={p.id} type="button" onClick={() => !out && addProduct(p)} disabled={out} className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${out ? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200 bg-white hover:border-[#F97316]/40 hover:shadow-sm'}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate font-medium text-zinc-900">{p.name}</p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">{p.category}</p>
+                          <p className="mt-0.5 text-[11px] uppercase tracking-[0.04em] text-zinc-500">{p.category}</p>
                         </div>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${out ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{out ? 'Out' : `${num(p.stock_level)}`}</span>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${out ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{out ? 'Out' : `${num(p.stock_level)}`}</span>
                       </div>
-                      <p className="mt-3 text-sm font-semibold text-primary">{fmtKES(num(p.price))}</p>
+                      <p className="mt-4 text-base font-bold tabular-nums text-[#F97316]">{fmtKES(num(p.price))}</p>
                     </button>
                   );
                 })}
-                {filtered.length === 0 && <p className="col-span-full py-10 text-center text-sm text-zinc-500">No products found.</p>}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="border-b border-zinc-100 pb-4"><CardTitle>Current Bill</CardTitle></CardHeader>
-            <CardContent className="p-4 space-y-4">
-              <div className="space-y-3 max-h-[360px] overflow-auto pr-1">
-                {cart.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No items added.</p> : cart.map(line => (
-                  <div key={line.productId} className="flex items-center gap-3 rounded-lg border border-zinc-100 p-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-zinc-900">{line.name}</p>
-                      <p className="text-[11px] text-zinc-500">{fmtKES(line.price)} each</p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => updateQty(line.productId, -1)} className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 text-zinc-600 hover:bg-zinc-50"><Minus className="h-3 w-3" /></button>
-                      <span className="w-7 text-center text-sm font-medium">{line.quantity}</span>
-                      <button onClick={() => updateQty(line.productId, 1)} className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 text-zinc-600 hover:bg-zinc-50"><Plus className="h-3 w-3" /></button>
-                    </div>
-                    <p className="w-20 text-right text-sm font-semibold text-zinc-900">{fmtKES(line.price * line.quantity)}</p>
-                    <button onClick={() => removeLine(line.productId)} className="text-zinc-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                {filtered.length === 0 && (
+                  <div className="col-span-full rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-10 text-center">
+                    <p className="text-sm font-medium text-zinc-700">No products found</p>
+                    <p className="mt-1 text-xs text-zinc-500">Try a different search or category.</p>
                   </div>
-                ))}
-              </div>
-
-              <div className="space-y-2 border-t border-zinc-100 pt-4 text-sm">
-                <div className="flex justify-between"><span className="text-zinc-500">Subtotal</span><span className="font-medium">{fmtKES(totals.subtotal)}</span></div>
-                <div className="flex items-center justify-between gap-3"><span className="text-zinc-500">Discount (KES)</span><input type="number" min={0} value={discount} onChange={e => setDiscount(num(e.target.value))} className="h-9 w-28 rounded-md border border-zinc-200 px-2 text-right text-sm" /></div>
-                <div className="flex justify-between text-base font-bold text-zinc-900"><span>Total</span><span className="text-primary">{fmtKES(totals.total)}</span></div>
-              </div>
-
-              <div className="grid gap-3">
-                <label className="text-xs font-medium text-zinc-700">Payment method
-                  <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm">
-                    <option value="CASH">Cash</option>
-                    <option value="MPESA">M-Pesa</option>
-                    <option value="CARD">Card</option>
-                    <option value="MOBILE">Mobile</option>
-                  </select>
-                </label>
-                {paymentMethod === 'CASH' && (
-                  <label className="text-xs font-medium text-zinc-700">Cash tendered
-                    <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-10 w-full rounded-md border border-zinc-200 px-3 text-sm" />
-                    <span className="mt-1 block text-[11px] text-zinc-500">Change: {fmtKES(changeDue)}</span>
-                  </label>
                 )}
               </div>
+            )}
+          </div>
+        </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button onClick={holdBill} disabled={busy || cart.length === 0} className="h-10 rounded-md border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50">Hold Bill</button>
-                <button onClick={clearCart} disabled={busy || cart.length === 0} className="h-10 rounded-md border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50">Clear</button>
-              </div>
-              <button onClick={completeSale} disabled={busy || cart.length === 0} className="flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">{busy ? 'Processing...' : 'Complete Sale'}</button>
-            </CardContent>
-          </Card>
-
-          {receipt && (
-            <Card>
-              <CardHeader className="border-b border-zinc-100 pb-4 flex-row items-center justify-between"><CardTitle>Receipt</CardTitle><button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50"><Printer className="h-3.5 w-3.5" /> Print</button></CardHeader>
-              <CardContent className="p-4">
-                <div id="print-root" className="space-y-2 text-sm">
-                  <div className="text-center"><p className="font-bold">URBAN AUTO EXPRESS</p><p className="text-xs text-zinc-500">Lounge Receipt</p></div>
-                  <div className="border-t border-dashed border-zinc-300 pt-2 text-xs text-zinc-600">
-                    <p>Receipt: {String(receipt.id).slice(0, 8)}</p>
-                    <p>Date: {receipt.createdAt}</p>
-                    <p>Cashier: {receipt.cashier_name}</p>
-                    <p>Payment: {receipt.payment_method}</p>
-                  </div>
-                  <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1">
-                    {receipt.items.map((l: CartLine) => (<div key={l.productId} className="flex justify-between text-xs"><span>{l.name} x{l.quantity}</span><span>{fmtKES(l.price * l.quantity)}</span></div>))}
-                  </div>
-                  <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1 text-xs">
-                    <div className="flex justify-between"><span>Subtotal</span><span>{fmtKES(cartTotal(receipt.items).subtotal)}</span></div>
-                    <div className="flex justify-between"><span>Discount</span><span>{fmtKES(num(receipt.discount))}</span></div>
-                    <div className="flex justify-between font-bold text-sm"><span>Total</span><span>{fmtKES(num(receipt.total))}</span></div>
-                    {receipt.payment_method === 'CASH' && <><div className="flex justify-between"><span>Cash</span><span>{fmtKES(num(receipt.cash_tendered))}</span></div><div className="flex justify-between"><span>Change</span><span>{fmtKES(num(receipt.change_due))}</span></div></>}
-                  </div>
-                  <p className="pt-2 text-center text-[11px] text-zinc-500">Thank you for your business.</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+        <div className="xl:sticky xl:top-20 xl:self-start">
+          <PosCartDrawer itemCount={cartCount} total={totals.total}>
+            {cartPanel}
+          </PosCartDrawer>
         </div>
       </div>
 
       {showHeld && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-2xl rounded-xl border border-zinc-200 bg-white shadow-lg">
-            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-              <h3 className="font-semibold text-zinc-900">Held Lounge Bills</h3>
-              <button onClick={() => setShowHeld(false)} className="rounded-md px-2 py-1 text-sm text-zinc-500 hover:bg-zinc-100">Close</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Recall held lounge bills">
+          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
+              <div>
+                <h3 className="font-semibold text-zinc-900">Recall Lounge Bill</h3>
+                <p className="mt-0.5 text-xs text-zinc-500">Select a held bill to restore it. Checkout will complete the same order.</p>
+              </div>
+              <button onClick={() => setShowHeld(false)} className="min-h-[44px] rounded-lg px-3 text-sm font-medium text-zinc-500 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">Close</button>
             </div>
             <div className="max-h-[60vh] overflow-auto p-4">
-              {heldBills.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No held bills.</p> : (
+              {heldBills.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-10 text-center">
+                  <p className="text-sm font-medium text-zinc-700">No held lounge bills</p>
+                  <p className="mt-1 text-xs text-zinc-500">Held and kitchen-pending bills will appear here.</p>
+                </div>
+              ) : (
                 <div className="space-y-2">
-                  {heldBills.map(b => (
-                    <div key={b.id} className="flex items-center justify-between gap-3 rounded-lg border border-zinc-100 p-3">
-                      <div>
-                        <p className="text-sm font-medium text-zinc-900">{String(b.id).slice(0, 8)} {b.customer_name ? `• ${b.customer_name}` : ''}</p>
-                        <p className="text-[11px] text-zinc-500">{new Date(num(b.timestamp_ms)).toLocaleString('en-KE')} • {(b.items || []).length} items</p>
+                  {heldBills.map(b => {
+                    const itemsCount = Array.isArray(b.items) ? b.items.length : 0;
+                    const kitchen = b.prep_status === 'NEW' || b.kitchen_status === 'NEW' || b.prep_status === 'PREPARING' || b.prep_status === 'READY';
+                    return (
+                      <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-100 p-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-zinc-900">{String(b.id).slice(0, 8)} {b.customer_name ? <span className="font-normal text-zinc-500">· {b.customer_name}</span> : null}</p>
+                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                            {b.timestamp_ms ? new Date(num(b.timestamp_ms)).toLocaleString('en-KE') : (b.created_at ? new Date(b.created_at).toLocaleString('en-KE') : '—')}
+                            {' · '}{itemsCount} items
+                            {kitchen ? <span className="ml-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Kitchen: {b.prep_status || b.kitchen_status || 'NEW'}</span> : null}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-semibold tabular-nums text-zinc-900">{fmtKES(num(b.total))}</span>
+                          <button onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#ea6a10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold">{fmtKES(num(b.total))}</span>
-                        <button onClick={() => recallBill(b)} className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90">Recall</button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

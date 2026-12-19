@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
 
 export function fmtKES(n: number | null | undefined) {
   const v = Number(n || 0);
-  return "KES " + v.toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "KES " + v.toLocaleString("en-KE", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
 export function fmtDate(ts: number | string | null | undefined) {

@@ -49,6 +49,9 @@ export const MESSAGES = {
   imageUploadUnavailable: "Image uploads aren't available right now. Please try again later.",
   cantChangePermission: "You don't have permission to change this.",
   saveFailed: "We couldn't save your changes. Please try again.",
+  staffSaved: 'Team member details saved.',
+  staffDeactivated: 'Team member deactivated.',
+  passwordResetSent: 'Password reset email sent.',
 
   // Empty states
   emptyGeneric: 'Nothing here yet. Add your first item to get started.',

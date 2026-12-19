@@ -22,7 +22,7 @@ export function PageHeader({
       className={cn(
         'rounded-2xl border p-5 shadow-sm transition',
         dark
-          ? 'border-[#FFEDD5] bg-gradient-to-r from-[#FFF9F2] via-white to-white text-zinc-900 border-t-[3px] border-t-[#FF6A00]'
+          ? 'border-[#FFEDD5] bg-[#FFF9F2] text-zinc-900 border-t-[3px] border-t-[#FF6A00]'
           : 'border-zinc-200/80 bg-white text-zinc-900'
       )}
     >

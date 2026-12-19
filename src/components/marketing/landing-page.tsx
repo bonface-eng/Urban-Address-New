@@ -226,8 +226,7 @@ export function LandingPage({
                   className="object-cover object-center"
                   sizes="100vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#fffaf3]/95 via-[#fffaf3]/82 to-[#fffaf3]/15" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#fffaf3]/55 via-transparent to-white/10" />
+                <div className="absolute inset-0 bg-[#FFFAF3]/80" />
               </div>
             ))}
 
@@ -321,7 +320,7 @@ export function LandingPage({
                   className="object-cover transition duration-700 group-hover:scale-[1.045]"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#49372B]/85 via-[#49372B]/25 to-transparent" />
+                <div className="absolute inset-0 bg-[#18181B]/45" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
                   <p className="text-[9px] font-black uppercase tracking-[0.2em] text-orange-200">{dept.subtitle}</p>
                   <h3 className="mt-2 text-xl font-black tracking-tight sm:text-2xl">{dept.title}</h3>

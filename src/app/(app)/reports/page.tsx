@@ -6,6 +6,7 @@ import { Download, FileBarChart2, Printer, RefreshCcw } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, nairobiIsoDate, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import {
   formatActiveFilterSummary,
   getPeriodBounds,
@@ -91,6 +92,8 @@ export default function ReportsPage() {
     if (!hydrated) return;
     loadReports();
   }, [loadReports, hydrated]);
+
+  useRealtimeTable({ table: 'orders', enabled: hydrated, onChange: loadReports, onRefetch: loadReports });
 
   const filtered = orders;
 

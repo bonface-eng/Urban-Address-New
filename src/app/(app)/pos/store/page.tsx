@@ -10,6 +10,7 @@ import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { buildReceiptFromOrder } from '@/lib/receipt-builder';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { getPeriodBounds, matchesPeriod, type PeriodFilter } from '@/lib/period-filters';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
@@ -104,6 +105,8 @@ export default function StorePOS() {
     setReceiptHistory(loadReceiptHistory('STORE'));
     loadProducts();
   }, [loadProducts]);
+
+  useRealtimeTable({ table: 'inventory', filter: 'unit=eq.STORE', onChange: loadProducts, onRefetch: loadProducts });
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

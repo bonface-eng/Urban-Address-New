@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { getPeriodBounds, matchesPeriod, type PeriodFilter } from '@/lib/period-filters';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { generateReceiptNumber } from '@/lib/business-config';
@@ -50,6 +51,20 @@ export default function LoungePOS() {
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [kitchenSent, setKitchenSent] = useState(false);
 
+  const refreshProducts = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('inventory')
+      .select('id,name,category,price,stock_level,unit,department,track_stock,image_url')
+      .eq('archived', false)
+      .eq('unit', 'LOUNGE')
+      .order('name');
+    if (error) {
+      setMsg({ type: 'err', text: friendlyError(error, "We couldn't load lounge items right now. Please refresh.", 'LOUNGE_PRODUCTS_LOAD') });
+      return;
+    }
+    setProducts((data || []) as Product[]);
+  }, [supabase]);
+
   useEffect(() => {
     let mounted = true;
     setReceiptHistory(loadReceiptHistory('LOUNGE'));
@@ -61,19 +76,14 @@ export default function LoungePOS() {
         const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
         if (profile?.display_name) setCashierName(profile.display_name);
       }
-      const { data, error } = await supabase
-        .from('inventory')
-        .select('id,name,category,price,stock_level,unit,department,track_stock,image_url')
-        .eq('archived', false)
-        .eq('unit', 'LOUNGE')
-        .order('name');
       if (!mounted) return;
-      if (error) setMsg({ type: 'err', text: friendlyError(error, "We couldn't load lounge items right now. Please refresh.", 'LOUNGE_PRODUCTS_LOAD') });
-      setProducts((data || []) as Product[]);
-      setLoading(false);
+      await refreshProducts();
+      if (mounted) setLoading(false);
     })();
     return () => { mounted = false; };
-  }, [supabase]);
+  }, [supabase, refreshProducts]);
+
+  useRealtimeTable({ table: 'inventory', filter: 'unit=eq.LOUNGE', onChange: refreshProducts, onRefetch: refreshProducts });
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(products.map(p => p.category).filter(Boolean))).sort()], [products]);
   const filtered = useMemo(() => {

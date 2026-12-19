@@ -23,6 +23,7 @@ import {
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError } from '@/lib/messages';
+import { useRealtimeTable } from '@/lib/use-realtime-table';
 import {
   formatActiveFilterSummary,
   getPeriodBounds,
@@ -168,6 +169,10 @@ export default function DashboardPage() {
     if (!hydrated) return;
     loadDashboard();
   }, [loadDashboard, hydrated]);
+
+  useRealtimeTable({ table: 'orders', enabled: hydrated, onChange: loadDashboard, onRefetch: loadDashboard });
+  useRealtimeTable({ table: 'inventory', enabled: hydrated, onChange: loadDashboard, onRefetch: loadDashboard });
+  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated, onChange: loadDashboard, onRefetch: loadDashboard });
 
   const data = useMemo(() => {
     const bounds = getPeriodBounds(period);

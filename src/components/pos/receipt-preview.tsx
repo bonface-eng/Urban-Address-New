@@ -314,17 +314,17 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
   );
 
   return (
-    <div className={cn('rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-white shadow-lg', className)}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+    <div className={cn('rounded-2xl border border-[#FFEDD5] bg-white p-4 text-zinc-900 shadow-sm', className)}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF7000] text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF6A00] text-white shadow-sm shadow-orange-200">
             <Ruler className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs font-bold text-white">
+            <p className="text-xs font-bold text-zinc-900">
               {data.isReprint ? 'Receipt Reprint Preview' : 'Thermal Receipt Preview'}
             </p>
-            <p className="text-[10px] text-zinc-400">
+            <p className="text-[10px] text-zinc-500">
               {receiptRef} · {paperWidth}mm
             </p>
           </div>
@@ -333,7 +333,7 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-800"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-700 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
           >
             <Maximize2 className="h-3.5 w-3.5" /> Expand
           </button>
@@ -342,7 +342,7 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
               type="button"
               onClick={onClose}
               aria-label="Close receipt preview"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -351,7 +351,7 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg bg-zinc-900 p-1">
+        <div className="inline-flex rounded-lg border border-[#FFEDD5] bg-[#FFF9F2] p-1">
           {([58, 80] as PaperWidth[]).map((w) => (
             <button
               key={w}
@@ -359,7 +359,7 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
               onClick={() => setPaperWidth(w)}
               className={cn(
                 'h-7 rounded-md px-3 font-mono text-[10px] font-bold transition',
-                paperWidth === w ? 'bg-[#FF7000] text-white' : 'text-zinc-400 hover:text-white'
+                paperWidth === w ? 'bg-[#FF6A00] text-white shadow-sm' : 'text-zinc-600 hover:text-[#C2410C]'
               )}
             >
               {w}mm
@@ -367,10 +367,10 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setZoom((z) => Math.max(60, z - 10))} aria-label="Zoom out" className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 hover:bg-zinc-800"><ZoomOut className="h-3.5 w-3.5" /></button>
-          <span className="w-10 text-center font-mono text-[10px] font-bold text-zinc-300">{zoom}%</span>
-          <button type="button" onClick={() => setZoom((z) => Math.min(130, z + 10))} aria-label="Zoom in" className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 hover:bg-zinc-800"><ZoomIn className="h-3.5 w-3.5" /></button>
-          <button type="button" onClick={() => setZoom(100)} aria-label="Reset zoom" className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 hover:bg-zinc-800"><RotateCcw className="h-3 w-3" /></button>
+          <button type="button" onClick={() => setZoom((z) => Math.max(60, z - 10))} aria-label="Zoom out" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"><ZoomOut className="h-3.5 w-3.5" /></button>
+          <span className="w-10 text-center font-mono text-[10px] font-bold text-zinc-700">{zoom}%</span>
+          <button type="button" onClick={() => setZoom((z) => Math.min(130, z + 10))} aria-label="Zoom in" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"><ZoomIn className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setZoom(100)} aria-label="Reset zoom" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"><RotateCcw className="h-3 w-3" /></button>
         </div>
       </div>
 
@@ -380,7 +380,7 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
         <button
           type="button"
           onClick={handleBrowserPrint}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#e56400]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 transition hover:bg-[#EA580C]"
         >
           <Printer className="h-4 w-4" />
           {data.isReprint ? 'Print Duplicate' : 'Print Receipt'}
@@ -388,7 +388,7 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
         <button
           type="button"
           onClick={handleDownloadTxt}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-zinc-100 transition hover:bg-zinc-800"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] transition hover:bg-[#FFEDD5]"
         >
           <FileText className="h-4 w-4" />
           Export POS TXT
@@ -397,17 +397,17 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
 
       {/* Expanded inspection modal */}
       {isExpanded && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Expanded thermal receipt preview">
-          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Expanded thermal receipt preview">
+          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col gap-3 rounded-2xl border border-[#FFEDD5] bg-white p-4 text-zinc-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
               <div>
-                <h3 className="font-mono text-sm font-bold">Thermal Receipt ({paperWidth}mm)</h3>
-                <p className="text-xs text-zinc-400">{receiptRef}</p>
+                <h3 className="font-mono text-sm font-bold text-zinc-900">Thermal Receipt ({paperWidth}mm)</h3>
+                <p className="text-xs text-zinc-500">{receiptRef}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsExpanded(false)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
                 aria-label="Close expanded preview"
               >
                 <X className="h-4 w-4" />
@@ -420,14 +420,14 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
               <button
                 type="button"
                 onClick={handleBrowserPrint}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
               >
                 <Printer className="h-4 w-4" /> Print Receipt
               </button>
               <button
                 type="button"
                 onClick={handleDownloadTxt}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-zinc-100 hover:bg-zinc-800"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFEDD5]"
               >
                 <FileText className="h-4 w-4" /> Save TXT
               </button>

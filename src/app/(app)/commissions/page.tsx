@@ -193,13 +193,13 @@ export default function AttendantCommissionsPage() {
       <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF7000]">Business Rules Engine</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">Business Rules Engine</p>
             <h2 className="mt-0.5 text-base font-bold text-zinc-900">Commission Calculator & Deduplication Preview</h2>
           </div>
           <button
             type="button"
             onClick={addLine}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-bold text-white hover:bg-zinc-800"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]"
           >
             <Plus className="h-3.5 w-3.5" /> Add Service Line
           </button>
@@ -212,7 +212,7 @@ export default function AttendantCommissionsPage() {
               value={ticketId}
               onChange={(e) => setTicketId(e.target.value)}
               placeholder="e.g. ORD-2026-001"
-              className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000] focus:ring-2 focus:ring-[#FF7000]/20"
+              className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
             />
           </label>
           <label className="block text-xs font-semibold text-zinc-700">
@@ -223,7 +223,7 @@ export default function AttendantCommissionsPage() {
               value={amountPaid}
               onChange={(e) => setAmountPaid(e.target.value)}
               placeholder={String(grossTotal)}
-              className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF7000] focus:ring-2 focus:ring-[#FF7000]/20"
+              className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
             />
           </label>
         </div>
@@ -239,7 +239,7 @@ export default function AttendantCommissionsPage() {
                     value={line.serviceName}
                     onChange={(e) => updateLine(line.id, { serviceName: e.target.value })}
                     placeholder="Service description"
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF7000]"
+                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
                 <label className="block text-[11px] font-semibold text-zinc-600">
@@ -249,7 +249,7 @@ export default function AttendantCommissionsPage() {
                     min={0}
                     value={line.price}
                     onChange={(e) => updateLine(line.id, { price: num(e.target.value) })}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF7000]"
+                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
                 <label className="block text-[11px] font-semibold text-zinc-600">
@@ -259,7 +259,7 @@ export default function AttendantCommissionsPage() {
                     min={1}
                     value={line.quantity}
                     onChange={(e) => updateLine(line.id, { quantity: Math.max(1, num(e.target.value, 1)) })}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF7000]"
+                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
                 <label className="block text-[11px] font-semibold text-zinc-600">
@@ -270,12 +270,12 @@ export default function AttendantCommissionsPage() {
                     max={100}
                     value={line.ratePercent}
                     onChange={(e) => updateLine(line.id, { ratePercent: Math.min(100, Math.max(0, num(e.target.value))) })}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF7000]"
+                    className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
-                <div className="rounded-lg bg-zinc-950 px-3 py-1.5 text-white">
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-400">Commission</p>
-                  <p className="font-mono text-sm font-bold text-[#FF7000]">{fmtKES(calc?.commissionAmount || 0)}</p>
+                <div className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">Commission</p>
+                  <p className="font-mono text-sm font-bold text-[#FF6A00]">{fmtKES(calc?.commissionAmount || 0)}</p>
                 </div>
                 <button
                   type="button"
@@ -297,38 +297,38 @@ export default function AttendantCommissionsPage() {
       </section>
 
       {/* Authorised On-Demand Reconciliation */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 text-white shadow-sm">
+      <section className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-5 text-zinc-900 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-400">Administrative Reconciliation</p>
-            <h2 className="mt-0.5 text-base font-bold text-white">Authorised Commission Ledger Review</h2>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">Administrative Reconciliation</p>
+            <h2 className="mt-0.5 text-base font-bold text-zinc-900">Authorised Commission Ledger Review</h2>
+            <p className="mt-1 text-xs text-zinc-600">
               Historical Supabase records are preserved and are only queried when an authorised user triggers reconciliation below.
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <label className="text-[11px] text-zinc-400">
+            <label className="text-[11px] font-semibold text-zinc-700">
               From
               <input
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="mt-1 block h-10 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 text-xs text-white outline-none focus:border-[#FF7000]"
+                className="mt-1 block h-10 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
               />
             </label>
-            <label className="text-[11px] text-zinc-400">
+            <label className="text-[11px] font-semibold text-zinc-700">
               To
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="mt-1 block h-10 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 text-xs text-white outline-none focus:border-[#FF7000]"
+                className="mt-1 block h-10 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
               />
             </label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-10 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-xs text-white outline-none focus:border-[#FF7000]"
+              className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
             >
               <option value="ALL">All Statuses</option>
               <option value="POSTED">POSTED</option>
@@ -338,7 +338,7 @@ export default function AttendantCommissionsPage() {
               type="button"
               onClick={loadAuthorizedLedger}
               disabled={ledgerLoading}
-              className="min-h-[40px] rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400] disabled:opacity-60"
+              className="min-h-[40px] rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
             >
               {ledgerLoading ? 'Loading…' : 'Load Authorised Ledger'}
             </button>
@@ -346,7 +346,7 @@ export default function AttendantCommissionsPage() {
         </div>
 
         {ledgerError && (
-          <div className="mt-4 rounded-xl border border-red-500/40 bg-red-950/60 px-4 py-3 text-xs text-red-200">
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
             {ledgerError}
           </div>
         )}
@@ -354,21 +354,21 @@ export default function AttendantCommissionsPage() {
         {ledgerRows !== null && (
           <div className="mt-5 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-                <p className="text-[10px] font-bold uppercase text-zinc-400">Net Posted</p>
-                <p className="mt-1 text-xl font-bold text-[#FF7000]">{fmtKES(ledgerStats.net)}</p>
+              <div className="rounded-xl border border-[#FFEDD5] bg-white p-4 shadow-sm">
+                <p className="text-[10px] font-bold uppercase text-zinc-500">Net Posted</p>
+                <p className="mt-1 text-xl font-bold text-[#FF6A00]">{fmtKES(ledgerStats.net)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-                <p className="text-[10px] font-bold uppercase text-zinc-400">Earned (Posted)</p>
-                <p className="mt-1 text-xl font-bold text-white">{fmtKES(ledgerStats.earned)}</p>
+              <div className="rounded-xl border border-zinc-200/80 bg-white p-4 shadow-sm">
+                <p className="text-[10px] font-bold uppercase text-zinc-500">Earned (Posted)</p>
+                <p className="mt-1 text-xl font-bold text-zinc-900">{fmtKES(ledgerStats.earned)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-                <p className="text-[10px] font-bold uppercase text-zinc-400">Reversals</p>
-                <p className="mt-1 text-xl font-bold text-red-400">{fmtKES(ledgerStats.reversals)}</p>
+              <div className="rounded-xl border border-zinc-200/80 bg-white p-4 shadow-sm">
+                <p className="text-[10px] font-bold uppercase text-zinc-500">Reversals</p>
+                <p className="mt-1 text-xl font-bold text-red-600">{fmtKES(ledgerStats.reversals)}</p>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-                <p className="text-[10px] font-bold uppercase text-zinc-400">Pending Review</p>
-                <p className="mt-1 text-xl font-bold text-amber-400">{fmtKES(ledgerStats.pending)}</p>
+              <div className="rounded-xl border border-zinc-200/80 bg-white p-4 shadow-sm">
+                <p className="text-[10px] font-bold uppercase text-zinc-500">Pending Review</p>
+                <p className="mt-1 text-xl font-bold text-[#C2410C]">{fmtKES(ledgerStats.pending)}</p>
               </div>
             </div>
 
@@ -376,13 +376,13 @@ export default function AttendantCommissionsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter by attendant, service, ticket..."
-              className="h-10 w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-xs text-white outline-none focus:border-[#FF7000]"
+              className="h-10 w-full max-w-sm rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
             />
 
-            <div className="overflow-x-auto rounded-xl border border-zinc-800">
+            <div className="overflow-x-auto rounded-xl border border-[#FFEDD5] bg-white shadow-sm">
               <table className="w-full min-w-[720px] text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-800 bg-zinc-900 text-left text-[10px] uppercase tracking-wider text-zinc-400">
+                  <tr className="border-b border-[#FFEDD5] bg-[#FFF7ED] text-left text-[10px] uppercase tracking-wider text-[#C2410C]">
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Attendant</th>
                     <th className="px-4 py-3">Service</th>
@@ -395,24 +395,24 @@ export default function AttendantCommissionsPage() {
                 <tbody>
                   {filteredLedger.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-zinc-400">
+                      <td colSpan={7} className="px-4 py-8 text-center text-zinc-500">
                         No commission entries match the selected filters.
                       </td>
                     </tr>
                   ) : (
                     filteredLedger.map((r) => (
-                      <tr key={r.id} className="border-b border-zinc-800/80 last:border-0">
-                        <td className="px-4 py-3 text-zinc-300">{fmtDate(r.created_at)}</td>
-                        <td className="px-4 py-3 font-medium text-white">{r.attendant_name}</td>
-                        <td className="px-4 py-3 text-zinc-300">{r.service_name}</td>
-                        <td className="px-4 py-3 text-zinc-400">{r.entry_type}</td>
+                      <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/60">
+                        <td className="px-4 py-3 text-zinc-600">{fmtDate(r.created_at)}</td>
+                        <td className="px-4 py-3 font-medium text-zinc-900">{r.attendant_name}</td>
+                        <td className="px-4 py-3 text-zinc-700">{r.service_name}</td>
+                        <td className="px-4 py-3 text-zinc-500">{r.entry_type}</td>
                         <td className="px-4 py-3">
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${r.status === 'POSTED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${r.status === 'POSTED' ? 'bg-emerald-100 text-emerald-700' : 'bg-[#FFF7ED] text-[#C2410C]'}`}>
                             {r.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-zinc-300">{fmtKES(num(r.base_amount))}</td>
-                        <td className={`px-4 py-3 text-right font-bold tabular-nums ${num(r.commission_amount) < 0 ? 'text-red-400' : 'text-[#FF7000]'}`}>
+                        <td className="px-4 py-3 text-right tabular-nums text-zinc-700">{fmtKES(num(r.base_amount))}</td>
+                        <td className={`px-4 py-3 text-right font-bold tabular-nums ${num(r.commission_amount) < 0 ? 'text-red-600' : 'text-[#FF6A00]'}`}>
                           {fmtKES(num(r.commission_amount))}
                         </td>
                       </tr>

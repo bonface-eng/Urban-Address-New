@@ -391,29 +391,28 @@ export default function StaffSignupPage() {
               </div>
 
               {/* Phase 3: Request staff access checkbox */}
-              <div className="rounded-xl border border-zinc-300/80 bg-zinc-950 p-3.5 text-white">
+              <div className="rounded-xl border border-[#FED7AA] bg-[#FFF9F2] p-3.5 text-zinc-900">
                 <label className="flex cursor-pointer items-start gap-2.5">
                   <input
                     id="request-staff-access"
                     type="checkbox"
                     checked={requestStaffAccess}
                     onChange={(e) => setRequestStaffAccess(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded accent-[#FF7000]"
+                    className="mt-0.5 h-4 w-4 rounded accent-[#FF6A00]"
                   />
-                  <span className="text-xs font-semibold leading-5 text-white">
+                  <span className="text-xs font-semibold leading-5 text-zinc-900">
                     Request staff access (requires approval before POS or staff tools are available)
                   </span>
                 </label>
 
                 {requestStaffAccess && (
-                  <div className="mt-3 space-y-3 border-t border-zinc-800 pt-3">
+                  <div className="mt-3 space-y-3 border-t border-[#FFEDD5] pt-3">
                     <RoleDepartmentFields
                       requestedRole={requestedRole}
                       requestedUnits={requestedUnits}
                       onRoleChange={onRoleChange}
                       onToggleUnit={toggleUnit}
                       restricted={Boolean(selectedRoleMeta?.restricted)}
-                      dark
                     />
                   </div>
                 )}
@@ -457,30 +456,24 @@ function RoleDepartmentFields({
   onRoleChange,
   onToggleUnit,
   restricted,
-  dark = false,
 }: {
   requestedRole: string;
   requestedUnits: string[];
   onRoleChange: (role: string) => void;
   onToggleUnit: (unit: string) => void;
   restricted: boolean;
-  dark?: boolean;
 }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="requested-role" className={`text-xs font-semibold ${dark ? 'text-zinc-200' : 'text-zinc-800'}`}>
+        <label htmlFor="requested-role" className="text-xs font-semibold text-zinc-800">
           Requested role
         </label>
         <select
           id="requested-role"
           value={requestedRole}
           onChange={(e) => onRoleChange(e.target.value)}
-          className={
-            dark
-              ? 'h-11 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-white outline-none focus:border-[#FF7000] focus:ring-2 focus:ring-[#FF7000]/30'
-              : 'h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF7000] focus:ring-2 focus:ring-[#FF7000]/20'
-          }
+          className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
         >
           {SIGNUP_ROLE_OPTIONS.map((role) => (
             <option key={role.value} value={role.value}>
@@ -489,13 +482,13 @@ function RoleDepartmentFields({
           ))}
         </select>
         {restricted ? (
-          <p className={`flex items-start gap-1.5 text-[11px] leading-4 ${dark ? 'text-amber-300' : 'text-amber-700'}`}>
+          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-[#C2410C]">
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             Elevated privileges ({requestedRole.replace('_', ' ')}) are never granted automatically and require explicit Super Admin approval.
           </p>
         ) : (
-          <p className={`flex items-start gap-1.5 text-[11px] leading-4 ${dark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF7000]" />
+          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-zinc-500">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF6A00]" />
             Access stays pending until reviewed and approved by an administrator.
           </p>
         )}
@@ -503,7 +496,7 @@ function RoleDepartmentFields({
 
       {requestedRole !== 'CLIENT' && (
         <div className="space-y-1.5">
-          <p className={`text-xs font-semibold ${dark ? 'text-zinc-200' : 'text-zinc-800'}`}>
+          <p className="text-xs font-semibold text-zinc-800">
             Requested department(s)
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -513,20 +506,16 @@ function RoleDepartmentFields({
                 <label
                   key={dept.value}
                   className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
-                    dark
-                      ? checked
-                        ? 'border-[#FF7000] bg-[#FF7000]/15 text-white'
-                        : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
-                      : checked
-                        ? 'border-[#FF7000] bg-orange-50 text-zinc-900'
-                        : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400'
+                    checked
+                      ? 'border-[#FF6A00] bg-[#FFF7ED] text-[#C2410C]'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-[#FED7AA]'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggleUnit(dept.value)}
-                    className="h-4 w-4 rounded accent-[#FF7000]"
+                    className="h-4 w-4 rounded accent-[#FF6A00]"
                   />
                   <span>{dept.label}</span>
                 </label>

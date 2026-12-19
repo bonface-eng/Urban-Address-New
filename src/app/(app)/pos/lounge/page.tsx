@@ -1,12 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
+import { generateReceiptNumber } from '@/lib/business-config';
+import type { ReceiptData } from '@/lib/receipt-utils';
+import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
 import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
-import { PauseCircle, Printer, Search, UtensilsCrossed } from 'lucide-react';
+import { ReceiptPreview } from '@/components/pos/receipt-preview';
+import { PageHeader } from '@/components/ui/page-header';
+import { History, PauseCircle, Printer, Search, UtensilsCrossed, X } from 'lucide-react';
 
 type Product = { id: string; name: string; category: string; price: number; stock_level: number; unit: string; department: string | null; track_stock: boolean; image_url: string | null };
 type HeldBill = { id: string; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; discount: number | null; customer_name: string | null; status: string | null; prep_status: string | null; kitchen_status: string | null; payment_method: string | null };
@@ -19,13 +24,18 @@ export default function LoungePOS() {
   const [category, setCategory] = useState('All');
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [paymentRef, setPaymentRef] = useState('');
+  const [tableNumber, setTableNumber] = useState('');
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [holdBusy, setHoldBusy] = useState(false);
   const [kitchenBusy, setKitchenBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [receipt, setReceipt] = useState<any>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
+  const [showReprint, setShowReprint] = useState(false);
+  const saleInFlightRef = useRef(false);
   const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
   const [showHeld, setShowHeld] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -35,6 +45,7 @@ export default function LoungePOS() {
 
   useEffect(() => {
     let mounted = true;
+    setReceiptHistory(loadReceiptHistory('LOUNGE'));
     (async () => {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
@@ -85,7 +96,7 @@ export default function LoungePOS() {
   function removeLine(id: string) { setCart(prev => prev.filter(l => l.productId !== id)); }
   function undoRemove(line: CartLine, index: number) { setCart(prev => { const next = [...prev]; next.splice(Math.min(index, next.length), 0, line); return next; }); }
   function resetOrderState() { setEditingOrderId(null); setKitchenSent(false); }
-  function clearCart() { setCart([]); setDiscount(0); setCashTendered(0); setMsg(null); resetOrderState(); }
+  function clearCart() { setCart([]); setDiscount(0); setCashTendered(0); setPaymentRef(''); setTableNumber(''); setMsg(null); resetOrderState(); }
 
   function buildOrderItems(status: 'DRAFT' | 'COMMITTED') {
     return cart.map((l) => ({
@@ -200,8 +211,10 @@ export default function LoungePOS() {
   }
 
   async function completeSale() {
-    if (cart.length === 0 || busy || holdBusy || kitchenBusy) return;
+    if (cart.length === 0 || busy || holdBusy || kitchenBusy || saleInFlightRef.current) return;
     if (paymentMethod === 'CASH' && num(cashTendered) < totals.total) { setMsg({ type: 'err', text: 'Cash tendered is less than total.' }); return; }
+    if (paymentMethod === 'MPESA' && !paymentRef.trim()) { setMsg({ type: 'err', text: 'Enter the M-Pesa transaction reference.' }); return; }
+    saleInFlightRef.current = true;
     // Stock check before payment completion
     for (const line of cart) {
       if (line.trackStock === false) continue;
@@ -222,6 +235,8 @@ export default function LoungePOS() {
         total: totals.total,
         discount: totals.discount,
         payment_method: paymentMethod,
+        payment_ref: paymentRef.trim() || null,
+        table_number: tableNumber.trim() || null,
         cashier_id: userId,
         cashier_name: cashierName,
         timestamp_ms: now,
@@ -259,15 +274,45 @@ export default function LoungePOS() {
         }
       }
 
-      setReceipt({ id: orderId, ...orderPayload, items: cart, createdAt: new Date(now).toLocaleString('en-KE') });
-      setMsg({ type: 'ok', text: `Sale completed. Receipt ${String(orderId).slice(0, 8)}.` });
+      const receiptNumber = generateReceiptNumber('LOUNGE', orderId);
+      const nextReceipt: ReceiptData = {
+        id: String(orderId),
+        receiptNumber,
+        type: 'LOUNGE',
+        status: 'PAID',
+        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        total: totals.total,
+        paymentMethod,
+        paymentRef: paymentRef.trim() || null,
+        cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
+        changeDue: paymentMethod === 'CASH' ? changeDue : null,
+        balanceDue: 0,
+        cashierName,
+        tableNumber: tableNumber.trim() || null,
+        timestamp: now,
+        isReprint: false,
+      };
+      setReceipt(nextReceipt);
+      setReceiptHistory(saveReceiptToHistory('LOUNGE', nextReceipt));
+      setMsg({ type: 'ok', text: `Sale completed. Receipt ${receiptNumber}.` });
       clearCart();
       resetOrderState();
     } catch (e: any) {
       setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' });
     } finally {
+      saleInFlightRef.current = false;
       setBusy(false);
     }
+  }
+
+  function handleReprint(entry: ReceiptData) {
+    const key = entry.receiptNumber || entry.id;
+    setReceiptHistory(markReceiptReprinted('LOUNGE', key));
+    setReceipt({ ...entry, isReprint: true });
+    setShowReprint(false);
+    setMsg({ type: 'ok', text: `Opened reprint copy for ${key}. No duplicate order or stock deduction created.` });
   }
 
   const cartPanel = (
@@ -303,6 +348,9 @@ export default function LoungePOS() {
               <span className="font-semibold">Kitchen order sent</span> (#{editingOrderId.slice(0, 8)}). You can resend/update, or checkout to complete the same bill.
             </div>
           )}
+          <label className="block text-xs font-medium text-zinc-700">Table Number (optional)
+            <input value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="e.g. T4" className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </label>
           <label className="block text-xs font-medium text-zinc-700">Discount (KES)
             <input type="number" min={0} value={discount} onChange={e => setDiscount(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
           </label>
@@ -314,6 +362,11 @@ export default function LoungePOS() {
               <option value="MOBILE">Mobile</option>
             </select>
           </label>
+          {paymentMethod === 'MPESA' && (
+            <label className="block text-xs font-medium text-zinc-700">M-Pesa Reference
+              <input value={paymentRef} onChange={e => setPaymentRef(e.target.value.toUpperCase())} placeholder="e.g. SKJ48X9P21" className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 font-mono text-sm uppercase outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            </label>
+          )}
           {paymentMethod === 'CASH' && (
             <label className="block text-xs font-medium text-zinc-700">Cash tendered
               <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
@@ -324,57 +377,30 @@ export default function LoungePOS() {
       </CheckoutCart>
 
       {receipt && (
-        <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-            <h3 className="text-sm font-semibold text-zinc-900">Receipt</h3>
-            <button onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><Printer className="h-3.5 w-3.5" /> Print</button>
-          </div>
-          <div className="p-4">
-            <div id="print-root" className="space-y-2 text-sm">
-              <div className="text-center"><p className="font-bold">URBAN AUTO EXPRESS</p><p className="text-xs text-zinc-500">Lounge Receipt</p></div>
-              <div className="border-t border-dashed border-zinc-300 pt-2 text-xs text-zinc-600">
-                <p>Receipt: {String(receipt.id).slice(0, 8)}</p>
-                <p>Date: {receipt.createdAt}</p>
-                <p>Cashier: {receipt.cashier_name}</p>
-                <p>Payment: {receipt.payment_method}</p>
-              </div>
-              <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1">
-                {receipt.items.map((l: CartLine) => (<div key={l.productId} className="flex justify-between text-xs"><span>{l.name} x{l.quantity}</span><span className="tabular-nums">{fmtKES(l.price * l.quantity)}</span></div>))}
-              </div>
-              <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1 text-xs">
-                <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{fmtKES(cartTotal(receipt.items).subtotal)}</span></div>
-                <div className="flex justify-between"><span>Discount</span><span className="tabular-nums">{fmtKES(num(receipt.discount))}</span></div>
-                <div className="flex justify-between font-bold text-sm"><span>Total</span><span className="tabular-nums">{fmtKES(num(receipt.total))}</span></div>
-                {receipt.payment_method === 'CASH' && <><div className="flex justify-between"><span>Cash</span><span className="tabular-nums">{fmtKES(num(receipt.cash_tendered))}</span></div><div className="flex justify-between"><span>Change</span><span className="tabular-nums">{fmtKES(num(receipt.change_due))}</span></div></>}
-              </div>
-              <p className="pt-2 text-center text-[11px] text-zinc-500">Thank you for your business.</p>
-            </div>
-          </div>
-        </div>
+        <ReceiptPreview data={receipt} onClose={() => setReceipt(null)} />
       )}
     </div>
   );
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-sm">
-              <UtensilsCrossed className="h-7 w-7" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Operations</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">Lounge POS</h1>
-              <p className="mt-1 text-sm text-zinc-500">Sell lounge products, send orders to kitchen, and complete checkout.</p>
-            </div>
+      <PageHeader
+        eyebrow="Operations · Lounge"
+        title="Lounge POS"
+        description="Sell lounge products, route orders to Kitchen Board, capture M-Pesa references, and print 58mm/80mm thermal receipts."
+        icon={UtensilsCrossed}
+        dark
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800">
+              <History className="h-4 w-4 text-[#FF7000]" /> Reprint ({receiptHistory.length})
+            </button>
+            <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF7000] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400]">
+              <PauseCircle className="h-4 w-4" /> Recall Bill
+            </button>
           </div>
-          <button type="button" onClick={loadHeld} className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-            <PauseCircle className="h-4 w-4 text-zinc-500" />
-            Recall Bill
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {msg && <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
 
@@ -438,6 +464,36 @@ export default function LoungePOS() {
           </PosCartDrawer>
         </div>
       </div>
+
+      {showReprint && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Reprint lounge receipts">
+          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900">Lounge Receipt Reprint History</h3>
+                <p className="text-xs text-zinc-500">Reprinting creates a duplicate slip only — no new order or stock deduction.</p>
+              </div>
+              <button type="button" onClick={() => setShowReprint(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="max-h-[60vh] space-y-2 overflow-y-auto p-4">
+              {receiptHistory.length === 0 ? (
+                <p className="py-10 text-center text-sm text-zinc-500">No recent lounge receipts yet.</p>
+              ) : receiptHistory.map((h) => (
+                <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
+                  <div>
+                    <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id}</p>
+                    <p className="text-[11px] text-zinc-500">{h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} {h.tableNumber ? `· Table ${h.tableNumber}` : ''}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
+                    <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold text-white hover:bg-[#e56400]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {showHeld && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Recall held lounge bills">

@@ -1,12 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
 import { makesFor, modelsFor, type VehicleKind } from '@/lib/vehicles';
+import { generateReceiptNumber } from '@/lib/business-config';
+import type { ReceiptData } from '@/lib/receipt-utils';
+import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
-import { Car, Clock, Printer, Search } from 'lucide-react';
+import { ReceiptPreview } from '@/components/pos/receipt-preview';
+import { PageHeader } from '@/components/ui/page-header';
+import { Car, Clock, History, Printer, Search, X } from 'lucide-react';
 
 type Service = { id: string; name: string; category: string; price: number; commission: number | null; service_type?: string | null; unit?: string };
 type Attendant = { id: string; display_name: string; role: string };
@@ -53,6 +58,7 @@ export default function CarwashPOS() {
   const [serviceSearch, setServiceSearch] = useState('');
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [paymentRef, setPaymentRef] = useState('');
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [mode, setMode] = useState<ServiceMode>('VEHICLE');
   const [vehicleKind, setVehicleKind] = useState<VehicleKind>('CAR');
@@ -71,7 +77,10 @@ export default function CarwashPOS() {
   const [busy, setBusy] = useState(false);
   const [holdBusy, setHoldBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [receipt, setReceipt] = useState<any>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
+  const [showReprint, setShowReprint] = useState(false);
+  const saleInFlightRef = useRef(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [cashierName, setCashierName] = useState<string>('Staff');
   const [activeCategory, setActiveCategory] = useState<CategoryChip>('ALL');
@@ -82,6 +91,7 @@ export default function CarwashPOS() {
 
   useEffect(() => {
     let mounted = true;
+    setReceiptHistory(loadReceiptHistory('CARWASH'));
     (async () => {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
@@ -260,6 +270,7 @@ export default function CarwashPOS() {
         total: totals.total,
         discount: totals.discount,
         payment_method: paymentMethod,
+        payment_ref: paymentRef.trim() || null,
         cashier_id: userId,
         cashier_name: cashierName,
         timestamp_ms: now,
@@ -296,9 +307,11 @@ export default function CarwashPOS() {
   }
 
   async function completeSale() {
-    if (cart.length === 0 || busy || holdBusy) return;
+    if (cart.length === 0 || busy || holdBusy || saleInFlightRef.current) return;
     if (!plateValid) { setMsg({ type: 'err', text: 'Enter the vehicle plate number to enable checkout.' }); return; }
     if (paymentMethod === 'CASH' && num(cashTendered) < totals.total) { setMsg({ type: 'err', text: 'Cash tendered is less than total.' }); return; }
+    if (paymentMethod === 'MPESA' && !paymentRef.trim()) { setMsg({ type: 'err', text: 'Enter the M-Pesa transaction reference.' }); return; }
+    saleInFlightRef.current = true;
     setBusy(true); setMsg(null);
     try {
       const now = Date.now();
@@ -309,6 +322,7 @@ export default function CarwashPOS() {
         total: totals.total,
         discount: totals.discount,
         payment_method: paymentMethod,
+        payment_ref: paymentRef.trim() || null,
         cashier_id: userId,
         cashier_name: cashierName,
         timestamp_ms: now,
@@ -357,23 +371,59 @@ export default function CarwashPOS() {
           attendant_name: selectedAttendant?.display_name || 'Unassigned',
           price: num(line.price) * num(line.quantity),
           commission: commissionAmount,
-          timestamp: now,
+          timestamp_ms: now,
           created_at: new Date(now).toISOString(),
           updated_at: new Date(now).toISOString(),
         });
         if (jobErr) throw jobErr;
       }
 
-      setReceipt({ id: orderId, ...orderPayload, items: cart, createdAt: new Date(now).toLocaleString('en-KE'), attendant: selectedAttendant?.display_name || 'Unassigned' });
-      setMsg({ type: 'ok', text: `Car wash sale completed. Receipt ${String(orderId).slice(0, 8)}.` });
-      setCart([]); setDiscount(0); setCashTendered(0); setEditingOrderId(null);
-      // Keep vehicle/form context? clear for next customer.
+      const receiptNumber = generateReceiptNumber('CARWASH', orderId);
+      const nextReceipt: ReceiptData = {
+        id: String(orderId),
+        receiptNumber,
+        type: 'CARWASH',
+        jobType: mode,
+        status: 'PAID',
+        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        total: totals.total,
+        paymentMethod,
+        paymentRef: paymentRef.trim() || null,
+        cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
+        changeDue: paymentMethod === 'CASH' ? changeDue : null,
+        balanceDue: 0,
+        cashierName,
+        attendantName: selectedAttendant?.display_name || 'Unassigned',
+        customerName: customerName || null,
+        customerPhone: customerPhone || null,
+        plateNumber: plateValue,
+        vehicleMake: vehicleMake || null,
+        vehicleModel: effectiveModel || null,
+        vehicleColor: colorLabel || null,
+        timestamp: now,
+        isReprint: false,
+      };
+      setReceipt(nextReceipt);
+      setReceiptHistory(saveReceiptToHistory('CARWASH', nextReceipt));
+      setMsg({ type: 'ok', text: `Car wash sale completed. Receipt ${receiptNumber}.` });
+      setCart([]); setDiscount(0); setCashTendered(0); setPaymentRef(''); setEditingOrderId(null);
       resetForm();
     } catch (e: any) {
       setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' });
     } finally {
+      saleInFlightRef.current = false;
       setBusy(false);
     }
+  }
+
+  function handleReprint(entry: ReceiptData) {
+    const key = entry.receiptNumber || entry.id;
+    setReceiptHistory(markReceiptReprinted('CARWASH', key));
+    setReceipt({ ...entry, isReprint: true });
+    setShowReprint(false);
+    setMsg({ type: 'ok', text: `Opened reprint copy for ${key}. No duplicate order or car wash job created.` });
   }
 
   const visibleHeld = useMemo(() => {
@@ -384,40 +434,35 @@ export default function CarwashPOS() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-sm">
-              <Car className="h-7 w-7" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Operations</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">Carwash POS Entry</h1>
-              <p className="mt-1 text-sm text-zinc-500">Capture vehicle details, select services, and complete checkout.</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={loadHeld} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-              <Clock className="h-4 w-4 text-zinc-500" />
-              Recall Bill
+      <PageHeader
+        eyebrow="Operations · Car Wash"
+        title="Carwash POS Entry"
+        description="Capture vehicle details, assign attendants, record M-Pesa references, and print 58mm/80mm thermal receipts."
+        icon={Car}
+        dark
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800">
+              <History className="h-4 w-4 text-[#FF7000]" /> Reprint ({receiptHistory.length})
             </button>
-            <div className="inline-flex rounded-full bg-zinc-100 p-1">
+            <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#e56400]">
+              <Clock className="h-4 w-4" /> Recall Bill
+            </button>
+            <div className="inline-flex rounded-xl bg-zinc-900 p-1">
               {(['VEHICLE', 'CARPET'] as const).map((v) => (
                 <button
                   key={v}
                   type="button"
                   onClick={() => { setMode(v); setActiveCategory('ALL'); }}
-                  className={`min-h-[44px] rounded-full px-4 text-xs font-bold uppercase tracking-[0.08em] transition ${mode === v ? 'bg-[#18181B] text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-800'}`}
+                  className={`min-h-[34px] rounded-lg px-3.5 text-[11px] font-bold uppercase tracking-wider transition ${mode === v ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'}`}
                 >
-                  {v === 'VEHICLE' ? 'Vehicle' : 'Carpet Services'}
+                  {v === 'VEHICLE' ? 'Vehicle' : 'Carpet'}
                 </button>
               ))}
             </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {msg && <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
 
@@ -673,6 +718,11 @@ export default function CarwashPOS() {
                   <option value="MOBILE">Mobile</option>
                 </select>
               </label>
+              {paymentMethod === 'MPESA' && (
+                <label className="text-xs font-medium text-zinc-700">M-Pesa Reference
+                  <input value={paymentRef} onChange={e => setPaymentRef(e.target.value.toUpperCase())} placeholder="e.g. SKJ48X9P21" className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 font-mono text-sm uppercase outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </label>
+              )}
               {paymentMethod === 'CASH' && (
                 <label className="text-xs font-medium text-zinc-700">Cash tendered
                   <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
@@ -683,30 +733,40 @@ export default function CarwashPOS() {
           </CheckoutCart>
 
           {receipt && (
-            <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-                <h3 className="text-sm font-semibold text-zinc-900">Receipt</h3>
-                <button onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"><Printer className="h-3.5 w-3.5" /> Print</button>
-              </div>
-              <div className="p-4"><div id="print-root" className="space-y-2 text-sm">
-                <div className="text-center"><p className="font-bold">URBAN AUTO EXPRESS</p><p className="text-xs text-zinc-500">Car Wash Receipt</p></div>
-                <div className="border-t border-dashed border-zinc-300 pt-2 text-xs text-zinc-600">
-                  <p>Receipt: {String(receipt.id).slice(0, 8)}</p><p>Date: {receipt.createdAt}</p><p>Cashier: {receipt.cashier_name}</p>
-                  <p>Attendant: {receipt.attendant}</p><p>Plate: {receipt.plate_number || '—'}</p>
-                  <p>Vehicle: {[receipt.vehicle_make, receipt.vehicle_model, receipt.vehicle_color].filter(Boolean).join(' ') || '—'}</p>
-                  {receipt.customer_name && <p>Customer: {receipt.customer_name}</p>}
-                </div>
-                <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1">{receipt.items.map((l: CartLine) => (<div key={l.productId} className="flex justify-between text-xs"><span>{l.name} x{l.quantity}</span><span className="tabular-nums">{fmtKES(l.price * l.quantity)}</span></div>))}</div>
-                <div className="border-t border-dashed border-zinc-300 pt-2 space-y-1 text-xs">
-                  <div className="flex justify-between font-bold text-sm"><span>Total</span><span className="tabular-nums">{fmtKES(num(receipt.total))}</span></div>
-                  {receipt.payment_method === 'CASH' && <><div className="flex justify-between"><span>Cash</span><span className="tabular-nums">{fmtKES(num(receipt.cash_tendered))}</span></div><div className="flex justify-between"><span>Change</span><span className="tabular-nums">{fmtKES(num(receipt.change_due))}</span></div></>}
-                </div>
-                <p className="pt-2 text-center text-[11px] text-zinc-500">Thank you for your business.</p>
-              </div></div>
-            </div>
+            <ReceiptPreview data={receipt} onClose={() => setReceipt(null)} />
           )}
         </div>
       </div>
+
+      {showReprint && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Reprint car wash receipts">
+          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900">Car Wash Receipt Reprint History</h3>
+                <p className="text-xs text-zinc-500">Reprinting creates a duplicate copy only — no new job or transaction.</p>
+              </div>
+              <button type="button" onClick={() => setShowReprint(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="max-h-[60vh] space-y-2 overflow-y-auto p-4">
+              {receiptHistory.length === 0 ? (
+                <p className="py-10 text-center text-sm text-zinc-500">No recent car wash receipts yet.</p>
+              ) : receiptHistory.map((h) => (
+                <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
+                  <div>
+                    <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id} {h.plateNumber ? `· ${h.plateNumber}` : ''}</p>
+                    <p className="text-[11px] text-zinc-500">{h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} · {h.attendantName || 'Unassigned'}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
+                    <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#FF7000] px-3.5 text-xs font-bold text-white hover:bg-[#e56400]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Recall modal */}
       {showHeld && (

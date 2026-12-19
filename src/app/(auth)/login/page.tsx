@@ -70,10 +70,7 @@ function LoginForm() {
         },
       });
       if (error) throw error;
-      // Do NOT sign the user in; show success state
       setLoading(false);
-      // Keep showRequest true so the form stays in request mode
-      // with a success message
     } catch (err: any) {
       setError(err?.message || 'Unable to submit request.');
     } finally {
@@ -90,68 +87,65 @@ function LoginForm() {
         fill
         priority
         objectFit="cover"
-        objectPosition="center 45%"
+        objectPosition="center 60%"
         sizes="100vw"
+        style={{ objectPosition: 'center 60%' }}
       />
 
       <main className="relative min-h-dvh w-full overflow-hidden bg-background">
         <form
           onSubmit={(e) => showRequest ? handleRequestSubmit(e) : onSubmit(e)}
-          className="relative w-full max-w-md w-100 gap-4 p-4 flex min-h-dvh items-center justify-center"
+          className="relative w-full max-w-[460px] w-full gap-4 p-4 flex min-h-dvh items-center justify-center"
         >
           {/* Frosted card */}
           <div
-            className="relative flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/40 bg-white/80 backdrop-blur-md shadow-2xl p-6 md:p-8 max-w-md w-full bg-white/95"
+            className="relative rounded-2xl border border-white/40 bg-white/80 backdrop-blur-md shadow-lg p-8 md:p-10 max-w-full w-full bg-white/95"
             style={{
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
             }}
           >
             {/* Logo */}
             <Image
               src="/assets/logo.png"
               alt="Urban Auto Express"
-              width={180}
-              height={72}
-              className="h-16 w-auto object-contain"
+              width={200}
+              height={80}
+              className="h-20 w-auto object-contain mb-6"
             />
 
             {/* Uppercase label */}
-            <p className="mt-2 text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400">
+            <p className="mb-6 text-[12px] font-bold uppercase tracking-wider text-zinc-400">
               Business Operations Platform
             </p>
 
-            {/* Heading - switches based on view */}
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900">
-              {showRequest ? 'Request Staff Account' : 'Staff Sign In'}
-            </h1>
+            {/* Heading */}
+            <h1 className="mb-3 text-3xl font-bold tracking-tight text-zinc-900">Staff Sign In</h1>
 
-            {/* Subtitle - switches based on view */}
-            <p className="mt-1 text-sm text-zinc-500">
-              {showRequest
-                ? 'Submit your request and an administrator will approve your account.'
-                : 'Use your existing Urban Auto Express account.'}
+            {/* Subtitle */}
+            <p className="mb-8 text-sm text-zinc-500">
+              Use your existing Urban Auto Express account.
             </p>
 
-            {/* Form fields - switch based on view */}
+            {/* Form fields */}
             {showRequest ? (
               <div className="flex flex-col gap-4 w-full">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">Full Name</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Full Name</label>
                   <input
                     type="text"
                     name="name"
                     required
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter full name"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter full name"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">Phone Number (optional)</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Phone Number (optional)</label>
                   <input
                     type="tel"
                     name="phone"
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter phone"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter phone"
                     aria-describedby="phone-help"
                   />
                   <p className="mt-1 text-xs text-zinc-400" id="phone-help">
@@ -160,35 +154,35 @@ function LoginForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">Email</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Email</label>
                   <input
                     type="email"
                     name="requestEmail"
                     required
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-name@urban.co.ke"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-name@urban.co.ke"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">Password</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Password</label>
                   <input
                     type="password"
                     name="password"
                     required
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter password"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter password"
                   />
                   <p className="mt-1 text-xs text-zinc-400">
-                    At least 8 characters. Use the toggle to show/hide.
+                    At least 8 characters.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">Confirm Password</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Confirm Password</label>
                   <input
                     type="password"
                     name="confirmPassword"
                     required
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Confirm password"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Confirm password"
                   />
                   <p className="mt-1 text-xs text-zinc-400">
                     Passwords must match.
@@ -199,7 +193,7 @@ function LoginForm() {
                 {error && (
                   <div
                     role="alert"
-                    className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                    className="mt-2 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700"
                   >
                     {error}
                   </div>
@@ -229,26 +223,26 @@ function LoginForm() {
             ) : (
               <div className="flex flex-col gap-4 w-full">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700">Email</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Email</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     autoComplete="email"
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-name@urban.co.ke"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-name@urban.co.ke"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700">Password</label>
+                  <label className="block text-sm font-semibold text-zinc-700">Password</label>
                   <input
                     type="password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="current-password"
-                    className="h-12 rounded-md border border-zinc-300 bg-white/90 px-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter password"
+                    className="w-full rounded-md border border-zinc-300 bg-white/90 px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder-Enter password"
                   />
                 </div>
 
@@ -256,7 +250,7 @@ function LoginForm() {
                 {error && (
                   <div
                     role="alert"
-                    className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                    className="mt-2 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700"
                   >
                     {error}
                   </div>
@@ -266,7 +260,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex h-12 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:pointer-events-none"
+                  className="w-full rounded-md bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:pointer-events-none"
                 >
                   {loading ? 'Signing in...' : 'Sign In'}
                 </button>
@@ -274,8 +268,8 @@ function LoginForm() {
             )}
 
             {/* Footer */}
-            <p className="mt-4 text-center text-[11px] text-zinc-500">
-              Secured by Supabase authentication. Existing accounts only.
+            <p className="mt-6 text-center text-[10px] text-zinc-500">
+              Secured by Supabase authentication.
             </p>
           </div>
         </form>

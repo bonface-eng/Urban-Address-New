@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { AlertTriangle, Package, Search, Wrench } from 'lucide-react';
@@ -248,6 +249,13 @@ export default function InventoryPage() {
                   <tr key={p.id} className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50/50">
                     <td className="px-5 py-3">
                       <div className="font-medium text-zinc-900">{p.name || '—'}</div>
+                      {p.image_url && p.image_url.trim() ? (
+                        <Image
+                          src={p.image_url}
+                          alt={p.name || 'Product'}
+                          className="h-6 w-6 object-contain rounded-md margin-right-2"
+                        />
+                      ) : null}
                       {p.barcode && <div className="text-[11px] text-zinc-400">{p.barcode}</div>}
                       {negative && <div className="mt-1 text-[11px] font-medium text-amber-700">Data warning: negative stock value</div>}
                     </td>

@@ -5,6 +5,9 @@ import { ChevronLeft, ChevronRight, ClipboardList, Printer, RefreshCcw, Search }
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { formatActiveFilterSummary, getPeriodBounds } from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
@@ -28,15 +31,20 @@ const PAGE_SIZE = 25;
 
 export default function SalesPage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
+    defaultPeriod: 'TODAY',
+    defaultStation: 'ALL',
+  });
   const [rows, setRows] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [type, setType] = useState('ALL');
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
   const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
+
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
 
   function openReceipt(order: OrderRow) {
     try {
@@ -52,36 +60,43 @@ export default function SalesPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchErr } = await supabase
+      const bounds = getPeriodBounds(period);
+      let query = supabase
         .from('orders')
         .select('id,type,job_type,status,total,discount,tax,tip,payment_method,payment_ref,payment_receipt,cash_tendered,change_due,cashier_name,attendant_name,customer_name,customer_phone,table_number,plate_number,vehicle_make,vehicle_model,vehicle_color,carpet_dimensions,branch_name,timestamp_ms,created_at,department,items')
         .order('timestamp_ms', { ascending: false })
         .limit(2000);
+      if (bounds.startMs !== null) query = query.gte('timestamp_ms', bounds.startMs);
+      if (bounds.endMs !== null) query = query.lte('timestamp_ms', bounds.endMs);
+      if (station !== 'ALL') query = query.eq('type', station);
+      if (status !== 'ALL') query = query.eq('status', status);
+
+      const { data, error: fetchErr } = await query;
       if (fetchErr) throw fetchErr;
       setRows((data || []) as OrderRow[]);
+      setPage(1);
     } catch (err) {
       setError(friendlyError(err, "We couldn't load sales history right now. Please try again.", 'SALES_LOAD'));
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, period, station, status]);
 
   useEffect(() => {
+    if (!hydrated) return;
     loadSales();
-  }, [loadSales]);
+  }, [loadSales, hydrated]);
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return rows.filter((r) => {
-      if (type !== 'ALL' && r.type !== type) return false;
-      if (status !== 'ALL' && r.status !== status) return false;
       if (term) {
         const hay = `${r.id} ${r.customer_name || ''} ${r.cashier_name || ''} ${r.payment_method || ''}`.toLowerCase();
         if (!hay.includes(term)) return false;
       }
       return true;
     });
-  }, [rows, q, type, status]);
+  }, [rows, q]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -99,9 +114,9 @@ export default function SalesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sales & Finance"
+        eyebrow={`Sales & Finance · ${filterSummary}`}
         title="Sales History"
-        description="Search and filter completed, held, and refunded sales across every department."
+        description={`Showing ${filterSummary} across completed, held, and refunded sales (Africa/Nairobi time).`}
         icon={ClipboardList}
         dark
         actions={
@@ -109,11 +124,18 @@ export default function SalesPage() {
             type="button"
             onClick={loadSales}
             disabled={loading}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         }
+      />
+
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
       />
 
       {error && (
@@ -139,23 +161,13 @@ export default function SalesPage() {
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setPage(1); }}
                 placeholder="Search receipt, customer, staff..."
-                className="h-10 w-64 rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
+                className="h-11 w-64 rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
               />
             </div>
             <select
-              value={type}
-              onChange={(e) => { setType(e.target.value); setPage(1); }}
-              className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
-            >
-              <option value="ALL">All departments</option>
-              <option value="LOUNGE">Lounge</option>
-              <option value="CARWASH">Car Wash</option>
-              <option value="STORE">Retail Shop</option>
-            </select>
-            <select
               value={status}
               onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-              className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+              className="h-11 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
             >
               <option value="ALL">All statuses</option>
               <option value="PAID">Paid</option>

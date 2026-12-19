@@ -5,7 +5,15 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Download, FileBarChart2, Printer, RefreshCcw } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, nairobiIsoDate, num } from '@/lib/utils';
-import { friendlyError } from '@/lib/messages';
+import { friendlyError, MESSAGES } from '@/lib/messages';
+import {
+  formatActiveFilterSummary,
+  getPeriodBounds,
+  periodToSlug,
+  stationToSlug,
+} from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
@@ -25,35 +33,26 @@ type OrderRow = StoredOrderLike & {
   department: string | null;
 };
 
-type Preset = 'TODAY' | '7D' | '30D' | 'CUSTOM';
-
 const TYPE_LABELS: Record<string, string> = {
   LOUNGE: 'Lounge',
   CARWASH: 'Car Wash',
   STORE: 'Retail Shop',
 };
 
-function rangeFor(preset: Preset): { from: string; to: string } {
-  const now = new Date();
-  const to = nairobiIsoDate(now);
-  if (preset === 'TODAY') return { from: to, to };
-  const days = preset === '7D' ? 7 : 30;
-  const fromDate = new Date(now.getTime() - (days - 1) * 86_400_000);
-  return { from: nairobiIsoDate(fromDate), to };
-}
-
 export default function ReportsPage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
+    defaultPeriod: 'THIS_MONTH',
+    defaultStation: 'ALL',
+  });
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [preset, setPreset] = useState<Preset>('30D');
-  const [from, setFrom] = useState(() => rangeFor('30D').from);
-  const [to, setTo] = useState(() => rangeFor('30D').to);
-  const [type, setType] = useState('ALL');
   const [exporting, setExporting] = useState(false);
   const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
+
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
 
   function openReceipt(order: OrderRow) {
     try {
@@ -68,11 +67,17 @@ export default function ReportsPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchErr } = await supabase
+      const bounds = getPeriodBounds(period);
+      let query = supabase
         .from('orders')
         .select('id,type,job_type,status,total,discount,tax,tip,timestamp_ms,created_at,payment_method,payment_ref,payment_receipt,cash_tendered,change_due,cashier_name,attendant_name,customer_name,customer_phone,table_number,plate_number,vehicle_make,vehicle_model,vehicle_color,carpet_dimensions,branch_name,department,items')
         .order('timestamp_ms', { ascending: false })
         .limit(5000);
+      if (bounds.startMs !== null) query = query.gte('timestamp_ms', bounds.startMs);
+      if (bounds.endMs !== null) query = query.lte('timestamp_ms', bounds.endMs);
+      if (station !== 'ALL') query = query.eq('type', station);
+
+      const { data, error: fetchErr } = await query;
       if (fetchErr) throw fetchErr;
       setOrders((data || []) as OrderRow[]);
     } catch (err) {
@@ -80,31 +85,14 @@ export default function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, period, station]);
 
   useEffect(() => {
+    if (!hydrated) return;
     loadReports();
-  }, [loadReports]);
+  }, [loadReports, hydrated]);
 
-  function applyPreset(p: Preset) {
-    setPreset(p);
-    if (p !== 'CUSTOM') {
-      const r = rangeFor(p);
-      setFrom(r.from);
-      setTo(r.to);
-    }
-  }
-
-  const filtered = useMemo(() => {
-    return orders.filter((o) => {
-      const ms = num(o.timestamp_ms);
-      const day = ms > 0 ? nairobiIsoDate(new Date(ms)) : o.created_at ? nairobiIsoDate(new Date(o.created_at)) : '';
-      if (from && day && day < from) return false;
-      if (to && day && day > to) return false;
-      if (type !== 'ALL' && (o.type || o.department) !== type) return false;
-      return true;
-    });
-  }, [orders, from, to, type]);
+  const filtered = orders;
 
   const report = useMemo(() => {
     const paid = filtered.filter((o) => o.status === 'PAID');
@@ -143,7 +131,7 @@ export default function ReportsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `urban-auto-express-report-${from}-to-${to}.csv`;
+      a.download = `urban-auto-express-report-${periodToSlug(period)}-${stationToSlug(station)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -156,9 +144,9 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sales & Finance"
+        eyebrow={`Sales & Finance · ${filterSummary}`}
         title="Business Reports"
-        description="Date-filtered performance trends, department breakdowns, and CSV exports (Africa/Nairobi time)."
+        description={`Performance trends and exports for ${filterSummary} (Africa/Nairobi time).`}
         icon={FileBarChart2}
         dark
         actions={
@@ -167,7 +155,7 @@ export default function ReportsPage() {
               type="button"
               onClick={loadReports}
               disabled={loading}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -175,7 +163,7 @@ export default function ReportsPage() {
               type="button"
               onClick={exportCsv}
               disabled={loading || filtered.length === 0 || exporting}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50"
             >
               <Download className="h-4 w-4" />
               {exporting ? 'Exporting…' : 'Export CSV'}
@@ -191,41 +179,12 @@ export default function ReportsPage() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-wrap gap-2">
-            {(['TODAY', '7D', '30D', 'CUSTOM'] as Preset[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => applyPreset(p)}
-                className={`min-h-[40px] rounded-full px-4 text-[11px] font-bold uppercase tracking-wider transition ${
-                  preset === p ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
-                }`}
-              >
-                {p === 'TODAY' ? 'Today' : p === '7D' ? '7 days' : p === '30D' ? '30 days' : 'Custom'}
-              </button>
-            ))}
-          </div>
-          <label className="block text-xs font-semibold text-zinc-700">
-            From
-            <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPreset('CUSTOM'); }} className="mt-1 h-10 min-w-[150px] rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]" />
-          </label>
-          <label className="block text-xs font-semibold text-zinc-700">
-            To
-            <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPreset('CUSTOM'); }} className="mt-1 h-10 min-w-[150px] rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]" />
-          </label>
-          <label className="block text-xs font-semibold text-zinc-700">
-            Department
-            <select value={type} onChange={(e) => setType(e.target.value)} className="mt-1 h-10 min-w-[150px] rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]">
-              <option value="ALL">All departments</option>
-              <option value="LOUNGE">Lounge</option>
-              <option value="CARWASH">Car Wash</option>
-              <option value="STORE">Retail Shop</option>
-            </select>
-          </label>
-        </div>
-      </div>
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
+      />
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -338,7 +297,7 @@ export default function ReportsPage() {
                     </tr>
                   ))}
                   {filtered.length === 0 && (
-                    <tr><td colSpan={7} className="px-5 py-10 text-center text-zinc-500">No sales in this date range.</td></tr>
+                    <tr><td colSpan={7} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptySales}</td></tr>
                   )}
                 </tbody>
               </table>

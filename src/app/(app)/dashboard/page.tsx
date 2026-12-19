@@ -21,8 +21,16 @@ import {
   Users,
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { fmtDate, fmtKES, nairobiIsoDate, num } from '@/lib/utils';
+import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError } from '@/lib/messages';
+import {
+  formatActiveFilterSummary,
+  getPeriodBounds,
+  matchesStation,
+  type StationFilter,
+} from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
@@ -70,6 +78,10 @@ const SEVERITY_RANK: Record<InsightSeverity, number> = { high: 0, medium: 1, low
 
 export default function DashboardPage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
+    defaultPeriod: 'TODAY',
+    defaultStation: 'ALL',
+  });
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [staff, setStaff] = useState<StaffRow[]>([]);
@@ -78,6 +90,8 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
+
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
 
   function openReceipt(order: OrderRow) {
     try {
@@ -92,33 +106,53 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
+      const bounds = getPeriodBounds(period);
+      const yBounds = getPeriodBounds('YESTERDAY');
+      const fetchStartMs =
+        bounds.period === 'TODAY' && yBounds.startMs !== null
+          ? yBounds.startMs
+          : bounds.startMs;
+
+      let ordersQuery = supabase
+        .from('orders')
+        .select('id,type,job_type,status,total,discount,tax,tip,timestamp_ms,created_at,payment_method,payment_ref,payment_receipt,cash_tendered,change_due,cashier_name,attendant_name,customer_name,customer_phone,table_number,plate_number,vehicle_make,vehicle_model,vehicle_color,carpet_dimensions,branch_name,department,items')
+        .order('timestamp_ms', { ascending: false })
+        .limit(2000);
+      if (fetchStartMs !== null) ordersQuery = ordersQuery.gte('timestamp_ms', fetchStartMs);
+      if (bounds.endMs !== null) ordersQuery = ordersQuery.lte('timestamp_ms', bounds.endMs);
+      if (station !== 'ALL') ordersQuery = ordersQuery.eq('type', station);
+
+      let invQuery = supabase
+        .from('inventory')
+        .select('id,name,stock_level,min_stock,unit,archived,track_stock,price,cost_price')
+        .eq('archived', false)
+        .limit(2000);
+      if (station !== 'ALL') invQuery = invQuery.eq('unit', station);
+
+      let commQuery = supabase
+        .from('carwash_commission_ledger')
+        .select('commission_amount,status,created_at')
+        .limit(2000);
+      if (bounds.startIso) commQuery = commQuery.gte('created_at', bounds.startIso);
+      if (bounds.endIso) commQuery = commQuery.lte('created_at', bounds.endIso);
+
       const [ordersRes, invRes, staffRes, commRes] = await Promise.all([
-        supabase
-          .from('orders')
-          .select('id,type,job_type,status,total,discount,tax,tip,timestamp_ms,created_at,payment_method,payment_ref,payment_receipt,cash_tendered,change_due,cashier_name,attendant_name,customer_name,customer_phone,table_number,plate_number,vehicle_make,vehicle_model,vehicle_color,carpet_dimensions,branch_name,department,items')
-          .order('timestamp_ms', { ascending: false })
-          .limit(1000),
-        supabase
-          .from('inventory')
-          .select('id,name,stock_level,min_stock,unit,archived,track_stock,price,cost_price')
-          .eq('archived', false)
-          .limit(2000),
+        ordersQuery,
+        invQuery,
         supabase
           .from('profiles')
-          .select('id,role,account_type')
+          .select('id,role,account_type,assigned_units')
           .neq('account_type', 'CLIENT')
           .limit(500),
-        supabase
-          .from('carwash_commission_ledger')
-          .select('commission_amount,status')
-          .limit(2000),
+        commQuery,
       ]);
       if (ordersRes.error) throw ordersRes.error;
       if (invRes.error) throw invRes.error;
       if (staffRes.error) throw staffRes.error;
       setOrders((ordersRes.data || []) as OrderRow[]);
       setInventory((invRes.data || []) as InventoryRow[]);
-      setStaff((staffRes.data || []) as StaffRow[]);
+      const rawStaff = (staffRes.data || []) as Array<StaffRow & { assigned_units?: string[] | null }>;
+      setStaff(station === 'ALL' ? rawStaff : rawStaff.filter((s) => matchesStation(s.assigned_units, station)));
       setCommissions((commRes.data || []) as CommissionRow[]);
       if (commRes.error) {
         console.warn('[DASHBOARD_COMMISSION_WARNING]', commRes.error.message);
@@ -128,39 +162,42 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, period, station]);
 
   useEffect(() => {
+    if (!hydrated) return;
     loadDashboard();
-  }, [loadDashboard]);
+  }, [loadDashboard, hydrated]);
 
   const data = useMemo(() => {
-    const todayIso = nairobiIsoDate(new Date());
-    const monthPrefix = todayIso.slice(0, 7);
-    const yesterdayIso = nairobiIsoDate(new Date(Date.now() - 86_400_000));
-
-    const orderDateIso = (o: OrderRow) => {
-      const ms = num(o.timestamp_ms);
-      if (ms > 0) return nairobiIsoDate(new Date(ms));
-      if (o.created_at) return nairobiIsoDate(new Date(o.created_at));
-      return '';
+    const bounds = getPeriodBounds(period);
+    const yBounds = getPeriodBounds('YESTERDAY');
+    const inPeriod = (o: OrderRow) => {
+      if (bounds.period === 'ALL_TIME') return true;
+      const ms = num(o.timestamp_ms) || (o.created_at ? Date.parse(o.created_at) : 0);
+      if (!ms) return false;
+      return (bounds.startMs === null || ms >= bounds.startMs) && (bounds.endMs === null || ms <= bounds.endMs);
+    };
+    const inYesterday = (o: OrderRow) => {
+      const ms = num(o.timestamp_ms) || (o.created_at ? Date.parse(o.created_at) : 0);
+      return Boolean(ms && yBounds.startMs !== null && yBounds.endMs !== null && ms >= yBounds.startMs && ms <= yBounds.endMs);
     };
 
-    const paid = orders.filter((o) => o.status === 'PAID');
+    const periodOrders = orders.filter(inPeriod);
+    const paid = periodOrders.filter((o) => o.status === 'PAID');
     const totalSales = paid.reduce((s, o) => s + num(o.total), 0);
-    const todaySales = paid.filter((o) => orderDateIso(o) === todayIso).reduce((s, o) => s + num(o.total), 0);
-    const yesterdaySales = paid.filter((o) => orderDateIso(o) === yesterdayIso).reduce((s, o) => s + num(o.total), 0);
-    const monthSales = paid.filter((o) => orderDateIso(o).startsWith(monthPrefix)).reduce((s, o) => s + num(o.total), 0);
+    const yesterdaySales = orders.filter((o) => o.status === 'PAID' && inYesterday(o)).reduce((s, o) => s + num(o.total), 0);
+    const averageSale = paid.length > 0 ? totalSales / paid.length : 0;
 
-    const byType = (type: string) => paid.filter((o) => o.type === type).reduce((s, o) => s + num(o.total), 0);
-    const todayByType = (type: string) =>
-      paid.filter((o) => o.type === type && orderDateIso(o) === todayIso).reduce((s, o) => s + num(o.total), 0);
+    const byType = (type: StationFilter | string) => paid.filter((o) => o.type === type).reduce((s, o) => s + num(o.total), 0);
+    const countByType = (type: string) => paid.filter((o) => o.type === type).length;
 
     const lowStock = inventory.filter((i) => i.track_stock !== false && num(i.stock_level) <= num(i.min_stock));
     const stockRetailValue = inventory.reduce((s, i) => s + Math.max(0, num(i.stock_level)) * num(i.price), 0);
-    const postedCommission = commissions
-      .filter((c) => c.status === 'POSTED')
-      .reduce((s, c) => s + num(c.commission_amount), 0);
+    const postedCommission =
+      station === 'ALL' || station === 'CARWASH'
+        ? commissions.filter((c) => c.status === 'POSTED').reduce((s, c) => s + num(c.commission_amount), 0)
+        : 0;
 
     const unitSales: Record<string, number> = {};
     for (const o of paid) {
@@ -171,19 +208,18 @@ export default function DashboardPage() {
 
     return {
       totalSales,
-      todaySales,
+      averageSale,
       yesterdaySales,
-      monthSales,
       byType,
-      todayByType,
+      countByType,
       lowStock,
       stockRetailValue,
       postedCommission,
-      recent: orders.slice(0, 8),
+      recent: periodOrders.slice(0, 8),
       paidCount: paid.length,
       topUnit,
     };
-  }, [orders, inventory, commissions]);
+  }, [orders, inventory, commissions, period, station]);
 
   const insights = useMemo<Insight[]>(() => {
     const result: Insight[] = [];
@@ -201,28 +237,28 @@ export default function DashboardPage() {
         id: 'top-unit',
         severity: 'low',
         title: `Top department: ${data.topUnit[0]}`,
-        detail: `${fmtKES(num(data.topUnit[1]))} in paid sales across recent orders.`,
+        detail: `${fmtKES(num(data.topUnit[1]))} in paid sales (${filterSummary}).`,
       });
     }
-    if (num(data.yesterdaySales) > 0 && num(data.todaySales) < num(data.yesterdaySales)) {
-      const drop = num(data.yesterdaySales) - num(data.todaySales);
+    if (period === 'TODAY' && num(data.yesterdaySales) > 0 && num(data.totalSales) < num(data.yesterdaySales)) {
+      const drop = num(data.yesterdaySales) - num(data.totalSales);
       const pct = (drop / num(data.yesterdaySales)) * 100;
       result.push({
         id: 'sales-drop',
         severity: pct >= 30 ? 'high' : 'medium',
         title: 'Sales trailing yesterday',
-        detail: `Today ${fmtKES(data.todaySales)} vs yesterday ${fmtKES(data.yesterdaySales)} (${pct.toFixed(0)}% lower so far).`,
+        detail: `Today ${fmtKES(data.totalSales)} vs yesterday ${fmtKES(data.yesterdaySales)} (${pct.toFixed(0)}% lower so far).`,
       });
     }
     return result.sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]).slice(0, 2);
-  }, [data]);
+  }, [data, period, filterSummary]);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Overview"
+        eyebrow={`Overview · ${filterSummary}`}
         title="Dashboard"
-        description="Your daily snapshot across the lounge, retail shop, and car wash."
+        description={`Snapshot for ${filterSummary} (Africa/Nairobi time).`}
         icon={LayoutDashboard}
         dark
         actions={
@@ -230,11 +266,18 @@ export default function DashboardPage() {
             type="button"
             onClick={loadDashboard}
             disabled={loading}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 transition hover:bg-[#EA580C] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 transition hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         }
+      />
+
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
       />
 
       {error && (
@@ -253,9 +296,9 @@ export default function DashboardPage() {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <DarkStatCard icon={Clock} label="Today's Sales" value={fmtKES(data.todaySales)} sub="Since midnight (Nairobi time)" accent />
-            <LightStatCard icon={Banknote} label="Total Paid Sales" value={fmtKES(data.totalSales)} sub={`${data.paidCount} paid sales`} />
-            <DarkStatCard icon={ShoppingCart} label="This Month" value={fmtKES(data.monthSales)} sub="Month to date" />
+            <DarkStatCard icon={Clock} label="Paid Sales" value={fmtKES(data.totalSales)} sub={`${filterSummary} · ${data.paidCount} paid`} accent />
+            <LightStatCard icon={Banknote} label="Average Sale" value={fmtKES(data.averageSale)} sub="Per paid transaction" />
+            <DarkStatCard icon={ShoppingCart} label="Completed Orders" value={String(data.paidCount)} sub={filterSummary} />
             <LightStatCard icon={Package} label="Stock Retail Value" value={fmtKES(data.stockRetailValue)} sub={`${inventory.length} active products`} />
           </div>
 
@@ -303,14 +346,14 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <DepartmentCard icon={Coffee} label="Lounge" total={data.byType('LOUNGE')} today={data.todayByType('LOUNGE')} href="/pos/lounge" />
-            <DepartmentCard icon={Car} label="Car Wash" total={data.byType('CARWASH')} today={data.todayByType('CARWASH')} href="/pos/carwash" />
-            <DepartmentCard icon={Store} label="Retail Shop" total={data.byType('STORE')} today={data.todayByType('STORE')} href="/pos/store" />
+            <DepartmentCard icon={Coffee} label="Lounge" total={data.byType('LOUNGE')} salesCount={data.countByType('LOUNGE')} periodLabel={filterSummary} href="/pos/lounge" />
+            <DepartmentCard icon={Car} label="Car Wash" total={data.byType('CARWASH')} salesCount={data.countByType('CARWASH')} periodLabel={filterSummary} href="/pos/carwash" />
+            <DepartmentCard icon={Store} label="Retail Shop" total={data.byType('STORE')} salesCount={data.countByType('STORE')} periodLabel={filterSummary} href="/pos/store" />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <LightStatCard icon={Users} label="Team Members" value={String(staff.length)} sub="Active & pending staff accounts" />
-            <DarkStatCard icon={Banknote} label="Posted Commissions" value={fmtKES(data.postedCommission)} sub="Car wash commission total" />
+            <LightStatCard icon={Users} label="Team Members" value={String(staff.length)} sub={station === 'ALL' ? 'Active & pending staff accounts' : `Assigned to ${station}`} />
+            <DarkStatCard icon={Banknote} label="Posted Commissions" value={fmtKES(data.postedCommission)} sub={`Car wash · ${filterSummary}`} />
             <LightStatCard icon={AlertTriangle} label="Low Stock Items" value={String(data.lowStock.length)} sub="At or below minimum level" accent={data.lowStock.length > 0} />
           </div>
 
@@ -353,7 +396,7 @@ export default function DashboardPage() {
                       </tr>
                     ))}
                     {data.recent.length === 0 && (
-                      <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-zinc-500">Nothing here yet. Complete your first sale to see it here.</td></tr>
+                      <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-zinc-500">No sales for this period yet.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -410,13 +453,15 @@ function DepartmentCard({
   icon: Icon,
   label,
   total,
-  today,
+  salesCount,
+  periodLabel,
   href,
 }: {
   icon: React.ElementType;
   label: string;
   total: number;
-  today: number;
+  salesCount: number;
+  periodLabel: string;
   href: string;
 }) {
   return (
@@ -434,7 +479,7 @@ function DepartmentCard({
         <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF6A00]" />
       </div>
       <p className="mt-4 text-2xl font-bold tabular-nums text-zinc-900">{fmtKES(total)}</p>
-      <p className="mt-1 text-xs text-zinc-600">Today: <span className="font-bold tabular-nums text-[#FF6A00]">{fmtKES(today)}</span></p>
+      <p className="mt-1 text-xs text-zinc-600">{periodLabel}: <span className="font-bold tabular-nums text-[#FF6A00]">{salesCount} paid sale{salesCount === 1 ? '' : 's'}</span></p>
     </Link>
   );
 }

@@ -6,6 +6,9 @@ import { fmtKES, fmtDate, num } from '@/lib/utils';
 import { buildCommissionEventKey, calculateCarwashCommissions } from '@/lib/carwash-commission';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { formatActiveFilterSummary, getPeriodBounds } from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type CalcLine = {
@@ -36,18 +39,21 @@ const DEFAULT_LINES: CalcLine[] = [
 
 export default function AttendantCommissionsPage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation } = usePeriodStationParams({
+    defaultPeriod: 'THIS_MONTH',
+    defaultStation: 'ALL',
+  });
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
 
   // Commission rule calculator (exact mirror of migration 28 arithmetic)
   const [ticketId, setTicketId] = useState('');
   const [amountPaid, setAmountPaid] = useState<string>('');
   const [lines, setLines] = useState<CalcLine[]>(DEFAULT_LINES);
 
-  // Explicit on-demand authorised ledger review (no auto-dump of raw Supabase data on mount per Phase 2)
+  // Explicit on-demand authorised ledger review (no auto-dump of raw records on mount)
   const [ledgerRows, setLedgerRows] = useState<LedgerRow[] | null>(null);
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [ledgerError, setLedgerError] = useState<string | null>(null);
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
@@ -109,14 +115,20 @@ export default function AttendantCommissionsPage() {
         throw new Error('Your account is not authorised to access car wash commission reconciliation.');
       }
 
+      if (station !== 'ALL' && station !== 'CARWASH') {
+        setLedgerRows([]);
+        return;
+      }
+
+      const bounds = getPeriodBounds(period);
       let query = supabase
         .from('carwash_commission_ledger')
         .select('id, ticket_id, attendant_name, service_name, base_amount, rate, commission_amount, entry_type, status, event_key, created_at')
         .order('created_at', { ascending: false })
         .limit(500);
 
-      if (dateFrom) query = query.gte('created_at', `${dateFrom}T00:00:00.000Z`);
-      if (dateTo) query = query.lte('created_at', `${dateTo}T23:59:59.999Z`);
+      if (bounds.startIso) query = query.gte('created_at', bounds.startIso);
+      if (bounds.endIso) query = query.lte('created_at', bounds.endIso);
       if (statusFilter !== 'ALL') query = query.eq('status', statusFilter);
 
       const { data, error } = await query;
@@ -155,11 +167,18 @@ export default function AttendantCommissionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Car Wash · Commissions"
+        eyebrow={`Car Wash · Commissions · ${filterSummary}`}
         title="Attendant Commissions"
-        description="Preserves the exact proportional commission rules with cent-accurate rounding, duplicate event-key protection, and on-demand authorised reconciliation."
+        description={`Commission rules and authorised reconciliation for ${filterSummary} (Africa/Nairobi time).`}
         icon={Banknote}
         dark
+      />
+
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -308,28 +327,10 @@ export default function AttendantCommissionsPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <label className="text-[11px] font-semibold text-zinc-700">
-              From
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="mt-1 block h-10 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
-              />
-            </label>
-            <label className="text-[11px] font-semibold text-zinc-700">
-              To
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="mt-1 block h-10 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
-              />
-            </label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
+              className="h-11 rounded-lg border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#FF6A00]"
             >
               <option value="ALL">All Statuses</option>
               <option value="POSTED">POSTED</option>
@@ -339,7 +340,7 @@ export default function AttendantCommissionsPage() {
               type="button"
               onClick={loadAuthorizedLedger}
               disabled={ledgerLoading}
-              className="min-h-[40px] rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
+              className="min-h-[44px] rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
             >
               {ledgerLoading ? 'Loading…' : 'Load Authorised Ledger'}
             </button>

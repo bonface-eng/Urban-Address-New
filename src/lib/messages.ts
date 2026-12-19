@@ -44,12 +44,13 @@ export const MESSAGES = {
 
   // Empty states
   emptyGeneric: 'Nothing here yet. Add your first item to get started.',
-  emptySales: 'No sales match your filters yet.',
+  emptySales: 'No sales for this period yet.',
+  emptyPeriod: 'No records for this period yet.',
   emptyInventory: 'No products or services found. Try adjusting your search.',
   emptyStaff: 'No team members match your search.',
-  emptyExpenses: 'No petty cash records yet.',
+  emptyExpenses: 'No petty cash records for this period yet.',
   emptyKitchen: 'All kitchen orders are complete. New food orders will appear here.',
-  emptyCommissions: 'No commission entries match your filters yet.',
+  emptyCommissions: 'No commission entries for this period yet.',
   emptyBranches: 'No branches listed yet. Add your first location to get started.',
   emptyApprovals: 'No pending access requests right now.',
 } as const;

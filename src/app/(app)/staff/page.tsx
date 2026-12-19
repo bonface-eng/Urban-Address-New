@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RefreshCcw, Search, ShieldCheck, Users } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { formatActiveFilterSummary, matchesStation } from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type ProfileRow = {
@@ -25,36 +28,49 @@ const PAGE_SIZE = 25;
 
 export default function StaffPage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
+    defaultPeriod: 'ALL_TIME',
+    defaultStation: 'ALL',
+  });
   const [rows, setRows] = useState<ProfileRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
 
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
+
   const loadStaff = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchErr } = await supabase
+      let query = supabase
         .from('profiles')
         .select('id,display_name,email,role,status,account_type,phone_number,assigned_units,approval_status,disabled')
         .order('display_name', { ascending: true })
         .limit(1000);
+      if (station !== 'ALL') query = query.contains('assigned_units', [station]);
+
+      const { data, error: fetchErr } = await query;
       if (fetchErr) throw fetchErr;
       const staffOnly = ((data || []) as ProfileRow[]).filter(
-        (r) => r.account_type !== 'CLIENT' || STAFF_ROLES.has(String(r.role || '').toUpperCase())
+        (r) =>
+          (r.account_type !== 'CLIENT' || STAFF_ROLES.has(String(r.role || '').toUpperCase())) &&
+          matchesStation(r.assigned_units, station)
       );
       setRows(staffOnly);
+      setPage(1);
     } catch (err) {
       setError(friendlyError(err, "We couldn't load the staff directory right now. Please try again.", 'STAFF_LOAD'));
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, station]);
 
   useEffect(() => {
+    if (!hydrated) return;
     loadStaff();
-  }, [loadStaff]);
+  }, [loadStaff, hydrated]);
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -77,9 +93,9 @@ export default function StaffPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="People & Admin"
+        eyebrow={`People & Admin · ${filterSummary}`}
         title="Staff Directory"
-        description="View team members, roles, assigned departments, and account status."
+        description={`Team members, roles, assigned departments, and account status (${station === 'ALL' ? 'All Stations' : station}).`}
         icon={Users}
         dark
         actions={
@@ -88,18 +104,25 @@ export default function StaffPage() {
               type="button"
               onClick={loadStaff}
               disabled={loading}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
             <Link
               href="/access-matrix"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]"
             >
               <ShieldCheck className="h-4 w-4" /> Manage Access
             </Link>
           </div>
         }
+      />
+
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
       />
 
       {error && (

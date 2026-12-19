@@ -6,6 +6,14 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, fmtDate, num } from '@/lib/utils';
 import { friendlyError } from '@/lib/messages';
 import { ADMIN_STAFF_ROLES } from '@/lib/feature-access';
+import {
+  formatActiveFilterSummary,
+  getPeriodBounds,
+  matchesStation,
+  periodToSlug,
+} from '@/lib/period-filters';
+import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type StaffMember = {
@@ -17,6 +25,7 @@ type StaffMember = {
   base_salary: number | null;
   mpesa_number: string | null;
   status: string | null;
+  assigned_units?: string[] | null;
 };
 
 type JobRow = {
@@ -40,21 +49,27 @@ type AdvanceRow = {
   created_at?: string | null;
 };
 
-type PeriodPreset = 'MONTH' | 'WEEK' | 'ALL';
+type UnusedPeriodMarker = never;
+void (undefined as unknown as UnusedPeriodMarker);
 
 const toCents = (n: number) => Math.round((Number.isFinite(n) ? n : 0) * 100);
 const fromCents = (c: number) => c / 100;
 
 export default function PayrollPage() {
   const supabase = getSupabaseBrowserClient();
+  const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
+    defaultPeriod: 'THIS_MONTH',
+    defaultStation: 'ALL',
+  });
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [advances, setAdvances] = useState<AdvanceRow[]>([]);
-  const [period, setPeriod] = useState<PeriodPreset>('MONTH');
   const [search, setSearch] = useState('');
+
+  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
 
   // Record salary advance dialog state
   const [showAdvanceModal, setShowAdvanceModal] = useState(false);
@@ -87,24 +102,37 @@ export default function PayrollPage() {
       }
       setAuthorized(true);
 
-      const [staffRes, jobsRes, advRes] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('id, uid, display_name, email, role, base_salary, mpesa_number, status')
-          .neq('role', 'CLIENT')
-          .order('display_name', { ascending: true })
-          .limit(500),
-        supabase
-          .from('carwash_jobs')
-          .select('id, attendant_id, commission, commission_reversed_amount, tip, status, commission_verified, timestamp_ms')
-          .eq('status', 'COMPLETED')
-          .eq('commission_verified', true)
-          .limit(2000),
-        supabase.from('salary_advances').select('*').order('created_at', { ascending: false }).limit(500),
-      ]);
+      const bounds = getPeriodBounds(period);
+      let jobsQuery = supabase
+        .from('carwash_jobs')
+        .select('id, attendant_id, commission, commission_reversed_amount, tip, status, commission_verified, timestamp_ms')
+        .eq('status', 'COMPLETED')
+        .eq('commission_verified', true)
+        .limit(2000);
+      if (bounds.startMs !== null) jobsQuery = jobsQuery.gte('timestamp_ms', bounds.startMs);
+      if (bounds.endMs !== null) jobsQuery = jobsQuery.lte('timestamp_ms', bounds.endMs);
+
+      let staffQuery = supabase
+        .from('profiles')
+        .select('id, uid, display_name, email, role, base_salary, mpesa_number, status, assigned_units')
+        .neq('role', 'CLIENT')
+        .order('display_name', { ascending: true })
+        .limit(500);
+      if (station !== 'ALL') staffQuery = staffQuery.contains('assigned_units', [station]);
+
+      let advQuery = supabase
+        .from('salary_advances')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (bounds.startIso) advQuery = advQuery.gte('created_at', bounds.startIso);
+      if (bounds.endIso) advQuery = advQuery.lte('created_at', bounds.endIso);
+
+      const [staffRes, jobsRes, advRes] = await Promise.all([staffQuery, jobsQuery, advQuery]);
 
       if (staffRes.error) throw staffRes.error;
-      setStaff((staffRes.data || []) as StaffMember[]);
+      const staffData = (staffRes.data || []) as StaffMember[];
+      setStaff(station === 'ALL' ? staffData : staffData.filter((s) => matchesStation(s.assigned_units, station)));
       setJobs((jobsRes.data || []) as JobRow[]);
       setAdvances((advRes.data || []) as AdvanceRow[]);
     } catch (err) {
@@ -112,24 +140,16 @@ export default function PayrollPage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, period, station]);
 
   useEffect(() => {
+    if (!hydrated) return;
     loadPayroll();
-  }, [loadPayroll]);
+  }, [loadPayroll, hydrated]);
 
   const rows = useMemo(() => {
-    const now = Date.now();
-    const weekAgo = now - 7 * 86_400_000;
-    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
     const term = search.trim().toLowerCase();
-
-    const periodJobs = jobs.filter((j) => {
-      const t = num(j.timestamp_ms);
-      if (period === 'WEEK') return t >= weekAgo;
-      if (period === 'MONTH') return t >= monthStart;
-      return true;
-    });
+    const periodJobs = jobs;
 
     return staff
       .map((member) => {
@@ -159,7 +179,7 @@ export default function PayrollPage() {
         };
       })
       .filter((r) => !term || `${r.display_name} ${r.email} ${r.role}`.toLowerCase().includes(term));
-  }, [staff, jobs, advances, period, search]);
+  }, [staff, jobs, advances, search]);
 
   const totals = useMemo(() => {
     const base = fromCents(rows.reduce((s, r) => s + toCents(r.baseSalary), 0));
@@ -188,7 +208,7 @@ export default function PayrollPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `urban-auto-express-payroll-${period.toLowerCase()}.csv`;
+    a.download = `urban-auto-express-payroll-${periodToSlug(period)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -281,24 +301,20 @@ export default function PayrollPage() {
         <DarkStatCard icon={Wallet} label="Net Payable" value={fmtKES(totals.net)} sub="Exact cent-verified total" accent />
       </div>
 
+      <PeriodStationBar
+        period={period}
+        station={station}
+        onPeriodChange={setPeriod}
+        onStationChange={setStation}
+      />
+
       <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {(['MONTH', 'WEEK', 'ALL'] as PeriodPreset[]).map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => setPeriod(p)}
-              className={`min-h-[38px] rounded-full px-4 text-xs font-bold uppercase tracking-wider transition ${
-                period === p ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
-              }`}
-            >
-              {p === 'MONTH' ? 'This Month' : p === 'WEEK' ? 'Last 7 Days' : 'All Verified'}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-zinc-600">Showing: <strong className="text-zinc-900">{filterSummary}</strong></span>
           <button
             type="button"
             onClick={loadPayroll}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
           >
             <RefreshCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -309,7 +325,7 @@ export default function PayrollPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search employee or role..."
-            className="h-10 w-full rounded-xl border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
+            className="h-11 w-full rounded-xl border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
           />
         </div>
       </div>

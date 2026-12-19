@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 const ROLES = [
@@ -22,7 +21,6 @@ const UNITS = [
 ] as const;
 
 export default function StaffSignupPage() {
-  const router = useRouter();
   const supabase = getSupabaseBrowserClient();
   const [sessionReady, setSessionReady] = useState(false);
   const [hasSession, setHasSession] = useState(false);

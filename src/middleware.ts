@@ -1,6 +1,9 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const PUBLIC_PATHS = new Set(['/login', '/login/', '/signup', '/signup/']);
+const PUBLIC_API_PREFIXES = ['/api/auth/callback', '/api/auth/signup', '/api/staff/pin/login'];
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -20,17 +23,19 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
-  const isLogin = pathname === '/login' || pathname === '/login/';
-  const isPublicRoute = isLogin || pathname === '/signup' || pathname === '/signup/';
   const isPublicAsset = pathname.startsWith('/_next') || pathname.startsWith('/assets') || pathname === '/favicon.ico';
+  const isPublicApi = PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isPublicRoute = PUBLIC_PATHS.has(pathname) || isPublicApi;
 
-  if (isPublicAsset) return response;
+  if (isPublicAsset || isPublicApi) return response;
   if (!user && !isPublicRoute) {
     const login = new URL('/login', request.url);
     login.searchParams.set('next', pathname);
     return NextResponse.redirect(login);
   }
-  if (user && isLogin) return NextResponse.redirect(new URL('/dashboard', request.url));
+  if (user && (pathname === '/login' || pathname === '/login/')) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
   return response;
 }
 

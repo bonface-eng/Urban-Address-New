@@ -8,9 +8,11 @@ import { cartTotal, makeId, type CartLine } from '@/lib/pos';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
+import { buildReceiptFromOrder } from '@/lib/receipt-builder';
 import { friendlyError, MESSAGES } from '@/lib/messages';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
 import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
+import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
 
@@ -61,6 +63,7 @@ export default function StorePOS() {
   const [holdBusy, setHoldBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receiptDialogOpen, setReceiptDialogOpen] = useState(false);
   const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -209,12 +212,21 @@ export default function StorePOS() {
         updated_at_ms: now,
         items: buildItems('DRAFT'),
       };
+      let savedId = editingOrderId;
       if (editingOrderId) {
         const { error } = await supabase.from('orders').update(payload).eq('id', editingOrderId).eq('status', 'PENDING');
         if (error) throw error;
       } else {
-        const { error } = await supabase.from('orders').insert({ id: makeId(), ...payload, created_at: new Date(now).toISOString() });
+        savedId = makeId();
+        const { error } = await supabase.from('orders').insert({ id: savedId, ...payload, created_at: new Date(now).toISOString() });
         if (error) throw error;
+      }
+      try {
+        const provisional = buildReceiptFromOrder({ id: String(savedId), ...payload });
+        setReceipt(provisional);
+        setReceiptDialogOpen(true);
+      } catch (rErr) {
+        console.warn('[STORE_PROVISIONAL_RECEIPT]', rErr);
       }
       clear();
       setMsg({ type: 'ok', text: MESSAGES.billHeld });
@@ -292,29 +304,35 @@ export default function StorePOS() {
         }
       }
 
-      const receiptNumber = generateReceiptNumber('STORE', orderId);
-      const nextReceipt: ReceiptData = {
-        id: String(orderId),
-        receiptNumber,
-        type: 'STORE',
-        status: 'PAID',
-        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
-        subtotal: totals.subtotal,
-        discount: totals.discount,
-        total: totals.total,
-        paymentMethod,
-        paymentRef: paymentRef.trim() || null,
-        cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
-        changeDue: paymentMethod === 'CASH' ? changeDue : null,
-        balanceDue: 0,
-        cashierName,
-        timestamp: now,
-        isReprint: false,
-      };
-      setReceipt(nextReceipt);
-      setReceiptHistory(saveReceiptToHistory('STORE', nextReceipt));
+      try {
+        const receiptNumber = generateReceiptNumber('STORE', orderId);
+        const nextReceipt: ReceiptData = {
+          id: String(orderId),
+          receiptNumber,
+          type: 'STORE',
+          status: 'PAID',
+          items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          total: totals.total,
+          paymentMethod,
+          paymentRef: paymentRef.trim() || null,
+          cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
+          changeDue: paymentMethod === 'CASH' ? changeDue : null,
+          balanceDue: 0,
+          cashierName,
+          timestamp: now,
+          isReprint: false,
+        };
+        setReceipt(nextReceipt);
+        setReceiptHistory(saveReceiptToHistory('STORE', nextReceipt));
+        setReceiptDialogOpen(true);
+        setMsg({ type: 'ok', text: `${MESSAGES.saleCompleted} Receipt ${receiptNumber}.` });
+      } catch (rErr) {
+        console.warn('[STORE_RECEIPT_ERROR]', rErr);
+        setMsg({ type: 'ok', text: "Sale completed. We couldn't show the receipt right now. You can open it from Sales history." });
+      }
       clear();
-      setMsg({ type: 'ok', text: `${MESSAGES.saleCompleted} Receipt ${receiptNumber}.` });
       loadProducts();
     } catch (err) {
       setMsg({ type: 'err', text: friendlyError(err, "We couldn't complete this sale. Please try again.", 'STORE_CHECKOUT') });
@@ -327,8 +345,9 @@ export default function StorePOS() {
   function handleReprint(entry: ReceiptData) {
     const id = entry.receiptNumber || entry.id;
     setReceiptHistory(markReceiptReprinted('STORE', id));
-    setReceipt({ ...entry, isReprint: true });
-    setShowHistory(false);
+      setReceipt({ ...entry, isReprint: true });
+      setReceiptDialogOpen(true);
+      setShowHistory(false);
     setMsg({ type: 'ok', text: MESSAGES.receiptReprint });
   }
 
@@ -537,6 +556,16 @@ export default function StorePOS() {
           </div>
         </div>
       )}
+
+      <ReceiptDialog
+        data={receipt}
+        open={receiptDialogOpen}
+        onClose={() => setReceiptDialogOpen(false)}
+        onNewSale={() => {
+          setReceiptDialogOpen(false);
+          clear();
+        }}
+      />
     </div>
   );
 }

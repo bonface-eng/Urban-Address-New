@@ -42,9 +42,21 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
   const receiptRef = data.receiptNumber || data.id;
 
   const dateObj = useMemo(() => new Date(data.timestamp || Date.now()), [data.timestamp]);
-  const pad2 = (n: number) => String(n).padStart(2, '0');
-  const dateStr = `${pad2(dateObj.getDate())}/${pad2(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
-  const timeStr = `${pad2(dateObj.getHours())}:${pad2(dateObj.getMinutes())}`;
+  const nairobiParts = useMemo(() => {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Nairobi',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(dateObj);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+    return { dateStr: `${get('day')}/${get('month')}/${get('year')}`, timeStr: `${get('hour')}:${get('minute')}` };
+  }, [dateObj]);
+  const dateStr = nairobiParts.dateStr;
+  const timeStr = nairobiParts.timeStr;
 
   const discount = Number(data.discount) || 0;
   const subtotal = data.subtotal !== undefined ? Number(data.subtotal) : Number(data.total || 0) + discount;
@@ -52,9 +64,9 @@ export function ReceiptPreview({ data, onClose, onPrinted, className }: ReceiptP
   const receiptPixelWidth = paperWidth === 58 ? '228px' : '302px';
 
   const topTag = data.isReprint
-    ? '-- DUPLICATE / REPRINT --'
+    ? '-- REPRINT / DUPLICATE COPY --'
     : isUnpaid
-      ? '-- QUOTATION - NOT A RECEIPT --'
+      ? '-- PROVISIONAL BILL - NOT PAID --'
       : '-- PAID RECEIPT --';
 
   const receiptTitle = isCarwash

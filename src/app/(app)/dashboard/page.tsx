@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Package,
+  Printer,
   RefreshCcw,
   ShoppingCart,
   Store,
@@ -22,9 +23,12 @@ import {
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, nairobiIsoDate, num } from '@/lib/utils';
 import { friendlyError } from '@/lib/messages';
+import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
+import type { ReceiptData } from '@/lib/receipt-utils';
+import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
-type OrderRow = {
+type OrderRow = StoredOrderLike & {
   id: string;
   type: string;
   status: string;
@@ -72,6 +76,17 @@ export default function DashboardPage() {
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+
+  function openReceipt(order: OrderRow) {
+    try {
+      setActiveReceipt(buildReceiptFromOrder(order, { isReprint: order.status === 'PAID' }));
+      setReceiptOpen(true);
+    } catch (err) {
+      setError(friendlyError(err, "We couldn't load this receipt. Please try again.", 'DASHBOARD_RECEIPT'));
+    }
+  }
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -80,7 +95,7 @@ export default function DashboardPage() {
       const [ordersRes, invRes, staffRes, commRes] = await Promise.all([
         supabase
           .from('orders')
-          .select('id,type,status,total,timestamp_ms,created_at,payment_method,cashier_name,department')
+          .select('id,type,job_type,status,total,discount,tax,tip,timestamp_ms,created_at,payment_method,payment_ref,payment_receipt,cash_tendered,change_due,cashier_name,attendant_name,customer_name,customer_phone,table_number,plate_number,vehicle_make,vehicle_model,vehicle_color,carpet_dimensions,branch_name,department,items')
           .order('timestamp_ms', { ascending: false })
           .limit(1000),
         supabase
@@ -315,6 +330,7 @@ export default function DashboardPage() {
                       <th className="px-5 py-3">Department</th>
                       <th className="px-5 py-3">Status</th>
                       <th className="px-5 py-3 text-right">Total</th>
+                      <th className="px-5 py-3 text-right">Receipt</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -324,10 +340,20 @@ export default function DashboardPage() {
                         <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{o.type}</span></td>
                         <td className="px-5 py-3"><StatusBadge status={o.status} /></td>
                         <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(o.total))}</td>
+                        <td className="px-5 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openReceipt(o)}
+                            aria-label={`View receipt for order #${o.id.slice(0, 8).toUpperCase()}`}
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-[11px] font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
+                          >
+                            <Printer className="h-3 w-3 text-[#FF6A00]" /> Receipt
+                          </button>
+                        </td>
                       </tr>
                     ))}
                     {data.recent.length === 0 && (
-                      <tr><td colSpan={4} className="px-5 py-10 text-center text-sm text-zinc-500">Nothing here yet. Complete your first sale to see it here.</td></tr>
+                      <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-zinc-500">Nothing here yet. Complete your first sale to see it here.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -370,6 +396,12 @@ export default function DashboardPage() {
           </div>
         </>
       )}
+
+      <ReceiptDialog
+        data={activeReceipt}
+        open={receiptOpen}
+        onClose={() => setReceiptOpen(false)}
+      />
     </div>
   );
 }

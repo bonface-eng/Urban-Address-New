@@ -94,9 +94,9 @@ export function generateReceiptTxt(data: ReceiptData, paperWidth: 58 | 80 = 80):
 
   const lines: string[] = [];
   const topTag = data.isReprint
-    ? '-- DUPLICATE / REPRINT COPY --'
+    ? '-- REPRINT / DUPLICATE COPY --'
     : isUnpaid
-      ? '-- QUOTATION - NOT A RECEIPT --'
+      ? '-- PROVISIONAL BILL - NOT PAID --'
       : '-- PAID RECEIPT --';
 
   lines.push(center(topTag, cols));

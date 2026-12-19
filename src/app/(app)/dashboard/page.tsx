@@ -293,14 +293,14 @@ export default function DashboardPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-4">
           {[...Array(8)].map((_, i) => (
             <div key={i} className="h-28 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
           ))}
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-4">
             <DarkStatCard icon={Clock} label="Paid Sales" value={fmtKES(data.totalSales)} sub={`${filterSummary} · ${data.paidCount} paid`} accent />
             <LightStatCard icon={Banknote} label="Average Sale" value={fmtKES(data.averageSale)} sub="Per paid transaction" />
             <DarkStatCard icon={ShoppingCart} label="Completed Orders" value={String(data.paidCount)} sub={filterSummary} />
@@ -318,7 +318,7 @@ export default function DashboardPage() {
                 Everything looks on track right now.
               </p>
             ) : (
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="mt-4 grid gap-3 md:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4">
                 {insights.map((insight) => (
                   <div key={insight.id} className="rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-4">
                     <div className="flex items-start gap-3">

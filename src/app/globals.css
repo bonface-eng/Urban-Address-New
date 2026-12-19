@@ -42,10 +42,17 @@
   justify-content: center;
   overflow-x: hidden;
   padding: clamp(1rem, 4vw, 3rem);
-  background-image: linear-gradient(125deg, rgba(255, 249, 242, 0.72), rgba(255, 255, 255, 0.42)), url('/assets/Sign%20in%20and%20Sign%20Up%20hero.jpeg');
+  background-image: url('/assets/Sign%20in%20and%20Sign%20Up%20hero.jpeg');
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
+}
+.auth-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgba(255, 249, 242, 0.56);
 }
 .auth-card {
   width: min(100%, 490px);
@@ -97,6 +104,15 @@
 @media (max-height: 680px) {
   .auth-page { align-items: flex-start; }
   .auth-card { max-height: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }

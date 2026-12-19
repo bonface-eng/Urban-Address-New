@@ -9,7 +9,9 @@ import { makesFor, modelsFor, type VehicleKind } from '@/lib/vehicles';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
+import { buildReceiptFromOrder } from '@/lib/receipt-builder';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
+import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
 import { Car, Clock, History, Printer, Search, X } from 'lucide-react';
@@ -79,6 +81,7 @@ export default function CarwashPOS() {
   const [holdBusy, setHoldBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receiptDialogOpen, setReceiptDialogOpen] = useState(false);
   const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
   const [showReprint, setShowReprint] = useState(false);
   const saleInFlightRef = useRef(false);
@@ -287,16 +290,23 @@ export default function CarwashPOS() {
         customer_phone: customerPhone || null,
         items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category, department: 'CARWASH', serviceType: l.serviceType || (mode === 'CARPET' ? 'carpet' : 'vehicle'), status: 'DRAFT' })),
       };
+      let savedId = editingOrderId;
       if (editingOrderId) {
         const { error } = await supabase.from('orders').update(payload).eq('id', editingOrderId).eq('status', 'PENDING');
         if (error) throw error;
-        setMsg({ type: 'ok', text: `Held car wash bill updated (${editingOrderId.slice(0, 8)}).` });
       } else {
-        const orderId = makeId();
-        const { error } = await supabase.from('orders').insert({ id: orderId, ...payload, created_at: new Date(now).toISOString() });
+        savedId = makeId();
+        const { error } = await supabase.from('orders').insert({ id: savedId, ...payload, created_at: new Date(now).toISOString() });
         if (error) throw error;
-        setMsg({ type: 'ok', text: `Car wash bill held (${orderId.slice(0, 8)}).` });
       }
+      try {
+        const provisional = buildReceiptFromOrder({ id: String(savedId), ...payload });
+        setReceipt(provisional);
+        setReceiptDialogOpen(true);
+      } catch (rErr) {
+        console.warn('[CARWASH_PROVISIONAL_RECEIPT]', rErr);
+      }
+      setMsg({ type: 'ok', text: MESSAGES.billHeld });
       setEditingOrderId(null);
       clearCart();
       resetForm();
@@ -379,36 +389,42 @@ export default function CarwashPOS() {
         if (jobErr) throw jobErr;
       }
 
-      const receiptNumber = generateReceiptNumber('CARWASH', orderId);
-      const nextReceipt: ReceiptData = {
-        id: String(orderId),
-        receiptNumber,
-        type: 'CARWASH',
-        jobType: mode,
-        status: 'PAID',
-        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
-        subtotal: totals.subtotal,
-        discount: totals.discount,
-        total: totals.total,
-        paymentMethod,
-        paymentRef: paymentRef.trim() || null,
-        cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
-        changeDue: paymentMethod === 'CASH' ? changeDue : null,
-        balanceDue: 0,
-        cashierName,
-        attendantName: selectedAttendant?.display_name || 'Unassigned',
-        customerName: customerName || null,
-        customerPhone: customerPhone || null,
-        plateNumber: plateValue,
-        vehicleMake: vehicleMake || null,
-        vehicleModel: effectiveModel || null,
-        vehicleColor: colorLabel || null,
-        timestamp: now,
-        isReprint: false,
-      };
-      setReceipt(nextReceipt);
-      setReceiptHistory(saveReceiptToHistory('CARWASH', nextReceipt));
-      setMsg({ type: 'ok', text: `Car wash sale completed. Receipt ${receiptNumber}.` });
+      try {
+        const receiptNumber = generateReceiptNumber('CARWASH', orderId);
+        const nextReceipt: ReceiptData = {
+          id: String(orderId),
+          receiptNumber,
+          type: 'CARWASH',
+          jobType: mode,
+          status: 'PAID',
+          items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          total: totals.total,
+          paymentMethod,
+          paymentRef: paymentRef.trim() || null,
+          cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
+          changeDue: paymentMethod === 'CASH' ? changeDue : null,
+          balanceDue: 0,
+          cashierName,
+          attendantName: selectedAttendant?.display_name || 'Unassigned',
+          customerName: customerName || null,
+          customerPhone: customerPhone || null,
+          plateNumber: plateValue,
+          vehicleMake: vehicleMake || null,
+          vehicleModel: effectiveModel || null,
+          vehicleColor: colorLabel || null,
+          timestamp: now,
+          isReprint: false,
+        };
+        setReceipt(nextReceipt);
+        setReceiptHistory(saveReceiptToHistory('CARWASH', nextReceipt));
+        setReceiptDialogOpen(true);
+        setMsg({ type: 'ok', text: `${MESSAGES.saleCompleted} Receipt ${receiptNumber}.` });
+      } catch (rErr) {
+        console.warn('[CARWASH_RECEIPT_ERROR]', rErr);
+        setMsg({ type: 'ok', text: "Sale completed. We couldn't show the receipt right now. You can open it from Sales history." });
+      }
       setCart([]); setDiscount(0); setCashTendered(0); setPaymentRef(''); setEditingOrderId(null);
       resetForm();
     } catch (e: any) {
@@ -423,6 +439,7 @@ export default function CarwashPOS() {
     const key = entry.receiptNumber || entry.id;
     setReceiptHistory(markReceiptReprinted('CARWASH', key));
     setReceipt({ ...entry, isReprint: true });
+    setReceiptDialogOpen(true);
     setShowReprint(false);
     setMsg({ type: 'ok', text: MESSAGES.receiptReprint });
   }
@@ -816,6 +833,20 @@ export default function CarwashPOS() {
           </div>
         </div>
       )}
+
+      <ReceiptDialog
+        data={receipt}
+        open={receiptDialogOpen}
+        onClose={() => setReceiptDialogOpen(false)}
+        onNewSale={() => {
+          setReceiptDialogOpen(false);
+          setCart([]);
+          setDiscount(0);
+          setCashTendered(0);
+          setPaymentRef('');
+          resetForm();
+        }}
+      />
     </div>
   );
 }

@@ -8,8 +8,10 @@ import { friendlyError, MESSAGES } from '@/lib/messages';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
+import { buildReceiptFromOrder } from '@/lib/receipt-builder';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
 import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
+import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
 import { History, PauseCircle, Printer, Search, UtensilsCrossed, X } from 'lucide-react';
@@ -34,6 +36,7 @@ export default function LoungePOS() {
   const [kitchenBusy, setKitchenBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receiptDialogOpen, setReceiptDialogOpen] = useState(false);
   const [receiptHistory, setReceiptHistory] = useState<ReceiptData[]>([]);
   const [showReprint, setShowReprint] = useState(false);
   const saleInFlightRef = useRef(false);
@@ -184,10 +187,28 @@ export default function LoungePOS() {
     try {
       const orderId = await savePendingOrder({ kitchen: false });
       if (!orderId) return;
+      try {
+        const provisional = buildReceiptFromOrder({
+          id: orderId,
+          type: 'LOUNGE',
+          status: 'PENDING',
+          total: totals.total,
+          discount: totals.discount,
+          payment_method: paymentMethod,
+          cashier_name: cashierName,
+          table_number: tableNumber.trim() || null,
+          timestamp_ms: Date.now(),
+          items: buildOrderItems('DRAFT'),
+        });
+        setReceipt(provisional);
+        setReceiptDialogOpen(true);
+      } catch (rErr) {
+        console.warn('[LOUNGE_PROVISIONAL_RECEIPT]', rErr);
+      }
       setEditingOrderId(null);
       setKitchenSent(false);
       clearCart();
-      setMsg({ type: 'ok', text: `Bill held (${orderId.slice(0, 8)}).` });
+      setMsg({ type: 'ok', text: MESSAGES.billHeld });
     } catch (e: any) {
       setMsg({ type: 'err', text: friendlyError(e, "We couldn't save this bill. Please try again.", 'LOUNGE_HOLD') });
     } finally {
@@ -275,29 +296,35 @@ export default function LoungePOS() {
         }
       }
 
-      const receiptNumber = generateReceiptNumber('LOUNGE', orderId);
-      const nextReceipt: ReceiptData = {
-        id: String(orderId),
-        receiptNumber,
-        type: 'LOUNGE',
-        status: 'PAID',
-        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
-        subtotal: totals.subtotal,
-        discount: totals.discount,
-        total: totals.total,
-        paymentMethod,
-        paymentRef: paymentRef.trim() || null,
-        cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
-        changeDue: paymentMethod === 'CASH' ? changeDue : null,
-        balanceDue: 0,
-        cashierName,
-        tableNumber: tableNumber.trim() || null,
-        timestamp: now,
-        isReprint: false,
-      };
-      setReceipt(nextReceipt);
-      setReceiptHistory(saveReceiptToHistory('LOUNGE', nextReceipt));
-      setMsg({ type: 'ok', text: `Sale completed. Receipt ${receiptNumber}.` });
+      try {
+        const receiptNumber = generateReceiptNumber('LOUNGE', orderId);
+        const nextReceipt: ReceiptData = {
+          id: String(orderId),
+          receiptNumber,
+          type: 'LOUNGE',
+          status: 'PAID',
+          items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category })),
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          total: totals.total,
+          paymentMethod,
+          paymentRef: paymentRef.trim() || null,
+          cashTendered: paymentMethod === 'CASH' ? num(cashTendered) : null,
+          changeDue: paymentMethod === 'CASH' ? changeDue : null,
+          balanceDue: 0,
+          cashierName,
+          tableNumber: tableNumber.trim() || null,
+          timestamp: now,
+          isReprint: false,
+        };
+        setReceipt(nextReceipt);
+        setReceiptHistory(saveReceiptToHistory('LOUNGE', nextReceipt));
+        setReceiptDialogOpen(true);
+        setMsg({ type: 'ok', text: `${MESSAGES.saleCompleted} Receipt ${receiptNumber}.` });
+      } catch (rErr) {
+        console.warn('[LOUNGE_RECEIPT_ERROR]', rErr);
+        setMsg({ type: 'ok', text: "Sale completed. We couldn't show the receipt right now. You can open it from Sales history." });
+      }
       clearCart();
       resetOrderState();
     } catch (e: any) {
@@ -312,6 +339,7 @@ export default function LoungePOS() {
     const key = entry.receiptNumber || entry.id;
     setReceiptHistory(markReceiptReprinted('LOUNGE', key));
     setReceipt({ ...entry, isReprint: true });
+    setReceiptDialogOpen(true);
     setShowReprint(false);
     setMsg({ type: 'ok', text: MESSAGES.receiptReprint });
   }
@@ -540,6 +568,16 @@ export default function LoungePOS() {
           </div>
         </div>
       )}
+
+      <ReceiptDialog
+        data={receipt}
+        open={receiptDialogOpen}
+        onClose={() => setReceiptDialogOpen(false)}
+        onNewSale={() => {
+          setReceiptDialogOpen(false);
+          clearCart();
+        }}
+      />
     </div>
   );
 }

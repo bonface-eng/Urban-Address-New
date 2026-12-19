@@ -1,13 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, ClipboardList, RefreshCcw, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ClipboardList, Printer, RefreshCcw, Search } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { friendlyError, MESSAGES } from '@/lib/messages';
+import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
+import type { ReceiptData } from '@/lib/receipt-utils';
+import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
-type OrderRow = {
+type OrderRow = StoredOrderLike & {
   id: string;
   type: string;
   status: string;
@@ -32,6 +35,18 @@ export default function SalesPage() {
   const [type, setType] = useState('ALL');
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
+  const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+
+  function openReceipt(order: OrderRow) {
+    try {
+      const data = buildReceiptFromOrder(order, { isReprint: order.status === 'PAID' });
+      setActiveReceipt(data);
+      setReceiptOpen(true);
+    } catch (err) {
+      setError(friendlyError(err, "We couldn't load this receipt. Please try again.", 'SALES_RECEIPT'));
+    }
+  }
 
   const loadSales = useCallback(async () => {
     setLoading(true);
@@ -39,7 +54,7 @@ export default function SalesPage() {
     try {
       const { data, error: fetchErr } = await supabase
         .from('orders')
-        .select('id,type,status,total,discount,payment_method,cashier_name,customer_name,timestamp_ms,created_at,department')
+        .select('id,type,job_type,status,total,discount,tax,tip,payment_method,payment_ref,payment_receipt,cash_tendered,change_due,cashier_name,attendant_name,customer_name,customer_phone,table_number,plate_number,vehicle_make,vehicle_model,vehicle_color,carpet_dimensions,branch_name,timestamp_ms,created_at,department,items')
         .order('timestamp_ms', { ascending: false })
         .limit(2000);
       if (fetchErr) throw fetchErr;
@@ -163,13 +178,14 @@ export default function SalesPage() {
                 <th className="px-5 py-3">Payment</th>
                 <th className="px-5 py-3">Cashier</th>
                 <th className="px-5 py-3 text-right">Total</th>
+                <th className="px-5 py-3 text-right">Receipt</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={7} className="px-5 py-10 text-center text-sm text-zinc-500">Loading sales history…</td></tr>
+                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-zinc-500">Loading sales history…</td></tr>
               ) : visible.length === 0 ? (
-                <tr><td colSpan={7} className="px-5 py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</td></tr>
+                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</td></tr>
               ) : (
                 visible.map((r) => (
                   <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/60">
@@ -180,6 +196,16 @@ export default function SalesPage() {
                     <td className="px-5 py-3 text-zinc-600">{r.payment_method || '—'}</td>
                     <td className="px-5 py-3 text-zinc-600">{r.cashier_name || '—'}</td>
                     <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(r.total))}</td>
+                    <td className="px-5 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => openReceipt(r)}
+                        aria-label={`View receipt for order #${r.id.slice(0, 8).toUpperCase()}`}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-xs font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
+                      >
+                        <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Receipt
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -209,6 +235,12 @@ export default function SalesPage() {
           </div>
         </div>
       </div>
+
+      <ReceiptDialog
+        data={activeReceipt}
+        open={receiptOpen}
+        onClose={() => setReceiptOpen(false)}
+      />
     </div>
   );
 }

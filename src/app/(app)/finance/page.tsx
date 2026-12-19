@@ -1,19 +1,209 @@
-import { Receipt } from 'lucide-react';
-import { DisconnectedModulePage } from '@/components/ui/disconnected-module';
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Banknote, Receipt, RefreshCcw, TrendingUp, Wallet } from 'lucide-react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { fmtDate, fmtKES, num } from '@/lib/utils';
+import { friendlyError, MESSAGES } from '@/lib/messages';
+import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
+
+type OrderRow = {
+  id: string;
+  type: string | null;
+  status: string;
+  total: number | null;
+  payment_method: string | null;
+  timestamp_ms: number | null;
+  created_at: string | null;
+};
+
+type PettyCashRow = {
+  id: string;
+  amount: number | null;
+  reason: string | null;
+  status: string | null;
+  requester_name: string | null;
+  timestamp_ms: number | null;
+  created_at: string | null;
+};
 
 export default function FinancePage() {
+  const supabase = getSupabaseBrowserClient();
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [pettyCash, setPettyCash] = useState<PettyCashRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadFinance = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [oRes, pRes] = await Promise.all([
+        supabase
+          .from('orders')
+          .select('id,type,status,total,payment_method,timestamp_ms,created_at')
+          .order('timestamp_ms', { ascending: false })
+          .limit(2000),
+        supabase
+          .from('petty_cash')
+          .select('id,amount,reason,status,requester_name,timestamp_ms,created_at')
+          .order('created_at', { ascending: false })
+          .limit(500),
+      ]);
+      if (oRes.error) throw oRes.error;
+      setOrders((oRes.data || []) as OrderRow[]);
+      setPettyCash((pRes.data || []) as PettyCashRow[]);
+      if (pRes.error) {
+        console.warn('[FINANCE_PETTY_CASH_WARNING]', pRes.error.message);
+      }
+    } catch (err) {
+      setError(friendlyError(err, "We couldn't load the financial summary right now. Please try again.", 'FINANCE_LOAD'));
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase]);
+
+  useEffect(() => {
+    loadFinance();
+  }, [loadFinance]);
+
+  const stats = useMemo(() => {
+    const paid = orders.filter((o) => o.status === 'PAID');
+    const revenue = paid.reduce((s, o) => s + num(o.total), 0);
+    const byMethod: Record<string, number> = {};
+    for (const o of paid) {
+      const k = o.payment_method || 'OTHER';
+      byMethod[k] = (byMethod[k] || 0) + num(o.total);
+    }
+    const byType: Record<string, number> = {};
+    for (const o of paid) {
+      const k = o.type || 'OTHER';
+      byType[k] = (byType[k] || 0) + num(o.total);
+    }
+    const approvedExpenses = pettyCash
+      .filter((e) => !e.status || e.status.toUpperCase() === 'APPROVED' || e.status.toUpperCase() === 'PAID')
+      .reduce((s, e) => s + num(e.amount), 0);
+    return {
+      revenue,
+      byMethod,
+      byType,
+      totalExpenses: approvedExpenses,
+      net: revenue - approvedExpenses,
+      paidCount: paid.length,
+    };
+  }, [orders, pettyCash]);
+
   return (
-    <DisconnectedModulePage
-      eyebrow="Sales & Finance"
-      title="Finance"
-      description="Live financial summaries calculated from Supabase orders and expense records have been removed from the active frontend."
-      icon={Receipt}
-      removedSummary="Automatic revenue, payment-method, department, and expense queries to Supabase orders and expenses have been disconnected."
-      quickLinks={[
-        { label: 'Staff Payroll', description: 'Open the restored role-restricted payroll module.', href: '/payroll' },
-        { label: 'Attendant Commissions', description: 'Review commission rules & reconciliation.', href: '/commissions' },
-        { label: 'Dashboard', description: 'Return to the main operations hub.', href: '/dashboard' },
-      ]}
-    />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Sales & Finance"
+        title="Finance"
+        description="Track paid revenue by payment method, department totals, and petty cash spending."
+        icon={Receipt}
+        dark
+        actions={
+          <button
+            type="button"
+            onClick={loadFinance}
+            disabled={loading}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
+          >
+            <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+        }
+      />
+
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{error}</span>
+          <button type="button" onClick={loadFinance} className="font-bold underline">Try again</button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl border border-zinc-200 bg-white" />)}
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <DarkStatCard icon={Banknote} label="Total Paid Revenue" value={fmtKES(stats.revenue)} sub={`${stats.paidCount} paid sales`} accent />
+            <LightStatCard icon={Wallet} label="Petty Cash Spend" value={fmtKES(stats.totalExpenses)} sub={`${pettyCash.length} record(s)`} />
+            <DarkStatCard icon={TrendingUp} label="Net Position" value={fmtKES(stats.net)} sub="Revenue minus petty cash" />
+            <LightStatCard
+              icon={Receipt}
+              label="Top Department"
+              value={fmtKES(Math.max(stats.byType.LOUNGE || 0, stats.byType.CARWASH || 0, stats.byType.STORE || 0))}
+              sub={`Lounge ${fmtKES(stats.byType.LOUNGE || 0)} · Wash ${fmtKES(stats.byType.CARWASH || 0)}`}
+            />
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-2">
+            <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+              <div className="border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-sm font-bold text-zinc-900">Revenue by Payment Method</h2>
+              </div>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    <th className="px-5 py-3">Method</th>
+                    <th className="px-5 py-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(stats.byMethod)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([k, v]) => (
+                      <tr key={k} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                        <td className="px-5 py-3 font-medium text-zinc-800">{k}</td>
+                        <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(v)}</td>
+                      </tr>
+                    ))}
+                  {Object.keys(stats.byMethod).length === 0 && (
+                    <tr><td colSpan={2} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptyGeneric}</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+              <div className="border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-sm font-bold text-zinc-900">Recent Petty Cash</h2>
+              </div>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    <th className="px-5 py-3">Date</th>
+                    <th className="px-5 py-3">Description</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pettyCash.slice(0, 12).map((e) => (
+                    <tr key={e.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                      <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(e.timestamp_ms) || e.created_at)}</td>
+                      <td className="px-5 py-3 text-zinc-800">
+                        <p className="font-medium">{e.reason || 'Petty cash item'}</p>
+                        {e.requester_name && <p className="text-[11px] text-zinc-400">By {e.requester_name}</p>}
+                      </td>
+                      <td className="px-5 py-3">
+                        <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
+                          {e.status || 'RECORDED'}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(e.amount))}</td>
+                    </tr>
+                  ))}
+                  {pettyCash.length === 0 && (
+                    <tr><td colSpan={4} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptyExpenses}</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
     if (!isSupabaseAdminConfigured()) {
       return NextResponse.json(
-        { error: 'PIN setup requires server configuration (SUPABASE_SERVICE_ROLE_KEY).' },
+        { error: 'Quick PIN setup is unavailable right now. Please contact an administrator.' },
         { status: 503 }
       );
     }
@@ -100,7 +100,7 @@ export async function DELETE() {
     }
     if (!isSupabaseAdminConfigured()) {
       return NextResponse.json(
-        { error: 'PIN management requires server configuration (SUPABASE_SERVICE_ROLE_KEY).' },
+        { error: 'Quick PIN settings are unavailable right now. Please contact an administrator.' },
         { status: 503 }
       );
     }

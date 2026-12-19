@@ -8,7 +8,7 @@ export function DisconnectedModulePage({
   description,
   icon,
   removedSummary,
-  preservedNote = 'Historical records remain intact in the authorised Supabase database. No tables or business records were deleted or modified.',
+  preservedNote = 'Existing business records are safely preserved and were not changed or removed.',
   quickLinks = [],
 }: {
   eyebrow: string;
@@ -36,7 +36,7 @@ export function DisconnectedModulePage({
               <DatabaseZap className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-zinc-900">Live Supabase Feed Removed</h2>
+              <h2 className="text-sm font-bold text-zinc-900">Module Unavailable</h2>
               <p className="mt-1.5 text-sm leading-6 text-zinc-600">{removedSummary}</p>
             </div>
           </div>

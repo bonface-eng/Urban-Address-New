@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
           { status: 409 }
         );
       }
-      return NextResponse.json({ error: signUpError.message || 'Could not create account.' }, { status: 400 });
+      return NextResponse.json({ error: "We couldn't create your account right now. Please check your details and try again." }, { status: 400 });
     }
 
     let approvalStatus: 'none' | 'pending' | 'already_pending' = 'none';

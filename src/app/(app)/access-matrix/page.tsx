@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate } from '@/lib/utils';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import {
   ADMIN_STAFF_ROLES,
   FEATURE_ROLES,
@@ -119,7 +120,7 @@ export default function AccessMatrixPage() {
       if (!ovRes.error) setOverrides((ovRes.data || []) as OverrideRow[]);
       if (!audRes.error) setAuditRows((audRes.data || []) as AuditRow[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load access matrix.');
+      setError(friendlyError(err, "We couldn't load team permissions right now. Please try again.", 'ACCESS_MATRIX_LOAD'));
     } finally {
       setLoading(false);
     }
@@ -162,7 +163,7 @@ export default function AccessMatrixPage() {
       }));
       setNotice(`Updated ${role} permission for ${featureKey} to "${nextLevel}".`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update role permission.');
+      setError(friendlyError(err, "We couldn't save that permission change. Please try again.", 'ACCESS_MATRIX_DEFAULT'));
     } finally {
       setBusyKey(null);
     }
@@ -184,7 +185,7 @@ export default function AccessMatrixPage() {
       setNotice(`${target.display_name || target.email} access request ${approve ? 'approved' : 'rejected'}.`);
       loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not record access decision.');
+      setError(friendlyError(err, "We couldn't save that approval decision. Please try again.", 'ACCESS_MATRIX_DECIDE'));
     } finally {
       setBusyKey(null);
     }
@@ -216,7 +217,7 @@ export default function AccessMatrixPage() {
       setNotice(`${target.display_name || target.email} has been ${isCurrentlyBlocked ? 'reactivated' : 'suspended'}.`);
       loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update staff status.');
+      setError(friendlyError(err, "We couldn't update this account status. Please try again.", 'ACCESS_MATRIX_STATUS'));
     } finally {
       setBusyKey(null);
     }
@@ -247,7 +248,7 @@ export default function AccessMatrixPage() {
       }
       setNotice(`Updated staff override for ${featureKey}.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update staff override.');
+      setError(friendlyError(err, "We couldn't save that custom permission. Please try again.", 'ACCESS_MATRIX_OVERRIDE'));
     } finally {
       setBusyKey(null);
     }
@@ -303,7 +304,7 @@ export default function AccessMatrixPage() {
         <DarkStatCard icon={ShieldCheck} label="Active Super Admins" value={String(activeSuperAdminCount)} sub="Last-admin deletion/lock protected" accent />
         <LightStatCard icon={UserCheck} label="Pending Requests" value={String(pendingApprovals.length)} sub="Awaiting approval decision" />
         <LightStatCard icon={ShieldAlert} label="Protected Features" value={String(FEATURES.length)} sub={`${FEATURE_ROLES.length} compatible roles`} />
-        <DarkStatCard icon={History} label="User Overrides" value={String(overrides.length)} sub="Backed by Supabase RLS" />
+        <DarkStatCard icon={History} label="User Overrides" value={String(overrides.length)} sub="Custom access settings" />
       </div>
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
@@ -393,7 +394,7 @@ export default function AccessMatrixPage() {
         <div className="space-y-3">
           {pendingApprovals.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center text-sm text-zinc-500">
-              No pending staff access requests.
+              {MESSAGES.emptyApprovals}
             </div>
           ) : (
             pendingApprovals.map((req) => (

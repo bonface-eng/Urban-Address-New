@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { makesFor, modelsFor, type VehicleKind } from '@/lib/vehicles';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
@@ -117,7 +118,7 @@ export default function CarwashPOS() {
         unit: s.unit,
       })));
       setAttendants((attRes.data || []) as Attendant[]);
-      if (svcRes.error && invRes.error) setMsg({ type: 'err', text: invRes.error.message });
+      if (svcRes.error && invRes.error) setMsg({ type: 'err', text: friendlyError(invRes.error, "We couldn't load car wash services right now. Please refresh.", 'CARWASH_SERVICES_LOAD') });
       setLoading(false);
     })();
     return () => { mounted = false; };
@@ -214,7 +215,7 @@ export default function CarwashPOS() {
       .eq('type', 'CARWASH')
       .order('timestamp_ms', { ascending: false })
       .limit(100);
-    if (error) { setMsg({ type: 'err', text: error.message }); return; }
+    if (error) { setMsg({ type: 'err', text: friendlyError(error, "We couldn't load saved bills right now.", 'CARWASH_HELD_LOAD') }); return; }
     setHeldBills((data || []) as HeldBill[]);
     setShowHeld(true);
   }
@@ -300,7 +301,7 @@ export default function CarwashPOS() {
       clearCart();
       resetForm();
     } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to hold car wash bill.' });
+      setMsg({ type: 'err', text: friendlyError(e, "We couldn't save this bill. Please try again.", 'CARWASH_HOLD') });
     } finally {
       setHoldBusy(false);
     }
@@ -411,7 +412,7 @@ export default function CarwashPOS() {
       setCart([]); setDiscount(0); setCashTendered(0); setPaymentRef(''); setEditingOrderId(null);
       resetForm();
     } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Failed to complete sale.' });
+      setMsg({ type: 'err', text: friendlyError(e, "We couldn't complete this sale. Please try again.", 'CARWASH_CHECKOUT') });
     } finally {
       saleInFlightRef.current = false;
       setBusy(false);
@@ -423,7 +424,7 @@ export default function CarwashPOS() {
     setReceiptHistory(markReceiptReprinted('CARWASH', key));
     setReceipt({ ...entry, isReprint: true });
     setShowReprint(false);
-    setMsg({ type: 'ok', text: `Opened reprint copy for ${key}. No duplicate order or car wash job created.` });
+    setMsg({ type: 'ok', text: MESSAGES.receiptReprint });
   }
 
   const visibleHeld = useMemo(() => {

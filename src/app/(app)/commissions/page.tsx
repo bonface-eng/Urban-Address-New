@@ -5,6 +5,7 @@ import { Banknote, Calculator, CheckCircle2, Plus, ShieldCheck, Trash2 } from 'l
 import { fmtKES, fmtDate, num } from '@/lib/utils';
 import { buildCommissionEventKey, calculateCarwashCommissions } from '@/lib/carwash-commission';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { friendlyError, MESSAGES } from '@/lib/messages';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type CalcLine = {
@@ -122,7 +123,7 @@ export default function AttendantCommissionsPage() {
       if (error) throw error;
       setLedgerRows((data || []) as LedgerRow[]);
     } catch (err) {
-      setLedgerError(err instanceof Error ? err.message : 'Unable to load authorised commission ledger.');
+      setLedgerError(friendlyError(err, "We couldn't load commission records right now. Please try again.", 'COMMISSIONS_LOAD'));
     } finally {
       setLedgerLoading(false);
     }
@@ -303,7 +304,7 @@ export default function AttendantCommissionsPage() {
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">Administrative Reconciliation</p>
             <h2 className="mt-0.5 text-base font-bold text-zinc-900">Authorised Commission Ledger Review</h2>
             <p className="mt-1 text-xs text-zinc-600">
-              Historical Supabase records are preserved and are only queried when an authorised user triggers reconciliation below.
+              Review saved commission history here whenever you need to reconcile payouts.
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
@@ -396,7 +397,7 @@ export default function AttendantCommissionsPage() {
                   {filteredLedger.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-zinc-500">
-                        No commission entries match the selected filters.
+                        {MESSAGES.emptyCommissions}
                       </td>
                     </tr>
                   ) : (

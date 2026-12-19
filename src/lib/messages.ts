@@ -41,6 +41,14 @@ export const MESSAGES = {
   passwordUpdated: 'Your password has been updated.',
   pinSaved: 'Your quick sign-in PIN has been saved.',
   pinRemoved: 'Your quick sign-in PIN has been removed.',
+  productSaved: 'Product saved.',
+  stockUpdated: 'Stock updated.',
+  imageUploaded: 'Image uploaded.',
+  imageTooLarge: 'That image is too large. Please choose one under 2 MB.',
+  imageBadType: 'Please choose a JPG, PNG, or WebP image.',
+  imageUploadUnavailable: "Image uploads aren't available right now. Please try again later.",
+  cantChangePermission: "You don't have permission to change this.",
+  saveFailed: "We couldn't save your changes. Please try again.",
 
   // Empty states
   emptyGeneric: 'Nothing here yet. Add your first item to get started.',

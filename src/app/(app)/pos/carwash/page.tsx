@@ -7,7 +7,8 @@ import { cartTotal, makeId, type CartLine } from '@/lib/pos';
 import { friendlyError, MESSAGES } from '@/lib/messages';
 import { getPeriodBounds, matchesPeriod, type PeriodFilter } from '@/lib/period-filters';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
-import { makesFor, modelsFor, type VehicleKind } from '@/lib/vehicles';
+import { isMotorbikeService, makesFor, modelsFor, type VehicleKind } from '@/lib/vehicles';
+import { calculateCarwashCommissions } from '@/lib/carwash-commission';
 import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
@@ -164,6 +165,9 @@ export default function CarwashPOS() {
   const filteredServices = useMemo(() => {
     const term = serviceSearch.trim().toLowerCase();
     return modeServices.filter(s => {
+      if (mode === 'VEHICLE' && vehicleKind === 'MOTORBIKE' && activeCategory === 'ALL' && !term) {
+        return isMotorbikeService(s);
+      }
       if (activeCategory !== 'ALL') {
         const chip = normalizeCategory(s.category || s.name || '');
         if (chip !== activeCategory) return false;
@@ -174,7 +178,12 @@ export default function CarwashPOS() {
       }
       return true;
     });
-  }, [modeServices, serviceSearch, activeCategory]);
+  }, [modeServices, serviceSearch, activeCategory, mode, vehicleKind]);
+
+  const hasMotorbikeServiceRecord = useMemo(
+    () => modeServices.some((s) => isMotorbikeService(s)),
+    [modeServices],
+  );
 
   const totals = useMemo(() => cartTotal(cart, discount), [cart, discount]);
   const changeDue = paymentMethod === 'CASH' ? Math.max(0, num(cashTendered) - totals.total) : 0;
@@ -241,7 +250,12 @@ export default function CarwashPOS() {
     setDiscount(num(order.discount));
     setPlate(String(order.plate_number || ''));
     // best-effort make/model restore
-    setVehicleMake(order.vehicle_make || '');
+    const restoredMake = String(order.vehicle_make || '');
+    const isBikeOrder =
+      restoredMake.toUpperCase() === 'MOTORBIKE' ||
+      items.some((it: any) => isMotorbikeService({ name: it.name, category: it.category }));
+    setVehicleKind(isBikeOrder ? 'MOTORBIKE' : 'CAR');
+    setVehicleMake(restoredMake);
     setVehicleModel(order.vehicle_model || '');
     setCustomModel('');
     // parse color/size from stored color label
@@ -283,7 +297,7 @@ export default function CarwashPOS() {
         timestamp_ms: now,
         updated_at_ms: now,
         plate_number: plateValue,
-        vehicle_make: vehicleMake || null,
+        vehicle_make: vehicleKind === 'MOTORBIKE' ? (vehicleMake || 'MOTORBIKE') : (vehicleMake || null),
         vehicle_model: effectiveModel || null,
         vehicle_color: colorLabel || null,
         attendant_id: attendantId || null,
@@ -346,7 +360,7 @@ export default function CarwashPOS() {
         change_due: paymentMethod === 'CASH' ? changeDue : null,
         payment_status: 'PAID',
         plate_number: plateValue,
-        vehicle_make: vehicleMake || null,
+        vehicle_make: vehicleKind === 'MOTORBIKE' ? (vehicleMake || 'MOTORBIKE') : (vehicleMake || null),
         vehicle_model: effectiveModel || null,
         vehicle_color: colorLabel || null,
         attendant_id: attendantId || null,
@@ -367,16 +381,30 @@ export default function CarwashPOS() {
         if (error) throw error;
       }
 
-      // Create carwash job records for operational tracking (matches existing schema).
-      for (const line of cart) {
-        const service = services.find(s => s.id === line.productId);
-        const commissionAmount = service?.commission != null ? num(service.commission) * num(line.quantity) : 0;
+      // Create carwash job records with exact proportional commission snapshot matching the configured service rate.
+      const commCalc = calculateCarwashCommissions(
+        cart.map((l) => {
+          const svc = services.find((s) => s.id === l.productId);
+          return {
+            lineItemId: l.productId,
+            serviceName: l.name,
+            price: num(l.price),
+            quantity: num(l.quantity, 1),
+            ratePercent: svc?.commission != null ? num(svc.commission) : 0,
+          };
+        }),
+        totals.total,
+      );
+      for (let i = 0; i < cart.length; i += 1) {
+        const line = cart[i];
+        const commissionAmount = commCalc.lines[i]?.commissionAmount ?? 0;
+        const resolvedMake = vehicleKind === 'MOTORBIKE' ? (vehicleMake || 'MOTORBIKE') : (vehicleMake || null);
         const { error: jobErr } = await supabase.from('carwash_jobs').insert({
           id: makeId(),
           order_id: orderId,
           job_type: mode,
           plate_number: plateValue || 'N/A',
-          vehicle_make: vehicleMake || null,
+          vehicle_make: resolvedMake,
           vehicle_model: effectiveModel || null,
           vehicle_color: colorLabel || null,
           service: line.name,
@@ -414,7 +442,7 @@ export default function CarwashPOS() {
           customerName: customerName || null,
           customerPhone: customerPhone || null,
           plateNumber: plateValue,
-          vehicleMake: vehicleMake || null,
+          vehicleMake: vehicleKind === 'MOTORBIKE' ? (vehicleMake || 'MOTORBIKE') : (vehicleMake || null),
           vehicleModel: effectiveModel || null,
           vehicleColor: colorLabel || null,
           timestamp: now,
@@ -674,6 +702,13 @@ export default function CarwashPOS() {
             </div>
 
             <div className="mt-5">
+              {mode === 'VEHICLE' && vehicleKind === 'MOTORBIKE' && (
+                <div className="mb-3 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-2.5 text-xs text-[#C2410C]">
+                  {hasMotorbikeServiceRecord
+                    ? 'Showing motorbike service options. Switch to Car or pick a category to view all services.'
+                    : 'No motorbike service record is configured yet. Run the approved recovery script to add the standard MOTORBIKE service, or choose another service from the list.'}
+                </div>
+              )}
               {loading ? (
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}

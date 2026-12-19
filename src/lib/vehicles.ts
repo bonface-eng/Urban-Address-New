@@ -40,3 +40,8 @@ export function modelsFor(kind: VehicleKind, make: string): string[] {
   const map = kind === 'MOTORBIKE' ? MOTORBIKE_MAKES : CAR_MAKES;
   return map[make] ?? [];
 }
+
+/** Matches motorbike service entries from carwash_services or inventory without hardcoding prices. */
+export function isMotorbikeService(service: { name?: unknown; category?: unknown }): boolean {
+  return /motorbike|motorcycle|boda/i.test(`${String(service.name ?? '')} ${String(service.category ?? '')}`);
+}

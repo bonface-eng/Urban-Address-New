@@ -14,7 +14,21 @@ import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { buildReceiptFromOrder } from '@/lib/receipt-builder';
+import {
+  evaluateClearHeldBill,
+  findOpenHeldBillByPlate,
+  mergeHeldBillEvent,
+  reconcileReceiptHistoryWithServerIds,
+} from '@/lib/held-bills';
+import { isAccountActive } from '@/lib/permissions';
+import { useLivePermissions } from '@/components/permissions/live-permissions-provider';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
+import {
+  ClearHeldBillButton,
+  ClearHeldBillDialog,
+  useDelayedClearHeldBill,
+} from '@/components/pos/clear-held-bill-control';
+import { LiveHeldBillsRail, type LiveHeldBillItem } from '@/components/pos/live-held-bills-rail';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
@@ -23,7 +37,7 @@ import { Car, Clock, History, Printer, Search, X } from 'lucide-react';
 type Service = { id: string; name: string; category: string; price: number; commission: number | null; service_type?: string | null; unit?: string };
 type Attendant = { id: string; display_name: string; role: string };
 type Customer = { id: string; display_name: string | null; phone_number: string | null; email: string | null };
-type HeldBill = { id: string; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; plate_number: string | null; vehicle_make: string | null; vehicle_model: string | null; vehicle_color: string | null; attendant_name: string | null; attendant_id: string | null; discount: number | null; customer_name: string | null; customer_phone: string | null; job_type: string | null; payment_method: string | null };
+type HeldBill = { id: string; type?: string | null; status?: string | null; payment_status?: string | null; cashier_id?: string | null; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; plate_number: string | null; vehicle_make: string | null; vehicle_model: string | null; vehicle_color: string | null; attendant_name: string | null; attendant_id: string | null; discount: number | null; customer_name: string | null; customer_phone: string | null; job_type: string | null; payment_method: string | null };
 
 type ServiceMode = 'VEHICLE' | 'CARPET';
 
@@ -59,6 +73,7 @@ function isCarpetService(s: Service): boolean {
 
 export default function CarwashPOS() {
   const supabase = getSupabaseBrowserClient();
+  const livePerms = useLivePermissions();
   const [services, setServices] = useState<Service[]>([]);
   const [attendants, setAttendants] = useState<Attendant[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -90,13 +105,18 @@ export default function CarwashPOS() {
   const [historyPeriod, setHistoryPeriod] = useState<PeriodFilter>('ALL_TIME');
   const [showReprint, setShowReprint] = useState(false);
   const saleInFlightRef = useRef(false);
+  const holdInFlightRef = useRef(false);
+  const removedHeldRef = useRef<Map<string, HeldBill>>(new Map());
   const [userId, setUserId] = useState<string | null>(null);
   const [cashierName, setCashierName] = useState<string>('Staff');
   const [activeCategory, setActiveCategory] = useState<CategoryChip>('ALL');
   const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
+  const [heldLoading, setHeldLoading] = useState(false);
   const [showHeld, setShowHeld] = useState(false);
   const [heldSearch, setHeldSearch] = useState('');
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [clearTarget, setClearTarget] = useState<{ id: string; label: string; total: number } | null>(null);
+  const [dupPrompt, setDupPrompt] = useState<HeldBill | null>(null);
 
   const refreshCatalog = useCallback(async () => {
     const [svcRes, invRes, attRes] = await Promise.all([
@@ -120,6 +140,43 @@ export default function CarwashPOS() {
     }
   }, [supabase]);
 
+  const fetchHeldBills = useCallback(async (openModal = false) => {
+    setHeldLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('id,type,status,payment_status,cashier_id,total,timestamp_ms,created_at,items,plate_number,vehicle_make,vehicle_model,vehicle_color,attendant_name,attendant_id,discount,customer_name,customer_phone,job_type,payment_method')
+        .eq('status', 'PENDING')
+        .eq('type', 'CARWASH')
+        .order('timestamp_ms', { ascending: false })
+        .limit(100);
+      if (error) {
+        if (openModal) {
+          setMsg({ type: 'err', text: friendlyError(error, "We couldn't load saved bills right now.", 'CARWASH_HELD_LOAD') });
+        }
+        return;
+      }
+      setHeldBills((data || []) as HeldBill[]);
+      if (openModal) setShowHeld(true);
+    } finally {
+      setHeldLoading(false);
+    }
+  }, [supabase]);
+
+  const reconcileHistory = useCallback(async () => {
+    const local = loadReceiptHistory('CARWASH');
+    if (local.length === 0) return;
+    const ids = local.map((r) => String(r.id || '')).filter(Boolean);
+    if (ids.length === 0) return;
+    const { data, error } = await supabase.from('orders').select('id').in('id', ids);
+    if (error || !data) return;
+    const alive = new Set((data as Array<{ id: string }>).map((r) => String(r.id)));
+    const reconciled = reconcileReceiptHistoryWithServerIds(local, alive);
+    if (reconciled.length !== local.length) {
+      setReceiptHistory(reconciled);
+    }
+  }, [supabase]);
+
   useEffect(() => {
     let mounted = true;
     setReceiptHistory(loadReceiptHistory('CARWASH'));
@@ -132,14 +189,22 @@ export default function CarwashPOS() {
         if (profile?.display_name) setCashierName(profile.display_name);
       }
       if (!mounted) return;
-      await refreshCatalog();
+      await Promise.all([refreshCatalog(), fetchHeldBills(false), reconcileHistory()]);
       if (mounted) setLoading(false);
     })();
     return () => { mounted = false; };
-  }, [supabase, refreshCatalog]);
+  }, [supabase, refreshCatalog, fetchHeldBills, reconcileHistory]);
 
   useRealtimeTable({ table: 'carwash_services', onChange: refreshCatalog, onRefetch: refreshCatalog });
   useRealtimeTable({ table: 'inventory', filter: 'unit=eq.CARWASH', onChange: refreshCatalog, onRefetch: refreshCatalog });
+  useRealtimeTable<HeldBill>({
+    table: 'orders',
+    filter: 'type=eq.CARWASH',
+    onChange: (payload) => {
+      setHeldBills((prev) => mergeHeldBillEvent(prev, payload, 'CARWASH'));
+    },
+    onRefetch: () => void fetchHeldBills(false),
+  });
 
   // Customer lookup (best-effort; falls back to free text)
   useEffect(() => {
@@ -221,7 +286,7 @@ export default function CarwashPOS() {
   function updateQty(id: string, delta: number) { setCart(prev => prev.map(l => l.productId === id ? { ...l, quantity: l.quantity + delta } : l).filter(l => l.quantity > 0)); }
   function removeLine(id: string) { setCart(prev => prev.filter(l => l.productId !== id)); }
   function undoRemove(line: CartLine, index: number) { setCart(prev => { const next = [...prev]; next.splice(Math.min(index, next.length), 0, line); return next; }); }
-  function clearCart() { setCart([]); setDiscount(0); setCashTendered(0); setMsg(null); }
+  function clearCart() { setCart([]); setDiscount(0); setCashTendered(0); setEditingOrderId(null); setDupPrompt(null); setMsg(null); }
   function resetForm() { setPlate(''); setVehicleMake(''); setVehicleModel(''); setCustomModel(''); setVehicleColor(''); setVehicleSize('STD'); setAttendantId(''); setCustomerQuery(''); setCustomerName(''); setCustomerPhone(''); setCustomerResults([]); }
 
   function selectCustomer(c: Customer) {
@@ -233,17 +298,47 @@ export default function CarwashPOS() {
   }
 
   async function loadHeld() {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('id,total,timestamp_ms,created_at,items,plate_number,vehicle_make,vehicle_model,vehicle_color,attendant_name,attendant_id,discount,customer_name,customer_phone,job_type,payment_method')
-      .eq('status', 'PENDING')
-      .eq('type', 'CARWASH')
-      .order('timestamp_ms', { ascending: false })
-      .limit(100);
-    if (error) { setMsg({ type: 'err', text: friendlyError(error, "We couldn't load saved bills right now.", 'CARWASH_HELD_LOAD') }); return; }
-    setHeldBills((data || []) as HeldBill[]);
-    setShowHeld(true);
+    await fetchHeldBills(true);
   }
+
+  const { pendingUndo, busyId: clearBusyId, scheduleClear, undoPending } = useDelayedClearHeldBill({
+    onCommit: async (orderId) => {
+      try {
+        const res = await fetch('/api/pos/held-bills/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId, reason: 'Cleared from Car Wash POS' }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || MESSAGES.heldBillClearFailed };
+        }
+        removedHeldRef.current.delete(orderId);
+        if (editingOrderId === orderId) setEditingOrderId(null);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: friendlyError(err, MESSAGES.heldBillClearFailed, 'CARWASH_CLEAR_HELD') };
+      }
+    },
+    onOptimisticRemove: (orderId) => {
+      setHeldBills((prev) => {
+        const target = prev.find((b) => b.id === orderId);
+        if (target) removedHeldRef.current.set(orderId, target);
+        return prev.filter((b) => b.id !== orderId);
+      });
+    },
+    onRestore: (orderId) => {
+      const saved = removedHeldRef.current.get(orderId);
+      removedHeldRef.current.delete(orderId);
+      if (saved) {
+        setHeldBills((prev) => (prev.some((b) => b.id === orderId) ? prev : [saved, ...prev]));
+      } else {
+        void fetchHeldBills(false);
+      }
+    },
+    onSuccess: (text) => setMsg({ type: 'ok', text }),
+    onError: (text) => setMsg({ type: 'err', text }),
+  });
 
   function recallBill(order: HeldBill) {
     const items = Array.isArray(order.items) ? (order.items as any[]) : [];
@@ -288,10 +383,11 @@ export default function CarwashPOS() {
     setMsg({ type: 'ok', text: `Recalled car wash bill ${String(order.id).slice(0, 8)}. Completing checkout will update this held order.` });
   }
 
-  async function holdBill() {
-    if (cart.length === 0 || busy || holdBusy) return;
+  async function performHoldBill(targetOrderId: string | null) {
+    if (cart.length === 0 || busy || holdBusy || holdInFlightRef.current) return;
     if (!plateValid) { setMsg({ type: 'err', text: 'Enter the vehicle plate number before holding this bill.' }); return; }
-    setHoldBusy(true); setMsg(null);
+    holdInFlightRef.current = true;
+    setHoldBusy(true); setMsg(null); setDupPrompt(null);
     try {
       const now = Date.now();
       const payload: any = {
@@ -317,10 +413,18 @@ export default function CarwashPOS() {
         customer_phone: customerPhone || null,
         items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, category: l.category, department: 'CARWASH', serviceType: l.serviceType || (mode === 'CARPET' ? 'carpet' : 'vehicle'), status: 'DRAFT' })),
       };
-      let savedId = editingOrderId;
-      if (editingOrderId) {
-        const { error } = await supabase.from('orders').update(payload).eq('id', editingOrderId).eq('status', 'PENDING');
+      let savedId = targetOrderId;
+      if (targetOrderId) {
+        const { data: updated, error } = await supabase
+          .from('orders')
+          .update(payload)
+          .eq('id', targetOrderId)
+          .eq('status', 'PENDING')
+          .select('id');
         if (error) throw error;
+        if (!updated || updated.length === 0) {
+          throw new Error('This bill could not be updated because it is no longer open.');
+        }
       } else {
         savedId = makeId();
         const { error } = await supabase.from('orders').insert({ id: savedId, ...payload, created_at: new Date(now).toISOString() });
@@ -333,15 +437,31 @@ export default function CarwashPOS() {
       } catch (rErr) {
         console.warn('[CARWASH_PROVISIONAL_RECEIPT]', rErr);
       }
-      setMsg({ type: 'ok', text: MESSAGES.billHeld });
+      setMsg({ type: 'ok', text: targetOrderId ? MESSAGES.billUpdated : MESSAGES.billHeld });
       setEditingOrderId(null);
       clearCart();
       resetForm();
+      void fetchHeldBills(false);
     } catch (e: any) {
       setMsg({ type: 'err', text: friendlyError(e, "We couldn't save this bill. Please try again.", 'CARWASH_HOLD') });
     } finally {
+      holdInFlightRef.current = false;
       setHoldBusy(false);
     }
+  }
+
+  async function holdBill() {
+    if (cart.length === 0 || busy || holdBusy || holdInFlightRef.current) return;
+    if (!plateValid) { setMsg({ type: 'err', text: 'Enter the vehicle plate number before holding this bill.' }); return; }
+    // If starting a fresh hold (not editing an existing one), guard against accidental duplicate holds for the same plate.
+    if (!editingOrderId) {
+      const existing = findOpenHeldBillByPlate(heldBills, plateValue);
+      if (existing) {
+        setDupPrompt(existing);
+        return;
+      }
+    }
+    await performHoldBill(editingOrderId);
   }
 
   async function completeSale() {
@@ -491,6 +611,39 @@ export default function CarwashPOS() {
     return heldBills.filter(b => `${b.plate_number || ''} ${b.attendant_name || ''} ${b.id}`.toLowerCase().includes(term));
   }, [heldBills, heldSearch]);
 
+  const liveHeldItems = useMemo<LiveHeldBillItem[]>(() => {
+    return heldBills.map((b) => {
+      const dec = evaluateClearHeldBill(
+        {
+          userId: livePerms.userId || userId,
+          role: livePerms.subject.role,
+          isSuperAdmin: livePerms.subject.isSuperAdmin,
+          isActive: isAccountActive(livePerms.subject),
+          hasClearPermission: livePerms.can('held_bills_clear'),
+          assignedUnits: livePerms.subject.assignedUnits,
+        },
+        {
+          id: b.id,
+          type: b.type || 'CARWASH',
+          status: b.status || 'PENDING',
+          payment_status: b.payment_status,
+          cashier_id: b.cashier_id,
+        },
+      );
+      return {
+        id: b.id,
+        label: b.plate_number || String(b.id).slice(0, 8),
+        sublabel: b.attendant_name || 'Unassigned',
+        total: num(b.total),
+        itemsCount: Array.isArray(b.items) ? b.items.length : 0,
+        timestampMs: b.timestamp_ms,
+        createdAt: b.created_at,
+        canClear: dec.allowed,
+        clearDisabledReason: dec.allowed ? undefined : MESSAGES.heldBillClearDenied,
+      };
+    });
+  }, [heldBills, livePerms, userId]);
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -523,9 +676,57 @@ export default function CarwashPOS() {
         }
       />
 
-      {msg && <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
+      {msg && (
+        <div role={msg.type === 'err' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+          {msg.text}
+        </div>
+      )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      {pendingUndo && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Clearing held bill <strong>{pendingUndo.label}</strong> in 5 seconds...</span>
+          <button
+            type="button"
+            onClick={undoPending}
+            className="min-h-[44px] rounded-xl border border-amber-300 bg-white px-4 text-xs font-bold uppercase tracking-wider text-amber-900 hover:bg-amber-100"
+          >
+            Undo
+          </button>
+        </div>
+      )}
+
+      {dupPrompt && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#9A3412]">
+          <span>
+            An open held bill for <strong>{dupPrompt.plate_number || plateValue}</strong> ({fmtKES(num(dupPrompt.total))}) already exists. Update it or create a new one?
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void performHoldBill(dupPrompt.id)}
+              className="min-h-[44px] rounded-xl bg-[#FF6A00] px-4 text-xs font-bold text-white hover:bg-[#EA580C]"
+            >
+              Update existing
+            </button>
+            <button
+              type="button"
+              onClick={() => void performHoldBill(null)}
+              className="min-h-[44px] rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold text-[#C2410C] hover:bg-[#FFEDD5]"
+            >
+              Create new
+            </button>
+            <button
+              type="button"
+              onClick={() => setDupPrompt(null)}
+              className="min-h-[44px] rounded-xl px-3 text-xs font-semibold text-zinc-600 hover:bg-white"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] 3xl:grid-cols-[minmax(0,1fr)_420px_340px]">
         <div className="space-y-5 min-w-0">
           {/* Vehicle type */}
           <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
@@ -720,7 +921,7 @@ export default function CarwashPOS() {
                 </div>
               )}
               {loading ? (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
                   {[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}
                 </div>
               ) : filteredServices.length === 0 ? (
@@ -729,7 +930,7 @@ export default function CarwashPOS() {
                   <p className="mt-1 text-xs text-zinc-500">Try a different category or search term.</p>
                 </div>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
                   {filteredServices.map((s) => (
                     <button
                       key={s.id}
@@ -802,6 +1003,23 @@ export default function CarwashPOS() {
             <ReceiptPreview data={receipt} onClose={() => setReceipt(null)} />
           )}
         </div>
+
+        {/* Live Held Bills Rail (shown simultaneously on >=1920px monitors) */}
+        <div className="hidden 3xl:block 3xl:sticky 3xl:top-20 3xl:max-h-[calc(100dvh-6rem)]">
+          <LiveHeldBillsRail
+            title="Held Bills"
+            bills={liveHeldItems}
+            loading={heldLoading}
+            busyId={clearBusyId}
+            activeOrderId={editingOrderId}
+            onRecall={(id) => {
+              const target = heldBills.find((b) => b.id === id);
+              if (target) recallBill(target);
+            }}
+            onClear={(id, label, total) => setClearTarget({ id, label, total })}
+            onRefresh={() => void fetchHeldBills(false)}
+          />
+        </div>
       </div>
 
       {showReprint && (
@@ -872,7 +1090,26 @@ export default function CarwashPOS() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {visibleHeld.map(b => (
+                  {visibleHeld.map(b => {
+                    const label = b.plate_number || String(b.id).slice(0, 8);
+                    const decision = evaluateClearHeldBill(
+                      {
+                        userId: livePerms.userId || userId,
+                        role: livePerms.subject.role,
+                        isSuperAdmin: livePerms.subject.isSuperAdmin,
+                        isActive: isAccountActive(livePerms.subject),
+                        hasClearPermission: livePerms.can('held_bills_clear'),
+                        assignedUnits: livePerms.subject.assignedUnits,
+                      },
+                      {
+                        id: b.id,
+                        type: b.type || 'CARWASH',
+                        status: b.status || 'PENDING',
+                        payment_status: b.payment_status,
+                        cashier_id: b.cashier_id,
+                      },
+                    );
+                    return (
                     <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-100 p-3">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-zinc-900">{b.plate_number || 'No plate'} <span className="font-normal text-zinc-400">·</span> <span className="font-medium text-zinc-700">{String(b.id).slice(0, 8)}</span></p>
@@ -882,18 +1119,39 @@ export default function CarwashPOS() {
                           {b.attendant_name ? ` · ${b.attendant_name}` : ''}
                         </p>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold tabular-nums text-zinc-900">{fmtKES(num(b.total))}</span>
-                        <button onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                        <button type="button" onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                        <ClearHeldBillButton
+                          label={label}
+                          disabled={!decision.allowed}
+                          busy={clearBusyId === b.id}
+                          disabledReason={MESSAGES.heldBillClearDenied}
+                          onClick={() => setClearTarget({ id: b.id, label, total: num(b.total) })}
+                        />
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
           </div>
         </div>
       )}
+
+      <ClearHeldBillDialog
+        open={Boolean(clearTarget)}
+        label={clearTarget?.label || ''}
+        total={clearTarget?.total || 0}
+        busy={Boolean(clearTarget && clearBusyId === clearTarget.id)}
+        onCancel={() => setClearTarget(null)}
+        onConfirm={() => {
+          if (!clearTarget) return;
+          scheduleClear(clearTarget.id, clearTarget.label);
+          setClearTarget(null);
+        }}
+      />
 
       <ReceiptDialog
         data={receipt}

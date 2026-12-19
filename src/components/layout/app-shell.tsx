@@ -17,6 +17,7 @@ import {
   type PermissionSubject,
 } from '@/lib/permissions';
 import { useRealtimeTable } from '@/lib/use-realtime-table';
+import { useInputCapabilities } from '@/lib/use-input-capabilities';
 import { LivePermissionsProvider } from '@/components/permissions/live-permissions-provider';
 import { NoAccessView } from '@/components/auth/no-access-view';
 import { ConnectionIndicator } from './connection-indicator';
@@ -138,13 +139,20 @@ export function AppShell({
     },
   });
 
-  // Desktop (>=1024px) hover-expand / focus-within rail (overlay, zero content shift)
-  const [desktopExpanded, setDesktopExpanded] = useState(false);
+  // Capability-based input detection (no user-agent sniffing; SSR-safe)
+  const caps = useInputCapabilities();
+  const showChevron = caps.showSidebarChevron;
+  const allowMouseHover = caps.isMouseOnly || caps.isHybrid || !caps.hydrated;
+
+  // Desktop / mouse hover-expand & focus-within rail (overlay, zero content shift)
+  const [hoverExpanded, setHoverExpanded] = useState(false);
   const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Mobile & tablet (<1024px) ">" chevron expand/collapse rail (overlay, zero content shift)
-  const [mobileExpanded, setMobileExpanded] = useState(false);
-  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  // Touch / <1024px ">" chevron expand/collapse rail (overlay, zero content shift)
+  const [pinnedExpanded, setPinnedExpanded] = useState(false);
+  const chevronToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  const railExpanded = hoverExpanded || pinnedExpanded;
 
   // Top-right profile dropdown menu
   const [profileOpen, setProfileOpen] = useState(false);
@@ -161,25 +169,39 @@ export function AppShell({
     }
   }, []);
 
-  const expandDesktopRail = useCallback(() => {
+  const expandHoverRail = useCallback(() => {
+    if (!allowMouseHover) return;
     clearCollapseTimer();
-    setDesktopExpanded(true);
-  }, [clearCollapseTimer]);
+    setHoverExpanded(true);
+  }, [allowMouseHover, clearCollapseTimer]);
 
-  const scheduleCollapseDesktopRail = useCallback(() => {
+  const scheduleCollapseHoverRail = useCallback(() => {
     clearCollapseTimer();
     collapseTimerRef.current = setTimeout(() => {
-      setDesktopExpanded(false);
+      setHoverExpanded(false);
     }, 150);
   }, [clearCollapseTimer]);
+
+  const onRailPointerEnter = useCallback((event: React.PointerEvent<HTMLElement>) => {
+    // Only react to mouse pointer hover so finger taps on hybrid devices never stick open.
+    if (event.pointerType === 'mouse' && allowMouseHover) {
+      expandHoverRail();
+    }
+  }, [allowMouseHover, expandHoverRail]);
+
+  const onRailPointerLeave = useCallback((event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'mouse') {
+      scheduleCollapseHoverRail();
+    }
+  }, [scheduleCollapseHoverRail]);
 
   useEffect(() => () => clearCollapseTimer(), [clearCollapseTimer]);
 
   // Close menus on route change
   useEffect(() => {
     setProfileOpen(false);
-    setMobileExpanded(false);
-    setDesktopExpanded(false);
+    setPinnedExpanded(false);
+    setHoverExpanded(false);
   }, [pathname]);
 
   // Profile menu: outside click + Escape
@@ -205,18 +227,18 @@ export function AppShell({
     };
   }, [profileOpen]);
 
-  // Mobile/tablet expanded rail: Escape closes and returns focus to chevron
+  // Chevron-expanded rail: Escape closes and returns focus to toggle button
   useEffect(() => {
-    if (!mobileExpanded) return;
+    if (!pinnedExpanded) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setMobileExpanded(false);
-        mobileToggleRef.current?.focus();
+        setPinnedExpanded(false);
+        chevronToggleRef.current?.focus();
       }
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mobileExpanded]);
+  }, [pinnedExpanded]);
 
   function onMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const items = menuItemRefs.current.filter((el): el is HTMLElement => Boolean(el));
@@ -329,89 +351,92 @@ export function AppShell({
 
   return (
     <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
-      <div className="flex min-h-screen bg-[#FAF9F7]">
-        {/* Desktop (>=1024px) fixed overlay hover-expand rail — zero layout shift */}
+      <div className="flex min-h-[100dvh] bg-[#FAF9F7]">
+        {/* Dimmed solid backdrop when expanded via touch chevron toggle */}
+        {pinnedExpanded && (
+          <div
+            className="fixed inset-0 z-40 bg-black/25"
+            aria-hidden="true"
+            onClick={() => setPinnedExpanded(false)}
+          />
+        )}
+
+        {/* Unified capability-aware overlay rail (zero layout shift; fixed 56px offset on all viewports) */}
         <aside
-          onMouseEnter={expandDesktopRail}
-          onMouseLeave={scheduleCollapseDesktopRail}
-          onFocusCapture={expandDesktopRail}
+          id="app-sidebar-rail"
+          aria-label="Navigation menu"
+          onPointerEnter={onRailPointerEnter}
+          onPointerLeave={onRailPointerLeave}
+          onFocusCapture={() => {
+            if (allowMouseHover) expandHoverRail();
+          }}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              scheduleCollapseDesktopRail();
+              scheduleCollapseHoverRail();
             }
           }}
           className={cn(
-            'fixed inset-y-0 left-0 z-40 hidden h-screen flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:flex',
-            desktopExpanded ? 'w-[224px] shadow-xl shadow-zinc-900/10' : 'w-[56px] shadow-none',
+            'fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none',
+            railExpanded ? 'w-[224px] shadow-2xl shadow-zinc-900/15' : 'w-[56px] shadow-none',
           )}
         >
-          <div className={cn('flex h-16 shrink-0 items-center border-b border-zinc-100', desktopExpanded ? 'px-3.5' : 'justify-center px-1')}>
-            <Link href={safeHref || '/dashboard'} aria-label="Urban Auto Express Dashboard" className="flex min-w-0 items-center gap-2 overflow-hidden">
-              {desktopExpanded ? (
-                <Image
-                  src="/assets/logo.png"
-                  alt="Urban Auto Express"
-                  width={126}
-                  height={36}
-                  className="h-8 w-auto shrink-0 object-contain"
-                />
-              ) : (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF6A00] text-xs font-black text-white">
-                  U
-                </span>
-              )}
-            </Link>
-          </div>
-          {renderNavList(desktopExpanded)}
-        </aside>
-
-        {/* Mobile & tablet (<1024px) slim 56px rail with ">" chevron expand/collapse toggle */}
-        {mobileExpanded && (
           <div
-            className="fixed inset-0 z-40 bg-black/25 lg:hidden"
-            aria-hidden="true"
-            onClick={() => setMobileExpanded(false)}
-          />
-        )}
-        <aside
-          id="mobile-sidebar-rail"
-          aria-label="Navigation menu"
-          className={cn(
-            'fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:hidden',
-            mobileExpanded ? 'w-[224px] shadow-2xl shadow-zinc-900/15' : 'w-[56px] shadow-none',
-          )}
-        >
-          <div className={cn('flex h-16 shrink-0 items-center border-b border-zinc-100', mobileExpanded ? 'justify-between px-2.5' : 'justify-center px-1')}>
-            {mobileExpanded && (
-              <Link href={safeHref || '/dashboard'} onClick={() => setMobileExpanded(false)} className="min-w-0 overflow-hidden">
-                <Image
-                  src="/assets/logo.png"
-                  alt="Urban Auto Express"
-                  width={112}
-                  height={32}
-                  className="h-7 w-auto shrink-0 object-contain"
-                />
+            className={cn(
+              'flex h-16 shrink-0 items-center border-b border-zinc-100',
+              railExpanded ? 'justify-between px-2.5' : 'justify-center px-1',
+            )}
+          >
+            {(!showChevron || railExpanded) && (
+              <Link
+                href={safeHref || '/dashboard'}
+                onClick={() => setPinnedExpanded(false)}
+                aria-label="Urban Auto Express Dashboard"
+                className="flex min-w-0 items-center gap-2 overflow-hidden"
+              >
+                {railExpanded ? (
+                  <Image
+                    src="/assets/logo.png"
+                    alt="Urban Auto Express"
+                    width={116}
+                    height={32}
+                    className="h-7 w-auto shrink-0 object-contain"
+                  />
+                ) : (
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF6A00] text-xs font-black text-white">
+                    U
+                  </span>
+                )}
               </Link>
             )}
-            <button
-              ref={mobileToggleRef}
-              type="button"
-              onClick={() => setMobileExpanded((prev) => !prev)}
-              aria-label={mobileExpanded ? 'Collapse menu' : 'Expand menu'}
-              aria-expanded={mobileExpanded}
-              aria-controls="mobile-sidebar-rail"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
-            >
-              <ChevronRight
-                className={cn(
-                  'h-5 w-5 transition-transform duration-200 ease-out motion-reduce:transition-none',
-                  mobileExpanded && 'rotate-180',
-                )}
-                aria-hidden="true"
-              />
-            </button>
+
+            {/* Chevron ">" toggle shown on ALL touch-capable devices (incl. touch desktops) and viewports <1024px */}
+            {showChevron && (
+              <button
+                ref={chevronToggleRef}
+                type="button"
+                onClick={() => {
+                  setHoverExpanded(false);
+                  setPinnedExpanded((prev) => !prev);
+                }}
+                aria-label={pinnedExpanded ? 'Collapse menu' : 'Expand menu'}
+                aria-expanded={pinnedExpanded}
+                aria-controls="app-sidebar-rail"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+              >
+                <ChevronRight
+                  className={cn(
+                    'h-5 w-5 transition-transform duration-200 ease-out motion-reduce:transition-none',
+                    pinnedExpanded && 'rotate-180',
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
           </div>
-          {renderNavList(mobileExpanded, () => setMobileExpanded(false))}
+          {renderNavList(railExpanded, () => {
+            setPinnedExpanded(false);
+            setHoverExpanded(false);
+          })}
         </aside>
 
         {/* Main area keeps fixed left offset equal to collapsed rail width (56px) on ALL viewports — zero reflow */}
@@ -527,8 +552,8 @@ export function AppShell({
             </div>
           )}
 
-          <main id="app-main-content" className="flex-1 p-3 sm:p-4 md:p-6">
-            <div className="mx-auto w-full max-w-[1600px]">
+          <main id="app-main-content" className="flex-1 p-3 sm:p-4 md:p-6 3xl:px-8 4xl:px-10">
+            <div className="w-full">
               {canOpenCurrentRoute ? children : <NoAccessView safeHref={safeHref} />}
             </div>
           </main>

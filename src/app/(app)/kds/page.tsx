@@ -312,7 +312,7 @@ export default function KitchenBoardPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="h-44 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
           ))}
@@ -325,7 +325,7 @@ export default function KitchenBoardPage() {
             <p className="mt-1 text-xs text-zinc-500">New lounge food orders sent to the kitchen will appear here.</p>
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
             {activeOrders.map((order) => {
               const status = (order.prep_status || order.kitchen_status || 'NEW').toUpperCase();
               const items = Array.isArray(order.items) ? order.items : [];

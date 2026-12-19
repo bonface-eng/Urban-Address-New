@@ -387,7 +387,7 @@ export default function InventoryPage() {
         </div>
 
         {loading ? (
-          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="h-52 animate-pulse rounded-2xl border border-zinc-200 bg-[#FAF9F7]" />
             ))}
@@ -395,7 +395,7 @@ export default function InventoryPage() {
         ) : visible.length === 0 ? (
           <p className="px-5 py-12 text-center text-sm text-zinc-500">{MESSAGES.emptyInventory}</p>
         ) : viewMode === 'GRID' ? (
-          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
             {visible.map((p) => (
               <ProductCard
                 key={p.id}

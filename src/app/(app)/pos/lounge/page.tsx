@@ -12,7 +12,20 @@ import { generateReceiptNumber } from '@/lib/business-config';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { loadReceiptHistory, markReceiptReprinted, saveReceiptToHistory } from '@/lib/receipt-history';
 import { buildReceiptFromOrder } from '@/lib/receipt-builder';
+import {
+  evaluateClearHeldBill,
+  mergeHeldBillEvent,
+  reconcileReceiptHistoryWithServerIds,
+} from '@/lib/held-bills';
+import { isAccountActive } from '@/lib/permissions';
+import { useLivePermissions } from '@/components/permissions/live-permissions-provider';
 import { CheckoutCart } from '@/components/pos/checkout-cart';
+import {
+  ClearHeldBillButton,
+  ClearHeldBillDialog,
+  useDelayedClearHeldBill,
+} from '@/components/pos/clear-held-bill-control';
+import { LiveHeldBillsRail, type LiveHeldBillItem } from '@/components/pos/live-held-bills-rail';
 import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
@@ -20,10 +33,11 @@ import { PageHeader } from '@/components/ui/page-header';
 import { History, PauseCircle, Printer, Search, UtensilsCrossed, X } from 'lucide-react';
 
 type Product = { id: string; name: string; category: string; price: number; stock_level: number; unit: string; department: string | null; track_stock: boolean; image_url: string | null };
-type HeldBill = { id: string; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; discount: number | null; customer_name: string | null; status: string | null; prep_status: string | null; kitchen_status: string | null; payment_method: string | null };
+type HeldBill = { id: string; type?: string | null; payment_status?: string | null; cashier_id?: string | null; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; discount: number | null; customer_name: string | null; status: string | null; prep_status: string | null; kitchen_status: string | null; payment_method: string | null };
 
 export default function LoungePOS() {
   const supabase = getSupabaseBrowserClient();
+  const livePerms = useLivePermissions();
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [q, setQ] = useState('');
@@ -44,8 +58,12 @@ export default function LoungePOS() {
   const [historyPeriod, setHistoryPeriod] = useState<PeriodFilter>('ALL_TIME');
   const [showReprint, setShowReprint] = useState(false);
   const saleInFlightRef = useRef(false);
+  const holdInFlightRef = useRef(false);
+  const removedHeldRef = useRef<Map<string, HeldBill>>(new Map());
   const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
+  const [heldLoading, setHeldLoading] = useState(false);
   const [showHeld, setShowHeld] = useState(false);
+  const [clearTarget, setClearTarget] = useState<{ id: string; label: string; total: number } | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [cashierName, setCashierName] = useState<string>('Staff');
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
@@ -65,6 +83,41 @@ export default function LoungePOS() {
     setProducts((data || []) as Product[]);
   }, [supabase]);
 
+  const fetchHeldBills = useCallback(async (openModal = false) => {
+    setHeldLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('id,type,payment_status,cashier_id,total,timestamp_ms,created_at,items,discount,customer_name,status,prep_status,kitchen_status,payment_method')
+        .eq('status', 'PENDING')
+        .eq('type', 'LOUNGE')
+        .order('timestamp_ms', { ascending: false })
+        .limit(50);
+      if (error) {
+        if (openModal) {
+          setMsg({ type: 'err', text: friendlyError(error, "We couldn't load saved bills right now.", 'LOUNGE_HELD_LOAD') });
+        }
+        return;
+      }
+      setHeldBills((data || []) as HeldBill[]);
+      if (openModal) setShowHeld(true);
+    } finally {
+      setHeldLoading(false);
+    }
+  }, [supabase]);
+
+  const reconcileHistory = useCallback(async () => {
+    const local = loadReceiptHistory('LOUNGE');
+    if (local.length === 0) return;
+    const ids = local.map((r) => String(r.id || '')).filter(Boolean);
+    if (ids.length === 0) return;
+    const { data, error } = await supabase.from('orders').select('id').in('id', ids);
+    if (error || !data) return;
+    const alive = new Set((data as Array<{ id: string }>).map((r) => String(r.id)));
+    const reconciled = reconcileReceiptHistoryWithServerIds(local, alive);
+    if (reconciled.length !== local.length) setReceiptHistory(reconciled);
+  }, [supabase]);
+
   useEffect(() => {
     let mounted = true;
     setReceiptHistory(loadReceiptHistory('LOUNGE'));
@@ -77,13 +130,21 @@ export default function LoungePOS() {
         if (profile?.display_name) setCashierName(profile.display_name);
       }
       if (!mounted) return;
-      await refreshProducts();
+      await Promise.all([refreshProducts(), fetchHeldBills(false), reconcileHistory()]);
       if (mounted) setLoading(false);
     })();
     return () => { mounted = false; };
-  }, [supabase, refreshProducts]);
+  }, [supabase, refreshProducts, fetchHeldBills, reconcileHistory]);
 
   useRealtimeTable({ table: 'inventory', filter: 'unit=eq.LOUNGE', onChange: refreshProducts, onRefetch: refreshProducts });
+  useRealtimeTable<HeldBill>({
+    table: 'orders',
+    filter: 'type=eq.LOUNGE',
+    onChange: (payload) => {
+      setHeldBills((prev) => mergeHeldBillEvent(prev, payload, 'LOUNGE'));
+    },
+    onRefetch: () => void fetchHeldBills(false),
+  });
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(products.map(p => p.category).filter(Boolean))).sort()], [products]);
   const filtered = useMemo(() => {
@@ -128,17 +189,47 @@ export default function LoungePOS() {
   }
 
   async function loadHeld() {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('id,total,timestamp_ms,created_at,items,discount,customer_name,status,prep_status,kitchen_status,payment_method')
-      .eq('status', 'PENDING')
-      .eq('type', 'LOUNGE')
-      .order('timestamp_ms', { ascending: false })
-      .limit(50);
-    if (error) { setMsg({ type: 'err', text: friendlyError(error, "We couldn't load saved bills right now.", 'LOUNGE_HELD_LOAD') }); return; }
-    setHeldBills((data || []) as HeldBill[]);
-    setShowHeld(true);
+    await fetchHeldBills(true);
   }
+
+  const { pendingUndo, busyId: clearBusyId, scheduleClear, undoPending } = useDelayedClearHeldBill({
+    onCommit: async (orderId) => {
+      try {
+        const res = await fetch('/api/pos/held-bills/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId, reason: 'Cleared from Lounge POS' }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || MESSAGES.heldBillClearFailed };
+        }
+        removedHeldRef.current.delete(orderId);
+        if (editingOrderId === orderId) resetOrderState();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: friendlyError(err, MESSAGES.heldBillClearFailed, 'LOUNGE_CLEAR_HELD') };
+      }
+    },
+    onOptimisticRemove: (orderId) => {
+      setHeldBills((prev) => {
+        const target = prev.find((b) => b.id === orderId);
+        if (target) removedHeldRef.current.set(orderId, target);
+        return prev.filter((b) => b.id !== orderId);
+      });
+    },
+    onRestore: (orderId) => {
+      const saved = removedHeldRef.current.get(orderId);
+      removedHeldRef.current.delete(orderId);
+      if (saved) {
+        setHeldBills((prev) => (prev.some((b) => b.id === orderId) ? prev : [saved, ...prev]));
+      } else {
+        void fetchHeldBills(false);
+      }
+    },
+    onSuccess: (text) => setMsg({ type: 'ok', text }),
+    onError: (text) => setMsg({ type: 'err', text }),
+  });
 
   function recallBill(order: HeldBill) {
     const items = Array.isArray(order.items) ? (order.items as any[]) : [];
@@ -183,8 +274,16 @@ export default function LoungePOS() {
     }
 
     if (editingOrderId) {
-      const { error } = await supabase.from('orders').update(payload).eq('id', editingOrderId).eq('status', 'PENDING');
+      const { data: updated, error } = await supabase
+        .from('orders')
+        .update(payload)
+        .eq('id', editingOrderId)
+        .eq('status', 'PENDING')
+        .select('id');
       if (error) throw error;
+      if (!updated || updated.length === 0) {
+        throw new Error('This bill could not be updated because it is no longer open.');
+      }
       return editingOrderId;
     }
 
@@ -195,8 +294,10 @@ export default function LoungePOS() {
   }
 
   async function holdBill() {
-    if (cart.length === 0 || busy || holdBusy || kitchenBusy) return;
+    if (cart.length === 0 || busy || holdBusy || kitchenBusy || holdInFlightRef.current) return;
+    holdInFlightRef.current = true;
     setHoldBusy(true); setMsg(null);
+    const wasEditing = Boolean(editingOrderId);
     try {
       const orderId = await savePendingOrder({ kitchen: false });
       if (!orderId) return;
@@ -221,10 +322,12 @@ export default function LoungePOS() {
       setEditingOrderId(null);
       setKitchenSent(false);
       clearCart();
-      setMsg({ type: 'ok', text: MESSAGES.billHeld });
+      setMsg({ type: 'ok', text: wasEditing ? MESSAGES.billUpdated : MESSAGES.billHeld });
+      void fetchHeldBills(false);
     } catch (e: any) {
       setMsg({ type: 'err', text: friendlyError(e, "We couldn't save this bill. Please try again.", 'LOUNGE_HOLD') });
     } finally {
+      holdInFlightRef.current = false;
       setHoldBusy(false);
     }
   }
@@ -250,12 +353,17 @@ export default function LoungePOS() {
     if (paymentMethod === 'CASH' && num(cashTendered) < totals.total) { setMsg({ type: 'err', text: 'Cash tendered is less than total.' }); return; }
     if (paymentMethod === 'MPESA' && !paymentRef.trim()) { setMsg({ type: 'err', text: 'Enter the M-Pesa transaction reference.' }); return; }
     saleInFlightRef.current = true;
-    // Stock check before payment completion
+    // Stock check before payment completion (always release lock if returning early!)
     for (const line of cart) {
       if (line.trackStock === false) continue;
       const { data: inv, error: invErr } = await supabase.from('inventory').select('stock_level,track_stock,name').eq('id', line.productId).maybeSingle();
-      if (invErr) { setMsg({ type: 'err', text: friendlyError(invErr, "We couldn't check stock availability right now. Please try again.", 'LOUNGE_STOCK_CHECK') }); return; }
+      if (invErr) {
+        saleInFlightRef.current = false;
+        setMsg({ type: 'err', text: friendlyError(invErr, "We couldn't check stock availability right now. Please try again.", 'LOUNGE_STOCK_CHECK') });
+        return;
+      }
       if (inv && inv.track_stock !== false && num(inv.stock_level) < num(line.quantity)) {
+        saleInFlightRef.current = false;
         setMsg({ type: 'err', text: `Insufficient stock for ${line.name}. Available: ${num(inv.stock_level)}` });
         return;
       }
@@ -444,9 +552,26 @@ export default function LoungePOS() {
         }
       />
 
-      {msg && <div className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.text}</div>}
+      {msg && (
+        <div role={msg.type === 'err' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+          {msg.text}
+        </div>
+      )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      {pendingUndo && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Clearing held bill <strong>{pendingUndo.label}</strong> in 5 seconds...</span>
+          <button
+            type="button"
+            onClick={undoPending}
+            className="min-h-[44px] rounded-xl border border-amber-300 bg-white px-4 text-xs font-bold uppercase tracking-wider text-amber-900 hover:bg-amber-100"
+          >
+            Undo
+          </button>
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] 3xl:grid-cols-[minmax(0,1fr)_420px_340px]">
         <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white shadow-sm">
           <div className="border-b border-zinc-100 p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -471,9 +596,9 @@ export default function LoungePOS() {
           </div>
           <div className="p-5">
             {loading ? (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}</div>
+              <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">{[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}</div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
                 {filtered.map(p => {
                   const out = p.track_stock !== false && num(p.stock_level) <= 0;
                   return (
@@ -504,6 +629,55 @@ export default function LoungePOS() {
           <PosCartDrawer itemCount={cartCount} total={totals.total}>
             {cartPanel}
           </PosCartDrawer>
+        </div>
+
+        {/* Live Held Bills Rail (shown simultaneously on >=1920px monitors) */}
+        <div className="hidden 3xl:block 3xl:sticky 3xl:top-20 3xl:max-h-[calc(100dvh-6rem)]">
+          <LiveHeldBillsRail
+            title="Held Bills"
+            bills={heldBills.map<LiveHeldBillItem>((b) => {
+              const label = b.customer_name ? `${String(b.id).slice(0, 8)} (${b.customer_name})` : String(b.id).slice(0, 8);
+              const dec = evaluateClearHeldBill(
+                {
+                  userId: livePerms.userId || userId,
+                  role: livePerms.subject.role,
+                  isSuperAdmin: livePerms.subject.isSuperAdmin,
+                  isActive: isAccountActive(livePerms.subject),
+                  hasClearPermission: livePerms.can('held_bills_clear'),
+                  assignedUnits: livePerms.subject.assignedUnits,
+                },
+                {
+                  id: b.id,
+                  type: b.type || 'LOUNGE',
+                  status: b.status || 'PENDING',
+                  payment_status: b.payment_status,
+                  cashier_id: b.cashier_id,
+                },
+              );
+              const kitchen = b.prep_status === 'NEW' || b.kitchen_status === 'NEW' || b.prep_status === 'PREPARING' || b.prep_status === 'READY';
+              return {
+                id: b.id,
+                label,
+                sublabel: 'Lounge',
+                total: num(b.total),
+                itemsCount: Array.isArray(b.items) ? b.items.length : 0,
+                timestampMs: b.timestamp_ms,
+                createdAt: b.created_at,
+                badge: kitchen ? `Kitchen: ${b.prep_status || b.kitchen_status || 'NEW'}` : null,
+                canClear: dec.allowed,
+                clearDisabledReason: dec.allowed ? undefined : MESSAGES.heldBillClearDenied,
+              };
+            })}
+            loading={heldLoading}
+            busyId={clearBusyId}
+            activeOrderId={editingOrderId}
+            onRecall={(id) => {
+              const target = heldBills.find((b) => b.id === id);
+              if (target) recallBill(target);
+            }}
+            onClear={(id, label, total) => setClearTarget({ id, label, total })}
+            onRefresh={() => void fetchHeldBills(false)}
+          />
         </div>
       </div>
 
@@ -570,7 +744,25 @@ export default function LoungePOS() {
                 <div className="space-y-2">
                   {heldBills.map(b => {
                     const itemsCount = Array.isArray(b.items) ? b.items.length : 0;
+                    const label = b.customer_name ? `${String(b.id).slice(0, 8)} (${b.customer_name})` : String(b.id).slice(0, 8);
                     const kitchen = b.prep_status === 'NEW' || b.kitchen_status === 'NEW' || b.prep_status === 'PREPARING' || b.prep_status === 'READY';
+                    const dec = evaluateClearHeldBill(
+                      {
+                        userId: livePerms.userId || userId,
+                        role: livePerms.subject.role,
+                        isSuperAdmin: livePerms.subject.isSuperAdmin,
+                        isActive: isAccountActive(livePerms.subject),
+                        hasClearPermission: livePerms.can('held_bills_clear'),
+                        assignedUnits: livePerms.subject.assignedUnits,
+                      },
+                      {
+                        id: b.id,
+                        type: b.type || 'LOUNGE',
+                        status: b.status || 'PENDING',
+                        payment_status: b.payment_status,
+                        cashier_id: b.cashier_id,
+                      },
+                    );
                     return (
                       <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-100 p-3">
                         <div className="min-w-0">
@@ -581,9 +773,16 @@ export default function LoungePOS() {
                             {kitchen ? <span className="ml-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Kitchen: {b.prep_status || b.kitchen_status || 'NEW'}</span> : null}
                           </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold tabular-nums text-zinc-900">{fmtKES(num(b.total))}</span>
-                          <button onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                          <button type="button" onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                          <ClearHeldBillButton
+                            label={label}
+                            disabled={!dec.allowed}
+                            busy={clearBusyId === b.id}
+                            disabledReason={MESSAGES.heldBillClearDenied}
+                            onClick={() => setClearTarget({ id: b.id, label, total: num(b.total) })}
+                          />
                         </div>
                       </div>
                     );
@@ -594,6 +793,19 @@ export default function LoungePOS() {
           </div>
         </div>
       )}
+
+      <ClearHeldBillDialog
+        open={Boolean(clearTarget)}
+        label={clearTarget?.label || ''}
+        total={clearTarget?.total || 0}
+        busy={Boolean(clearTarget && clearBusyId === clearTarget.id)}
+        onCancel={() => setClearTarget(null)}
+        onConfirm={() => {
+          if (!clearTarget) return;
+          scheduleClear(clearTarget.id, clearTarget.label);
+          setClearTarget(null);
+        }}
+      />
 
       <ReceiptDialog
         data={receipt}

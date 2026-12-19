@@ -35,6 +35,7 @@ export const FEATURE_KEYS = [
   'settings_admin',
   'filters',
   'receipts',
+  'held_bills_clear',
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
@@ -63,6 +64,7 @@ export const FEATURE_METADATA: Record<FeatureKey, { label: string; group: string
   settings_admin: { label: 'Roles & Admin Settings', group: 'People & Admin', description: 'View Roles & Access matrix and system settings' },
   filters: { label: 'Period & Station Filters', group: 'Operations', description: 'Filter views by date range and station' },
   receipts: { label: 'Receipts & Reprints', group: 'Operations', description: 'Preview, print, and reprint receipts' },
+  held_bills_clear: { label: 'Clear Held Bills', group: 'Operations', description: 'Admins/managers clear any unpaid held bill; cashiers clear only their own at assigned stations' },
 };
 
 export const APP_ROLES = [
@@ -111,6 +113,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<AppRole, Record<FeatureKey, boolea
     'sales_history', 'inventory_view', 'inventory_edit', 'stock_adjust',
     'reports', 'finance', 'payroll', 'commissions_all', 'commissions_own',
     'staff_view', 'staff_manage', 'branches_view', 'settings', 'filters', 'receipts',
+    'held_bills_clear',
   ]),
   SUPERVISOR: makeSet([
     'dashboard', 'pos_carwash', 'pos_lounge', 'pos_store', 'kds',
@@ -120,11 +123,11 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<AppRole, Record<FeatureKey, boolea
   ]),
   CASHIER: makeSet([
     'dashboard', 'pos_lounge', 'pos_store', 'pos_carwash', 'kds',
-    'sales_history', 'settings', 'filters', 'receipts',
+    'sales_history', 'settings', 'filters', 'receipts', 'held_bills_clear',
   ]),
   CASHIER_CARWASH: makeSet([
     'dashboard', 'pos_carwash', 'sales_history', 'commissions_all', 'commissions_own',
-    'settings', 'filters', 'receipts',
+    'settings', 'filters', 'receipts', 'held_bills_clear',
   ]),
   STOREKEEPER: makeSet([
     'dashboard', 'pos_store', 'inventory_view', 'inventory_edit', 'stock_adjust',

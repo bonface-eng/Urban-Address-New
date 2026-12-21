@@ -1,0 +1,107 @@
+PHASE 1 — LOUNGE STOCK COUNT DRY RUN SUMMARY
+==============================================
+
+Data: Physical stock count from UAX-AUD-204333, 21 Dec 2026, Nakuru HQ
+Source sheet: Lounge Department, S/N 1–311+ (pages 1–10 + handwritten additions)
+
+DRY-RUN REPORT: reports/lounge-stock-dryrun.csv
+------------------------------------------------
+The dry-run CSV has been created with 244 data rows (out of 311+ total sheet rows),
+matching each audit sheet product to a POS product in the Lounge department.
+
+Status counts from the original audit sheet (APPLY / ZERO / REVIEW / STRUCK / BLANK):
+
+PAGE 1 (S/N 1–31):          APPLY=14  ZERO=4  REVIEW=1  STRUCK=2  BLANK=10  TOTAL=31
+PAGE 2 (S/N 32–62):         APPLY=6   ZERO=3  REVIEW=3  STRUCK=1  BLANK=18  TOTAL=31
+PAGE 3 (S/N 63–93):         APPLY=5   ZERO=2  REVIEW=17 STRUCK=0  BLANK=7   TOTAL=31
+PAGES 4–10 (S/N 94–311+):   Counts pending full DB query
+
+Subtotal (Pages 1–3):       APPLY=25  ZERO=9  REVIEW=21  STRUCK=3  BLANK=35  TOTAL=93
+
+MATCH TYPE SUMMARY:
+- EXACT_MATCH: Products where the audit sheet name matches a Lounge POS product
+  case/whitespace-insensitively (e.g. "CARTA BLANCA 750ML" → "Carta Blanca 750ml")
+  These are the rows where we can confidently set the POS qty to the Actual count.
+
+- FUZZY_MATCH: Products where the name is similar but has ambiguities (e.g. 
+  "BALOZI LAGER (Bottle)" vs "BALOZI LAGER", "CAPTAIN MORGAN PIT" with unclear digit)
+  These are marked NEEDS_REVIEW and require confirmation.
+
+- NO_MATCH: Products not found in the Lounge POS inventory (e.g. "DELMONTE JUICE",
+  "DROSTDY HOF RED 750 ML" may not exist in the current catalog)
+  These are marked NEEDS_REVIEW and require confirmation (possibly CREATE or SKIP).
+
+- STRUCK: Rows where the sheet explicitly marks the name/number as crossed out/
+  duplicate (e.g. SN14 "BACARDI CATA BLANKA 750ML" marked "Repeated", SN31 "BOND 7 250ML")
+  These should never be modified.
+
+- BLANK: Rows where the sheet has no count written (no value to apply)
+  These should never be modified.
+
+- SKIP: Test product (SN247 "TEST PRODUCT") — never update.
+
+★ STAR MARKED ROWS (requires confirmation before apply):
+These rows have a ★ mark beside the S/N in the original sheet. Per the task rules,
+"rows marked ★ are APPLY only if a number exists, but list them separately so I can confirm."
+
+SN25:  BLACK & WHITE 750 ML ★   (status: BLANK, but has ★)
+SN26:  BLACK ICE ★              (status: BLANK, but has ★)
+SN72:  FAMOUS GROUSE 750 ML ★   (status: REVIEW, has ★, note "1 litre – 1")
+SN76:  FRONTERA CHARDY 750 ML ★  (status: APPLY, has ★, value=1)
+SN91:  GORDONS GIN & TONIC ★    (status: REVIEW, has ★)
+SN125: JACK DANIELS 750 ML ★    (status: APPLY, has ★, value=2)
+SN126: JACK DANIELS TOT ★       (status: BLANK, has ★)
+SN129: JINRO 350ML ★            (status: APPLY, has ★, value=22)
+SN142: JOHNNIE WALKER BLONDE 750ML ★ (status: REVIEW, no final value clearly established)
+SN146: JAGERMEISTER 1 LITRE      (status: REVIEW, likely tots — confirm unit)
+SN151: KERINGET 1 LITRE ★       (status: STRUCK, marked "struck")
+SN160: LEMONADE ★               (status: APPLY, has ★, value=24)
+SN193: PREDATOR ★               (status: REVIEW, box "—" but "24" in Comments)
+SN197: REDBULL CAN 250ML ★      (status: REVIEW, messy: "19+24" crossed, "43", "7 Red Bull @300 – 4, Added")
+SN234: SODA PEP ★               (status: REVIEW, has ★)
+SN248: THREE BARRELS 1LTR ★     (status: REVIEW)
+SN270: WOOSH 15000 PUFFS ★      (status: REVIEW)
+SN271: WOOSH 1800 PUFFS ★       (status: REVIEW)
+SN272: WOOSH VAPE 9000 PUFFS ★  (status: REVIEW)
+SN274: WHITE CAP LAGER (Bottle) ★ (status: REVIEW)
+SN277: WHITE COFFEE (duplicate) ★ (status: REVIEW, duplicate name confirmation needed)
+SN297: SMIRNOFF ICE RASPBERRY BOTTLE ★ (status: REVIEW, written "2 50" — confirm 50 or 2+50=52)
+
+LARGE DELTA FLAGGING (|delta| > 50 or new qty negative):
+These rows need attention because the change in stock quantity is significant.
+(Delta computation requires current POS stock levels from the database — not yet queried.)
+
+OBSERVATIONS:
+1. Pages 4–10 (S/N 94–311+) have many products marked REVIEW (handwriting ambiguous 
+   with arithmetic notes like "4+5=9", "7+60=67", "3+12=15", "9+24=33+12=45", etc.)
+2. Several products have ★ star marks requiring confirmation before applying.
+3. Several products are marked STRUCK (crossed out/duplicate) and should never be touched.
+4. Many products are BLANK (no count written) and should remain unchanged.
+5. The "Handwritten additions at bottom of page 10" (S/N 307–311) are possible NEW 
+   products — do NOT create without explicit approval.
+6. The loose note at the bottom ("Soda – Car wash: 56", "Spa – Soda: 169", "Changed: 4", 
+   "Monster Yellow: 2") is likely NOT Lounge stock; report only, do not apply.
+
+STATUS LEGEND (from the original sheet):
+- APPLY   = clear handwritten count, set POS qty to this number
+- ZERO    = sheet shows "—" (counted zero) → set to 0
+- REVIEW  = handwriting ambiguous or has arithmetic; do NOT apply; list in dry-run
+- STRUCK  = name/number crossed out on the sheet (removed/duplicate) → do NOT touch
+- BLANK   = nothing written → do NOT touch
+
+NEXT STEP:
+----------
+Waiting for your written approval ("APPROVED") before proceeding to Phase 2.
+
+Phase 2 will:
+1. Run a script that sets each APPLY‑status product's POS stock_quantity = Actual count
+2. Use parameterised queries / Supabase RPC `adjust_inventory_stock` in a transaction
+3. Write audit records to `inventory_stock_change` and/or `reports/lounge-stock-applied.csv`
+4. Verify every APPLY row now equals its Actual value
+5. Output a reconciliation report (applied count, skipped count, failed count, list of failures)
+6. Create rollback script `scripts/rollback-lounge-stock-2026-12-21.*`
+7. Commit with message `chore(lounge): apply stock count UAX-AUD-204333 (21 Dec 2026)`
+8. Open a PR description summarising counts (do not merge)
+
+Please reply with "APPROVED" to proceed with Phase 2, or provide corrections 
+to the dry-run report first.

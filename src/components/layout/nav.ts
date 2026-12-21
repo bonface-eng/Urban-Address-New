@@ -23,6 +23,8 @@ export type NavItem = {
   icon: React.ElementType;
   group: string;
   feature: FeatureKey | 'commissions_any';
+  superOnly?: boolean;
+  unit?: 'LOUNGE' | 'STORE' | 'CARWASH';
 };
 
 export const NAV_ITEMS: NavItem[] = [
@@ -44,3 +46,10 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const NAV_GROUPS = ['Operations', 'Sales & Finance', 'Inventory & Service', 'People & Admin'];
+
+function canSeeNavItem(item: NavItem, perms: Record<FeatureKey, boolean>): boolean {
+  if (item.feature === 'commissions_any') {
+    return Boolean(perms.commissions_all || perms.commissions_own);
+  }
+  return Boolean(perms[item.feature]);
+}

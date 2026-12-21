@@ -107,7 +107,7 @@ export default function StorePOS() {
       setHeldBills(h)
       setTodayOrders(t)
     } catch (err) {
-      setError(friendlyError(err, 'We couldn\'t load your store POS right now. Please try again.', 'STORE_LOAD'))
+      setError(friendlyError(err, "We couldn't load your store POS right now. Please try again.", 'STORE_LOAD'))
     } finally {
       setLoading(false)
     }
@@ -596,7 +596,7 @@ export default function StorePOS() {
                   </div>
                 ) : (
                   <div className='py-20 text-center opacity-30'><Clock className='w-10 h-10 mx-auto mb-3' /><p className='text-[9px] font-black uppercase tracking-widest'>No held bills</p></div>
-                )}
+                )
               </div>
             )}
 

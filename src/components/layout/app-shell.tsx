@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, ChevronLeft, LogOut, UserCog } from 'lucide-react';
@@ -8,11 +9,18 @@ import { cn } from '@/lib/utils';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { friendlyError, MESSAGES } from '@/lib/messages';
 import { useRealtimeTable } from '@/lib/use-realtime-table';
-import { useInputCapabilities } from '@/lib/use-input-capabilities';
 import { LivePermissionsProvider } from '@/components/permissions/live-permissions-provider';
 import { NoAccessView } from '@/components/auth/no-access-view';
 import { ConnectionIndicator } from './connection-indicator';
 import { NAV_GROUPS, NAV_ITEMS, type NavItem } from './nav';
+import {
+  buildResolvedPermissionsMap,
+  canAccessRoute,
+  getFirstAllowedRoute,
+  isAccountActive,
+  type FeatureKey,
+  type PermissionSubject,
+} from '@/lib/permissions';
 
 function getInitials(name?: string | null, email?: string | null): string {
   const source = (name || '').trim();
@@ -130,9 +138,6 @@ export function AppShell({
     },
   });
 
-  // Capability-based input detection (no user-agent sniffing; SSR-safe)
-  const caps = useInputCapabilities();
-
   // Simple click-to-toggle state for the sidebar
   // - pinnedExpanded = true : expanded (showing full navigation labels)
   // - pinnedExpanded = false : collapsed (showing icons only)
@@ -145,23 +150,6 @@ export function AppShell({
   const profileButtonRef = useRef<HTMLButtonElement | null>(null);
   const profileContainerRef = useRef<HTMLDivElement | null>(null);
   const menuItemRefs = useRef<Array<HTMLElement | null>>([]);
-
-  function getInitials(name?: string | null, email?: string | null): string {
-    const source = (name || '').trim();
-    if (source) {
-      const parts = source.split(/\s+/).filter(Boolean);
-      if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-      return source.slice(0, 2).toUpperCase();
-    }
-    return (email || 'U').slice(0, 1).toUpperCase();
-  }
-
-  function canSeeNavItem(item: NavItem, perms: Record<FeatureKey, boolean>): boolean {
-    if (item.feature === 'commissions_any') {
-      return Boolean(perms.commissions_all || perms.commissions_own);
-    }
-    return Boolean(perms[item.feature]);
-  }
 
   // Close menus on route change
   useEffect(() => {
@@ -228,7 +216,7 @@ export function AppShell({
     }
   }
 
-  function canOpenCurrentRoute = useMemo(
+  const canOpenCurrentRoute = useMemo(
     () => canAccessRoute(liveSubject, pathname),
     [liveSubject, pathname],
   );

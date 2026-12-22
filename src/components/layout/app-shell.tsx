@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, LogOut, UserCog } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, LogOut, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { friendlyError, MESSAGES } from '@/lib/messages';
@@ -17,7 +17,6 @@ import {
   type PermissionSubject,
 } from '@/lib/permissions';
 import { useRealtimeTable } from '@/lib/use-realtime-table';
-import { useInputCapabilities } from '@/lib/use-input-capabilities';
 import { LivePermissionsProvider } from '@/components/permissions/live-permissions-provider';
 import { NoAccessView } from '@/components/auth/no-access-view';
 import { ConnectionIndicator } from './connection-indicator';
@@ -139,20 +138,9 @@ export function AppShell({
     },
   });
 
-  // Capability-based input detection (no user-agent sniffing; SSR-safe)
-  const caps = useInputCapabilities();
-  const showChevron = caps.showSidebarChevron;
-  const allowMouseHover = caps.isMouseOnly || caps.isHybrid || !caps.hydrated;
-
-  // Desktop / mouse hover-expand & focus-within rail (overlay, zero content shift)
-  const [hoverExpanded, setHoverExpanded] = useState(false);
-  const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Touch / <1024px ">" chevron expand/collapse rail (overlay, zero content shift)
+  // Sidebar expands and collapses only when its chevron button is clicked.
   const [pinnedExpanded, setPinnedExpanded] = useState(false);
   const chevronToggleRef = useRef<HTMLButtonElement | null>(null);
-
-  const railExpanded = hoverExpanded || pinnedExpanded;
 
   // Top-right profile dropdown menu
   const [profileOpen, setProfileOpen] = useState(false);
@@ -162,47 +150,11 @@ export function AppShell({
   const profileContainerRef = useRef<HTMLDivElement | null>(null);
   const menuItemRefs = useRef<Array<HTMLElement | null>>([]);
 
-  const clearCollapseTimer = useCallback(() => {
-    if (collapseTimerRef.current) {
-      clearTimeout(collapseTimerRef.current);
-      collapseTimerRef.current = null;
-    }
-  }, []);
-
-  const expandHoverRail = useCallback(() => {
-    if (!allowMouseHover) return;
-    clearCollapseTimer();
-    setHoverExpanded(true);
-  }, [allowMouseHover, clearCollapseTimer]);
-
-  const scheduleCollapseHoverRail = useCallback(() => {
-    clearCollapseTimer();
-    collapseTimerRef.current = setTimeout(() => {
-      setHoverExpanded(false);
-    }, 150);
-  }, [clearCollapseTimer]);
-
-  const onRailPointerEnter = useCallback((event: React.PointerEvent<HTMLElement>) => {
-    // Only react to mouse pointer hover so finger taps on hybrid devices never stick open.
-    if (event.pointerType === 'mouse' && allowMouseHover) {
-      expandHoverRail();
-    }
-  }, [allowMouseHover, expandHoverRail]);
-
-  const onRailPointerLeave = useCallback((event: React.PointerEvent<HTMLElement>) => {
-    if (event.pointerType === 'mouse') {
-      scheduleCollapseHoverRail();
-    }
-  }, [scheduleCollapseHoverRail]);
-
-  useEffect(() => () => clearCollapseTimer(), [clearCollapseTimer]);
-
   // Close menus on route change
   useEffect(() => {
     setProfileOpen(false);
     setPinnedExpanded(false);
-    setHoverExpanded(false);
-  }, [pathname]);
+    }, [pathname]);
 
   // Profile menu: outside click + Escape
   useEffect(() => {
@@ -332,7 +284,7 @@ export function AppShell({
                   />
                   <span
                     className={cn(
-                      'min-w-0 truncate transition-all duration-150 ease-out motion-reduce:transition-none',
+                      'min-w-0 truncate',
                       expanded
                         ? 'translate-x-0 opacity-100'
                         : 'pointer-events-none w-0 -translate-x-1 overflow-hidden opacity-0',
@@ -365,18 +317,8 @@ export function AppShell({
         <aside
           id="app-sidebar-rail"
           aria-label="Navigation menu"
-          onPointerEnter={onRailPointerEnter}
-          onPointerLeave={onRailPointerLeave}
-          onFocusCapture={() => {
-            if (allowMouseHover) expandHoverRail();
-          }}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              scheduleCollapseHoverRail();
-            }
-          }}
           className={cn(
-            'fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-zinc-200/80 bg-white text-zinc-900 transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none',
+            'fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-zinc-200/80 bg-white text-zinc-900',
             railExpanded ? 'w-[224px] shadow-2xl shadow-zinc-900/15' : 'w-[56px] shadow-none',
           )}
         >
@@ -386,7 +328,7 @@ export function AppShell({
               railExpanded ? 'justify-between px-2.5' : 'justify-center px-1',
             )}
           >
-            {(!showChevron || railExpanded) && (
+            {railExpanded && (
               <Link
                 href={safeHref || '/dashboard'}
                 onClick={() => setPinnedExpanded(false)}
@@ -409,34 +351,20 @@ export function AppShell({
               </Link>
             )}
 
-            {/* Chevron ">" toggle shown on ALL touch-capable devices (incl. touch desktops) and viewports <1024px */}
-            {showChevron && (
-              <button
-                ref={chevronToggleRef}
-                type="button"
-                onClick={() => {
-                  setHoverExpanded(false);
-                  setPinnedExpanded((prev) => !prev);
-                }}
-                aria-label={pinnedExpanded ? 'Collapse menu' : 'Expand menu'}
-                aria-expanded={pinnedExpanded}
-                aria-controls="app-sidebar-rail"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
-              >
-                <ChevronRight
-                  className={cn(
-                    'h-5 w-5 transition-transform duration-200 ease-out motion-reduce:transition-none',
-                    pinnedExpanded && 'rotate-180',
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-            )}
+            {/* Click-only sidebar toggle: > expands, < collapses on every device. */}
+            <button
+              ref={chevronToggleRef}
+              type="button"
+              onClick={() => setPinnedExpanded((prev) => !prev)}
+              aria-label={pinnedExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+              aria-expanded={pinnedExpanded}
+              aria-controls="app-sidebar-rail"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+            >
+              {pinnedExpanded ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
+            </button>
           </div>
-          {renderNavList(railExpanded, () => {
-            setPinnedExpanded(false);
-            setHoverExpanded(false);
-          })}
+          {renderNavList(railExpanded, () => setPinnedExpanded(false))}
         </aside>
 
         {/* Main area keeps fixed left offset equal to collapsed rail width (56px) on ALL viewports — zero reflow */}

@@ -13,7 +13,7 @@ export function PageHeader({
   title: string;
   description: string;
   icon: React.ElementType;
-  /** Renders a soft cream accent surface consistent with the premium palette. */
+  /** Kept for API compatibility; renders soft orange-white accent surface matching varbanautoflex.com. */
   dark?: boolean;
   actions?: React.ReactNode;
 }) {
@@ -22,27 +22,25 @@ export function PageHeader({
       className={cn(
         'rounded-2xl border p-5 shadow-sm transition',
         dark
-          ? 'border-border bg-secondary text-foreground border-t-[3px] border-t-primary'
-          : 'border-border bg-card text-foreground'
+          ? 'border-[#FFEDD5] bg-[#FFF9F2] text-zinc-900 border-t-[3px] border-t-[#FF6A00]'
+          : 'border-zinc-200/80 bg-white text-zinc-900'
       )}
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_hsla(20,100%,50%,0.55)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FF6A00] text-white shadow-[0_10px_24px_-10px_rgba(255,106,0,0.65)]">
             <Icon className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF6A00]">
               {eyebrow}
             </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">
               {title}
             </h1>
-            {description ? (
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                {description}
-              </p>
-            ) : null}
+            <p className="mt-1 max-w-2xl text-sm text-zinc-600">
+              {description}
+            </p>
           </div>
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -51,7 +49,7 @@ export function PageHeader({
   );
 }
 
-/** Premium accent stat card on a soft cream surface. */
+/** Accent stat card styled with soft orange-white surface (varbanautoflex.com palette). */
 export function DarkStatCard({
   icon: Icon,
   label,
@@ -68,23 +66,21 @@ export function DarkStatCard({
   return (
     <div
       className={cn(
-        'rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5',
+        'rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5',
         accent
-          ? 'border-accent bg-accent/10 hover:border-accent/60 hover:bg-accent/20'
-          : 'border-border bg-secondary hover:border-accent'
+          ? 'border-[#FED7AA] bg-[#FFF9F2]'
+          : 'border-[#FFEDD5] bg-white'
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-            {label}
-          </p>
-          <p className={cn('mt-2 truncate text-2xl font-bold tracking-tight tabular-nums', accent ? 'text-primary' : 'text-foreground')}>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#C2410C]">{label}</p>
+          <p className={cn('mt-2 truncate text-2xl font-bold tracking-tight tabular-nums', accent ? 'text-[#FF6A00]' : 'text-zinc-900')}>
             {value}
           </p>
-          {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}
+          {sub ? <p className="mt-1 text-xs text-zinc-600">{sub}</p> : null}
         </div>
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/30' : 'bg-accent/20 text-primary ring-1 ring-accent/30')}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#FF6A00] ring-1 ring-[#FFEDD5]')}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -92,7 +88,6 @@ export function DarkStatCard({
   );
 }
 
-/** Light stat card on a card surface. */
 export function LightStatCard({
   icon: Icon,
   label,
@@ -107,21 +102,16 @@ export function LightStatCard({
   accent?: boolean;
 }) {
   return (
-    <div className={cn(
-      'rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50',
-      accent ? 'border-accent bg-accent/5' : 'border-border bg-card'
-    )}>
+    <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {label}
-          </p>
-          <p className={cn('mt-2 truncate text-2xl font-bold tracking-tight tabular-nums', accent ? 'text-primary' : 'text-foreground')}>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500">{label}</p>
+          <p className={cn('mt-2 truncate text-2xl font-bold tracking-tight tabular-nums', accent ? 'text-[#FF6A00]' : 'text-zinc-900')}>
             {value}
           </p>
-          {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}
+          {sub ? <p className="mt-1 text-xs text-zinc-500">{sub}</p> : null}
         </div>
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-accent/20 text-primary ring-1 ring-accent/30' : 'bg-muted text-primary ring-1 ring-border')}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-[#FFF7ED] text-[#FF6A00] ring-1 ring-[#FFEDD5]' : 'bg-[#FAF9F7] text-[#FF6A00] ring-1 ring-zinc-200/80')}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

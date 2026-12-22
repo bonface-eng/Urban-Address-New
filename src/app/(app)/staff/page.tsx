@@ -163,14 +163,14 @@ export default function StaffPage() {
               type="button"
               onClick={loadStaff}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-accent/40 bg-card px-4 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
             {isAdmin && (
               <Link
                 href="/access-matrix"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]"
               >
                 <ShieldCheck className="h-4 w-4" /> Manage Access
               </Link>
@@ -194,7 +194,7 @@ export default function StaffPage() {
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-accent/40 bg-accent/20 px-4 py-3 text-sm text-primary">
+        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#C2410C]">
           {notice}
         </div>
       )}
@@ -206,16 +206,16 @@ export default function StaffPage() {
         <LightStatCard icon={Users} label="Management" value={String((counts.ADMIN || 0) + (counts.SUPER_ADMIN || 0) + (counts.MANAGER || 0))} />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-bold text-foreground">Team Members</h2>
+      <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm font-bold text-zinc-900">Team Members</h2>
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               value={q}
               onChange={(e) => { setQ(e.target.value); setPage(1); }}
               placeholder="Search name, email, role..."
-              className="h-11 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
+              className="h-11 w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
             />
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function StaffPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 <th className="px-5 py-3">Name</th>
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Role</th>
@@ -235,25 +235,25 @@ export default function StaffPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={isAdmin ? 7 : 5} className="px-5 py-10 text-center text-muted-foreground">Loading team members…</td></tr>
+                <tr><td colSpan={isAdmin ? 7 : 5} className="px-5 py-10 text-center text-zinc-500">Loading team members…</td></tr>
               ) : visible.length === 0 ? (
-                <tr><td colSpan={isAdmin ? 7 : 5} className="px-5 py-10 text-center text-muted-foreground">{MESSAGES.emptyStaff}</td></tr>
+                <tr><td colSpan={isAdmin ? 7 : 5} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptyStaff}</td></tr>
               ) : (
                 visible.map((r) => (
-                  <tr key={r.id} className="border-b border-border last:border-0 hover:bg-secondary/50">
+                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-foreground">{r.display_name || 'Team Member'}</p>
-                      {r.phone_number && <p className="text-[11px] text-muted-foreground">{r.phone_number}</p>}
+                      <p className="font-semibold text-zinc-900">{r.display_name || 'Team Member'}</p>
+                      {r.phone_number && <p className="text-[11px] text-zinc-400">{r.phone_number}</p>}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{r.email}</td>
+                    <td className="px-4 py-3 text-zinc-600">{r.email}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                      <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
                         {r.role}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{r.assigned_units?.length ? r.assigned_units.join(', ') : '—'}</td>
+                    <td className="px-4 py-3 text-zinc-600">{r.assigned_units?.length ? r.assigned_units.join(', ') : '—'}</td>
                     {isAdmin && (
-                      <td className="px-4 py-3 text-right font-semibold tabular-nums text-foreground">
+                      <td className="px-4 py-3 text-right font-semibold tabular-nums text-zinc-800">
                         {r.base_salary != null && num(r.base_salary) > 0 ? fmtKES(num(r.base_salary)) : '—'}
                       </td>
                     )}
@@ -261,9 +261,9 @@ export default function StaffPage() {
                       {r.disabled ? (
                         <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">Suspended</span>
                       ) : r.approval_status === 'pending' ? (
-                        <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">Pending</span>
+                        <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">Pending</span>
                       ) : r.approval_status === 'rejected' ? (
-                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-muted-foreground">Rejected</span>
+                        <span className="rounded-full bg-zinc-200 px-2.5 py-0.5 text-[11px] font-bold text-zinc-700">Rejected</span>
                       ) : (
                         <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Active</span>
                       )}
@@ -276,7 +276,7 @@ export default function StaffPage() {
                             onClick={() => { setNotice(null); setEditingMember(r); }}
                             aria-label={`Edit ${r.display_name || r.email}`}
                             title={`Edit ${r.display_name || r.email}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent/20 hover:text-primary"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
@@ -291,7 +291,7 @@ export default function StaffPage() {
                             }}
                             aria-label={r.id === actorId ? "You can't deactivate your own account" : `Deactivate ${r.display_name || r.email}`}
                             title={r.id === actorId ? "You can't deactivate your own account" : `Deactivate or remove ${r.display_name || r.email}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-35"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-35"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -305,13 +305,13 @@ export default function StaffPage() {
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3 text-xs text-zinc-500">
           <span>Showing {visible.length} of {filtered.length} team members (page {safePage} of {totalPages})</span>
           <div className="flex items-center gap-1.5">
-            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:bg-accent/20 disabled:opacity-40">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
-            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:bg-accent/20 disabled:opacity-40">
+            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -341,30 +341,30 @@ export default function StaffPage() {
             if (e.target === e.currentTarget && !deactivateBusy) setDeactivating(null);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border border-accent/40 bg-card shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h3 className="text-sm font-bold text-foreground">Deactivate Team Member</h3>
+          <div className="w-full max-w-md rounded-2xl border border-[#FFEDD5] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+              <h3 className="text-sm font-bold text-zinc-900">Deactivate Team Member</h3>
               <button
                 type="button"
                 disabled={deactivateBusy}
                 onClick={() => setDeactivating(null)}
                 aria-label="Close deactivate dialog"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/20"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 hover:bg-[#FFF7ED]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="space-y-4 p-5">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-zinc-700">
                 Deactivating <strong>{deactivating.display_name || deactivating.email}</strong> prevents sign-in while keeping past sales, jobs, and commission history intact.
               </p>
-              <label className="block text-xs font-semibold text-muted-foreground">
+              <label className="block text-xs font-semibold text-zinc-700">
                 Reason (optional)
                 <input
                   value={deactivateReason}
                   onChange={(e) => setDeactivateReason(e.target.value)}
                   placeholder="e.g. Left the company"
-                  className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
+                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                 />
               </label>
               {deactivateError && (
@@ -377,7 +377,7 @@ export default function StaffPage() {
                   type="button"
                   disabled={deactivateBusy}
                   onClick={() => setDeactivating(null)}
-                  className="min-h-[44px] rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted"
+                  className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-50"
                 >
                   Cancel
                 </button>
@@ -386,7 +386,7 @@ export default function StaffPage() {
                     type="button"
                     disabled={deactivateBusy}
                     onClick={() => void runDeactivate('DELETE')}
-                    className="min-h-[44px] rounded-xl border border-red-200 bg-card px-4 text-xs font-bold uppercase tracking-wider text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    className="min-h-[44px] rounded-xl border border-red-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-red-700 hover:bg-red-50 disabled:opacity-50"
                   >
                     Remove (If No History)
                   </button>

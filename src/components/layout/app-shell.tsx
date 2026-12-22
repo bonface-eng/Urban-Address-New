@@ -141,6 +141,7 @@ export function AppShell({
   // Sidebar expands and collapses only when its chevron button is clicked.
   const [pinnedExpanded, setPinnedExpanded] = useState(false);
   const chevronToggleRef = useRef<HTMLButtonElement | null>(null);
+  const railExpanded = pinnedExpanded;
 
   // Top-right profile dropdown menu
   const [profileOpen, setProfileOpen] = useState(false);

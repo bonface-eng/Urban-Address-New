@@ -121,6 +121,9 @@ export function validateProductUpdate(raw: Record<string, unknown>): {
   if (!Number.isFinite(min_stock) || min_stock < 0 || min_stock > 1_000_000) {
     return { ok: false, error: 'Enter a valid minimum stock level (0 or higher).' };
   }
+  if (unit === 'CARWASH' && stock_level !== undefined) {
+    return { ok: false, error: 'Car Wash services do not use stock quantities.' };
+  }
   if (stock_level !== undefined && (!Number.isFinite(stock_level) || stock_level < 0 || stock_level > 1_000_000)) {
     return { ok: false, error: 'Enter a valid stock quantity between 0 and 1,000,000.' };
   }

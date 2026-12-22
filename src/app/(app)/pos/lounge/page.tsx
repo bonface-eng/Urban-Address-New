@@ -32,7 +32,7 @@ import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
-import { History, PauseCircle, Printer, Search, UtensilsCrossed, X } from 'lucide-react';
+import { History, PauseCircle, Printer, Search, UtensilsCrossed, X, Banknote, Smartphone, CreditCard } from 'lucide-react';
 
 type Product = { id: string; name: string; category: string; price: number; stock_level: number; unit: string; department: string | null; track_stock: boolean; image_url: string | null };
 type HeldBill = { id: string; type?: string | null; payment_status?: string | null; cashier_id?: string | null; total: number | null; timestamp_ms: number | null; created_at: string | null; items: unknown; discount: number | null; customer_name: string | null; status: string | null; prep_status: string | null; kitchen_status: string | null; payment_method: string | null };
@@ -511,8 +511,12 @@ export default function LoungePOS() {
               <option value="CASH">Cash</option>
               <option value="MPESA">M-Pesa</option>
               <option value="CARD">Card</option>
-              <option value="MOBILE">Mobile</option>
             </select>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-zinc-500" aria-label="Available payment methods">
+              <span className="inline-flex items-center gap-1.5"><Banknote className="h-4 w-4 text-emerald-600" aria-hidden="true" /> Cash</span>
+              <span className="inline-flex items-center gap-1.5"><Smartphone className="h-4 w-4 text-green-600" aria-hidden="true" /> M-Pesa</span>
+              <span className="inline-flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-sky-600" aria-hidden="true" /> Card</span>
+            </div>
           </label>
           {paymentMethod === 'MPESA' && (
             <label className="block text-xs font-medium text-zinc-700">M-Pesa Reference

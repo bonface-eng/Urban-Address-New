@@ -168,6 +168,10 @@ export function resolveFeatureAccess(
     ? { ...ROLE_DEFAULTS, ...maps.defaults }
     : ROLE_DEFAULTS;
   const roleKey = effectiveRoleKey(role, subject.assignedUnits);
+  if (featureKey === 'carwash.commissions' && role === 'CASHIER') {
+    const units = (subject.assignedUnits || []).map((unit) => String(unit).trim().toUpperCase());
+    if (!units.includes('STORE') && !units.includes('CARWASH')) return 'none';
+  }
   const byRoleKey = defaults[roleKey]?.[featureKey];
   if (byRoleKey) return byRoleKey;
   if (roleKey !== role) {

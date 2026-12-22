@@ -263,7 +263,7 @@ export default function BranchesPage() {
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90"
             >
               <Plus className="h-4 w-4" /> New Branch
             </button>
@@ -281,24 +281,24 @@ export default function BranchesPage() {
       {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(340px,0.85fr)]">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900">Branch Directory</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">Branch Directory</h2>
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search branch, town, county..."
-                className="h-10 w-full rounded-xl border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
+                className="h-10 w-full rounded-xl border border-border pl-9 pr-3 text-sm outline-none focus:border-primary"
               />
             </div>
           </div>
 
           {loading ? (
-            <div className="space-y-3">{[...Array(2)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-zinc-100" />)}</div>
+            <div className="space-y-3">{[...Array(2)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />)}</div>
           ) : visibleBranches.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-300 px-5 py-12 text-center text-sm text-zinc-500">
+            <div className="rounded-xl border border-dashed border-border px-5 py-12 text-center text-sm text-muted-foreground">
               {MESSAGES.emptyBranches}
             </div>
           ) : (
@@ -312,27 +312,27 @@ export default function BranchesPage() {
                       .join(', ')
                   )}`;
                 return (
-                  <article key={branch.id} className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 transition hover:border-[#FF6A00]/50">
+                  <article key={branch.id} className="rounded-xl border border-border bg-muted/50 p-4 transition hover:border-primary/50">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-bold text-zinc-900">{branch.name}</h3>
-                          <span className="rounded border border-[#FFEDD5] bg-[#FFF7ED] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C2410C]">{branch.code}</span>
+                          <h3 className="text-sm font-bold text-foreground">{branch.name}</h3>
+                          <span className="rounded border border-accent/40 bg-accent/20 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">{branch.code}</span>
                           {branch.is_primary && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6A00] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-white">
                               <Star className="h-3 w-3" /> Primary
                             </span>
                           )}
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${branch.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-200 text-zinc-600'}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${branch.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-muted text-muted-foreground'}`}>
                             {branch.status}
                           </span>
                         </div>
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-zinc-600">
-                          <MapPin className="h-3.5 w-3.5 text-[#FF6A00]" />
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <MapPin className="h-3.5 w-3.5 text-primary" />
                           {[branch.location?.address, branch.location?.town, branch.location?.county, branch.location?.country].filter(Boolean).join(', ') || 'Location not specified'}
                         </p>
                         {branch.phone && (
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                             <Phone className="h-3.5 w-3.5" /> {branch.phone}
                           </p>
                         )}
@@ -341,14 +341,14 @@ export default function BranchesPage() {
                         href={mapHref}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 hover:border-[#FF6A00]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground hover:border-primary"
                       >
                         Map <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
                     {canEdit && (
-                      <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-200/70 pt-3">
-                        <button type="button" onClick={() => startEdit(branch)} className="inline-flex items-center gap-1 rounded-lg bg-[#FF6A00] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#EA580C]">
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-border/70 pt-3">
+                        <button type="button" onClick={() => startEdit(branch)} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white hover:bg-primary/90">
                           <Pencil className="h-3 w-3" /> Edit
                         </button>
                         {!branch.is_primary && branch.status === 'ACTIVE' && (
@@ -356,7 +356,7 @@ export default function BranchesPage() {
                             Set Primary
                           </button>
                         )}
-                        <button type="button" onClick={() => toggleStatus(branch)} className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100">
+                        <button type="button" onClick={() => toggleStatus(branch)} className="rounded-lg border border-border bg-card px-3 py-1.5 text-[11px] font-semibold text-muted-foreground hover:bg-muted">
                           {branch.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
                         </button>
                       </div>
@@ -368,63 +368,63 @@ export default function BranchesPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-5 text-zinc-900 shadow-sm">
+        <div className="rounded-2xl border border-accent/40 bg-secondary p-5 text-foreground shadow-sm">
           {!canEdit ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Lock className="h-8 w-8 text-[#FF6A00]" />
-              <p className="mt-3 text-sm font-bold text-zinc-900">Read-Only Branch View</p>
-              <p className="mt-1 text-xs text-zinc-600">
+              <Lock className="h-8 w-8 text-primary" />
+              <p className="mt-3 text-sm font-bold text-foreground">Read-Only Branch View</p>
+              <p className="mt-1 text-xs text-muted-foreground">
                 Creating or updating branch records requires Super Admin access.
               </p>
             </div>
           ) : (
             <form onSubmit={saveBranch} className="space-y-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-[#FF6A00]">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
                 {editingId ? 'Edit Branch' : 'Create New Branch'}
               </h2>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Branch Name *
-                <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Unique Code (auto-generated if blank)
-                <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="e.g. naka-center" className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="e.g. naka-center" className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Town *
-                  <input required value={form.town} onChange={(e) => setForm({ ...form, town: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                  <input required value={form.town} onChange={(e) => setForm({ ...form, town: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
                 </label>
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   County *
-                  <input required value={form.county} onChange={(e) => setForm({ ...form, county: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                  <input required value={form.county} onChange={(e) => setForm({ ...form, county: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
                 </label>
               </div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Street Address
-                <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Phone Number
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="0789622622" className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="0789622622" className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Google Maps Link (HTTPS)
-                <input value={form.mapsUrl} onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })} placeholder="https://maps.google.com/..." className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]" />
+                <input value={form.mapsUrl} onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })} placeholder="https://maps.google.com/..." className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary" />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Status
-                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })} className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00]">
+                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })} className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary">
                   <option value="ACTIVE">ACTIVE</option>
                   <option value="INACTIVE">INACTIVE</option>
                 </select>
               </label>
               <div className="flex gap-2 pt-2">
-                <button type="submit" disabled={saving} className="min-h-[42px] flex-1 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50">
+                <button type="submit" disabled={saving} className="min-h-[42px] flex-1 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-50">
                   {saving ? 'Saving…' : editingId ? 'Update Branch' : 'Create Branch'}
                 </button>
                 {editingId && (
-                  <button type="button" onClick={resetForm} className="min-h-[42px] rounded-xl border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-[#FFF7ED]">
+                  <button type="button" onClick={resetForm} className="min-h-[42px] rounded-xl border border-border bg-card px-4 text-xs font-semibold text-muted-foreground hover:bg-accent/20">
                     Cancel
                   </button>
                 )}

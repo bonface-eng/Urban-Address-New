@@ -275,7 +275,7 @@ export default function PayrollPage() {
             <button
               type="button"
               onClick={() => setShowAdvanceModal(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-accent/40 bg-card px-3.5 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20"
             >
               <Plus className="h-3.5 w-3.5" /> Record Advance
             </button>
@@ -283,7 +283,7 @@ export default function PayrollPage() {
               type="button"
               onClick={exportCsv}
               disabled={rows.length === 0}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90 disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" /> Export CSV
             </button>
@@ -308,33 +308,33 @@ export default function PayrollPage() {
         onStationChange={setStation}
       />
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-zinc-600">Showing: <strong className="text-zinc-900">{filterSummary}</strong></span>
+          <span className="text-xs font-semibold text-muted-foreground">Showing: <strong className="text-foreground">{filterSummary}</strong></span>
           <button
             type="button"
             onClick={loadPayroll}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
           >
             <RefreshCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search employee or role..."
-            className="h-11 w-full rounded-xl border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
+            className="h-11 w-full rounded-xl border border-border pl-9 pr-3 text-sm outline-none focus:border-primary"
           />
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50 text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-border bg-muted text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <th className="px-5 py-3">Employee</th>
                 <th className="px-5 py-3">Role</th>
                 <th className="px-5 py-3 text-right">Base Salary</th>
@@ -346,26 +346,26 @@ export default function PayrollPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={7} className="px-5 py-10 text-center text-zinc-500">Loading payroll records…</td></tr>
+                <tr><td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">Loading payroll records…</td></tr>
               ) : rows.length === 0 ? (
-                <tr><td colSpan={7} className="px-5 py-10 text-center text-zinc-500">No matching staff payroll records found.</td></tr>
+                <tr><td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">No matching staff payroll records found.</td></tr>
               ) : (
                 rows.map((r) => (
-                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50/70">
+                  <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/70">
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-zinc-900">{r.display_name || '—'}</p>
-                      <p className="text-[11px] text-zinc-400">{r.email}</p>
+                      <p className="font-semibold text-foreground">{r.display_name || '—'}</p>
+                      <p className="text-[11px] text-muted-foreground">{r.email}</p>
                     </td>
                     <td className="px-5 py-3">
-                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700">
+                      <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
                         {r.role}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-zinc-700">{fmtKES(r.baseSalary)}</td>
-                    <td className="px-5 py-3 text-right tabular-nums text-zinc-700">{fmtKES(r.commissions)}</td>
-                    <td className="px-5 py-3 text-right tabular-nums text-zinc-700">{fmtKES(r.tips)}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">{fmtKES(r.baseSalary)}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">{fmtKES(r.commissions)}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">{fmtKES(r.tips)}</td>
                     <td className="px-5 py-3 text-right tabular-nums text-red-600">{r.deductions > 0 ? `-${fmtKES(r.deductions)}` : 'KES 0'}</td>
-                    <td className={`px-5 py-3 text-right font-bold tabular-nums ${r.netPay < 0 ? 'text-red-700' : 'text-zinc-900'}`}>
+                    <td className={`px-5 py-3 text-right font-bold tabular-nums ${r.netPay < 0 ? 'text-red-700' : 'text-foreground'}`}>
                       {fmtKES(r.netPay)}
                     </td>
                   </tr>
@@ -377,14 +377,14 @@ export default function PayrollPage() {
       </div>
 
       {advances.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-100 px-5 py-4">
-            <h2 className="text-sm font-bold text-zinc-900">Recent Salary Advances</h2>
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-sm font-bold text-foreground">Recent Salary Advances</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[540px] text-sm">
               <thead>
-                <tr className="border-b border-zinc-100 bg-zinc-50 text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <tr className="border-b border-border bg-muted text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   <th className="px-5 py-3">Employee</th>
                   <th className="px-5 py-3">Reason</th>
                   <th className="px-5 py-3">Date</th>
@@ -393,10 +393,10 @@ export default function PayrollPage() {
               </thead>
               <tbody>
                 {advances.slice(0, 10).map((a) => (
-                  <tr key={a.id} className="border-b border-zinc-100 last:border-0">
-                    <td className="px-5 py-3 font-medium text-zinc-900">{a.user_name || '—'}</td>
-                    <td className="px-5 py-3 text-zinc-600">{a.reason || 'Advance'}</td>
-                    <td className="px-5 py-3 text-zinc-500">{fmtDate(a.created_at)}</td>
+                  <tr key={a.id} className="border-b border-border last:border-0">
+                    <td className="px-5 py-3 font-medium text-foreground">{a.user_name || '—'}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{a.reason || 'Advance'}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{fmtDate(a.created_at)}</td>
                     <td className="px-5 py-3 text-right font-semibold tabular-nums text-red-600">-{fmtKES(num(a.amount))}</td>
                   </tr>
                 ))}
@@ -408,28 +408,28 @@ export default function PayrollPage() {
 
       {showAdvanceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Record salary advance">
-          <form onSubmit={recordAdvance} className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-zinc-900">Record Salary Advance</h3>
-            <label className="block text-xs font-semibold text-zinc-700">
+          <form onSubmit={recordAdvance} className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 shadow-2xl">
+            <h3 className="text-base font-bold text-foreground">Record Salary Advance</h3>
+            <label className="block text-xs font-semibold text-muted-foreground">
               Staff Member
-              <select required value={advUserId} onChange={(e) => setAdvUserId(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm">
+              <select required value={advUserId} onChange={(e) => setAdvUserId(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-border bg-card px-3 text-sm">
                 <option value="">Select staff member</option>
                 {staff.map((s) => (
                   <option key={s.id} value={s.id}>{s.display_name} ({s.role})</option>
                 ))}
               </select>
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-muted-foreground">
               Amount (KES)
-              <input required type="number" min={1} value={advAmount} onChange={(e) => setAdvAmount(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm" />
+              <input required type="number" min={1} value={advAmount} onChange={(e) => setAdvAmount(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-border px-3 text-sm" />
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-muted-foreground">
               Reason
-              <input value={advReason} onChange={(e) => setAdvReason(e.target.value)} placeholder="e.g. Mid-month advance" className="mt-1 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm" />
+              <input value={advReason} onChange={(e) => setAdvReason(e.target.value)} placeholder="e.g. Mid-month advance" className="mt-1 h-10 w-full rounded-xl border border-border px-3 text-sm" />
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setShowAdvanceModal(false)} className="min-h-[40px] rounded-xl border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Cancel</button>
-              <button type="submit" disabled={savingAdv} className="min-h-[40px] rounded-xl bg-[#FF6A00] px-4 text-xs font-bold text-white hover:bg-[#EA580C] disabled:opacity-50">
+              <button type="button" onClick={() => setShowAdvanceModal(false)} className="min-h-[40px] rounded-xl border border-border px-4 text-xs font-semibold text-muted-foreground hover:bg-muted">Cancel</button>
+              <button type="submit" disabled={savingAdv} className="min-h-[40px] rounded-xl bg-primary px-4 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50">
                 {savingAdv ? 'Saving…' : 'Save Advance'}
               </button>
             </div>

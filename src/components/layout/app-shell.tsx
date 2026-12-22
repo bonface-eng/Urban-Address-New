@@ -243,7 +243,7 @@ export function AppShell({
         aria-label={expanded ? item.label : undefined}
         aria-current={active ? 'page' : undefined}
         title={expanded ? item.label : undefined}
-        className="flex min-w-0 items-center gap-2 rounded-lg border-l-2 text-[13px] font-medium text-zinc-600 hover:bg-[#FAF9F7] hover:text-zinc-900 transition-colors motion-reduce:transition-none"
+        className="flex min-w-0 items-center gap-2 rounded-lg border-l-2 text-[13px] font-medium text-muted-foreground hover:bg-accent/20 hover:text-foreground transition-colors motion-reduce:transition-none"
       >
         <Icon
           className="h-5 w-5 shrink-0 transition-colors motion-reduce:transition-none"
@@ -268,7 +268,7 @@ export function AppShell({
           <section key={group} className="space-y-1">
             {/* Group heading shown only in expanded state */}
             {expanded && (
-              <h2 className="mb-1.5 truncate px-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">
+              <h2 className="mb-1.5 truncate px-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                 {group}
               </h2>
             )}
@@ -281,22 +281,20 @@ export function AppShell({
 
   return (
     <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
-      <div className="flex min-h-[100dvh] bg-[#FAF9F7]">
-        {/* No dimmed backdrop - we're not using animated expansion */
-
-        {/* Sidebar rail - click toggle only, no hover expansion */}
+      <div className="flex min-h-[100dvh] bg-background">
+        {/* Sidebar rail - click toggle only */}
         <aside
           id="app-sidebar-rail"
           aria-label="Navigation menu"
           className={cn(
-            'fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-zinc-200/80 bg-white text-zinc-900',
+            'fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-border bg-card text-foreground',
             // Simple click-toggled width
             pinnedExpanded ? 'w-[224px]' : 'w-[60px]',
           )}
         >
           <div
             className={cn(
-              'flex h-16 shrink-0 items-center border-b border-zinc-100',
+              'flex h-16 shrink-0 items-center border-b border-border',
               pinnedExpanded ? 'justify-between px-2.5' : 'justify-center px-1',
             )}
           >
@@ -308,16 +306,17 @@ export function AppShell({
               className="flex min-w-0 items-center gap-2 overflow-hidden"
             >
               {pinnedExpanded ? (
-                <img
+                <Image
                   src="/assets/logo.png"
                   alt="Urban Auto Express"
                   width={116}
                   height={32}
+                  priority
                   className="h-7 w-auto shrink-0 object-contain"
                 />
               ) : (
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FF6A00] text-xs font-black text-white"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-black text-primary-foreground"
                 >
                   U
                 </span>
@@ -331,7 +330,7 @@ export function AppShell({
               aria-label={pinnedExpanded ? 'Collapse menu' : 'Expand menu'}
               aria-expanded={pinnedExpanded}
               aria-controls="app-sidebar-rail"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-zinc-600 hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/20 text-muted-foreground hover:bg-accent/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               {pinnedExpanded ? (
                 <ChevronLeft
@@ -353,14 +352,14 @@ export function AppShell({
 
         {/* Main content area - adjusts based on sidebar width */}
         <div className="flex min-w-0 flex-1 flex-col pl-[60px]">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white px-3 sm:px-5 md:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-3 sm:px-5 md:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <div className="lg:hidden">
                 <Image src="/assets/logo.png" alt="Urban Auto Express" width={104} height={32} className="h-7 w-auto object-contain" />
               </div>
               <div className="hidden lg:block">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF6A00]">Urban Auto Express</p>
-                <p className="text-sm font-bold text-zinc-900">Business Operations Platform</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Urban Auto Express</p>
+                <p className="text-sm font-bold text-foreground">Business Operations Platform</p>
               </div>
             </div>
 
@@ -369,7 +368,7 @@ export function AppShell({
               {/* Top-right Profile Dropdown Menu */}
               <div ref={profileContainerRef} className="relative flex items-center gap-2">
                 {liveDisplayName || email ? (
-                  <span className="hidden max-w-[180px] truncate text-xs font-medium text-zinc-600 sm:block">
+                  <span className="hidden max-w-[180px] truncate text-xs font-medium text-muted-foreground sm:block">
                     {liveDisplayName || email}
                   </span>
                 ) : null}
@@ -384,7 +383,7 @@ export function AppShell({
                     setSignOutError(null);
                     setProfileOpen((prev) => !prev);
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF7ED] text-xs font-bold text-[#FF6A00] ring-1 ring-[#FED7AA] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-primary ring-1 ring-accent/40 transition hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
                 >
                   {initials}
                 </button>
@@ -394,26 +393,26 @@ export function AppShell({
                     role="menu"
                     aria-label="Account menu"
                     onKeyDown={onMenuKeyDown}
-                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-4.5rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10"
+                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-4.5rem)] overflow-hidden rounded-xl border border-border bg-card shadow-xl shadow-zinc-900/10"
                   >
-                    <div className="border-b border-[#FFEDD5] bg-[#FFF9F2] p-3.5">
+                    <div className="border-b border-accent/40 bg-secondary p-3.5">
                       <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                           {initials}
                         </div>
                         <div className="min-w-0 flex-1">
                           {liveDisplayName && (
-                            <p className="truncate text-sm font-bold text-zinc-900" title={liveDisplayName}>
+                            <p className="truncate text-sm font-bold text-foreground" title={liveDisplayName}>
                               {liveDisplayName}
                             </p>
                           )}
                           {email && (
-                            <p className="truncate text-xs text-zinc-600" title={email}>
+                            <p className="truncate text-xs text-muted-foreground" title={email}>
                               {email}
                             </p>
                           )}
                           {formattedRole && (
-                            <span className="mt-1.5 inline-flex rounded-full border border-[#FED7AA] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                            <span className="mt-1.5 inline-flex rounded-full border border-accent/40 bg-card px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
                               {formattedRole}
                             </span>
                           )}
@@ -427,9 +426,9 @@ export function AppShell({
                         href="/settings"
                         role="menuitem"
                         onClick={() => setProfileOpen(false)}
-                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:bg-[#FFF7ED] focus-visible:text-[#C2410C] focus-visible:outline-none"
+                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-accent/20 hover:text-primary focus-visible:bg-accent/20 focus-visible:text-primary focus-visible:outline-none"
                       >
-                        <UserCog className="h-4 w-4 shrink-0 text-[#FF6A00]" aria-hidden="true" />
+                        <UserCog className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         <span>Profile Settings</span>
                       </Link>
 
@@ -439,20 +438,20 @@ export function AppShell({
                         role="menuitem"
                         disabled={signingOut}
                         onClick={handleSignOut}
-                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:outline-none disabled:opacity-60"
+                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive focus-visible:outline-none disabled:opacity-60"
                       >
-                        <LogOut className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                        <LogOut className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
                       </button>
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </header>
 
           {liveNotice && (
-            <div role="status" className="border-b border-[#FED7AA] bg-[#FFF7ED] px-4 py-2 text-center text-xs font-medium text-[#C2410C]">
+            <div role="status" className="border-b border-accent/40 bg-accent/20 px-4 py-2 text-center text-xs font-medium text-primary">
               {liveNotice}
             </div>
           )}
@@ -463,8 +462,8 @@ export function AppShell({
             </div>
           </main>
 
-          <footer className="border-t-[3px] border-[#FF6A00] bg-[#F8F6F2] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
-            <span className="font-semibold text-zinc-800">Urban Auto Express</span> · Business Operations Platform
+          <footer className="border-t-[3px] border-primary bg-secondary px-4 py-3 text-center text-[11px] text-muted-foreground md:px-6">
+            <span className="font-semibold text-foreground">Urban Auto Express</span> · Business Operations Platform
           </footer>
         </div>
       </div>

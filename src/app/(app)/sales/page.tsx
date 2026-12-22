@@ -127,7 +127,7 @@ export default function SalesPage() {
             type="button"
             onClick={loadSales}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -154,23 +154,23 @@ export default function SalesPage() {
         <DarkStatCard icon={ClipboardList} label="Paid Revenue" value={fmtKES(totals.revenue)} sub="Total from matching paid sales" accent />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-bold text-zinc-900">Sales Records</h2>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm font-bold text-foreground">Sales Records</h2>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setPage(1); }}
                 placeholder="Search receipt, customer, staff..."
-                className="h-11 w-64 rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
+                className="h-11 w-64 rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
               />
             </div>
             <select
               value={status}
               onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-              className="h-11 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+              className="h-11 rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
             >
               <option value="ALL">All statuses</option>
               <option value="PAID">Paid</option>
@@ -185,7 +185,7 @@ export default function SalesPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <th className="px-5 py-3">Date & Time</th>
                 <th className="px-5 py-3">Reference</th>
                 <th className="px-5 py-3">Department</th>
@@ -198,27 +198,27 @@ export default function SalesPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-zinc-500">Loading sales history…</td></tr>
+                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-muted-foreground">Loading sales history…</td></tr>
               ) : visible.length === 0 ? (
-                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</td></tr>
+                <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-muted-foreground">{MESSAGES.emptySales}</td></tr>
               ) : (
                 visible.map((r) => (
-                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/60">
-                    <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(r.timestamp_ms) || r.created_at)}</td>
-                    <td className="px-5 py-3 font-mono text-xs text-zinc-500">{r.id.slice(0, 8).toUpperCase()}</td>
-                    <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{r.type}</span></td>
+                  <tr key={r.id} className="border-b border-border last:border-0 hover:bg-secondary/60">
+                    <td className="px-5 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(num(r.timestamp_ms) || r.created_at)}</td>
+                    <td className="px-5 py-3 font-mono text-xs text-muted-foreground">{r.id.slice(0, 8).toUpperCase()}</td>
+                    <td className="px-5 py-3"><span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">{r.type}</span></td>
                     <td className="px-5 py-3"><StatusBadge status={r.status} /></td>
-                    <td className="px-5 py-3 text-zinc-600">{r.payment_method || '—'}</td>
-                    <td className="px-5 py-3 text-zinc-600">{r.cashier_name || '—'}</td>
-                    <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(r.total))}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{r.payment_method || '—'}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{r.cashier_name || '—'}</td>
+                    <td className="px-5 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(num(r.total))}</td>
                     <td className="px-5 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => openReceipt(r)}
                         aria-label={`View receipt for order #${r.id.slice(0, 8).toUpperCase()}`}
-                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-xs font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-accent/40 bg-card px-2.5 text-xs font-bold text-primary transition hover:bg-accent/20"
                       >
-                        <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Receipt
+                        <Printer className="h-3.5 w-3.5 text-primary" /> Receipt
                       </button>
                     </td>
                   </tr>
@@ -228,14 +228,14 @@ export default function SalesPage() {
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3 text-xs text-zinc-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-muted-foreground">
           <span>Showing {visible.length} of {filtered.length} matching records (page {safePage} of {totalPages})</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 font-semibold text-muted-foreground hover:bg-accent/20 disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
@@ -243,7 +243,7 @@ export default function SalesPage() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 font-semibold text-muted-foreground hover:bg-accent/20 disabled:opacity-40"
             >
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -263,13 +263,13 @@ export default function SalesPage() {
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     PAID: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    PENDING: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]',
-    CANCELLED: 'bg-zinc-100 text-zinc-600 border-zinc-200',
+    PENDING: 'bg-accent/20 text-primary border-accent/40',
+    CANCELLED: 'bg-muted text-muted-foreground border-border',
     VOIDED: 'bg-red-50 text-red-700 border-red-200',
     REFUNDED: 'bg-red-50 text-red-700 border-red-200',
   };
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${styles[status] || 'border-zinc-200 bg-zinc-100 text-zinc-600'}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${styles[status] || 'border-border bg-muted text-muted-foreground'}`}>
       {status}
     </span>
   );

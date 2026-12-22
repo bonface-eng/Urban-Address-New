@@ -43,15 +43,15 @@ export function LiveHeldBillsRail({
   return (
     <aside
       aria-label={title}
-      className="hidden h-full min-h-0 flex-col rounded-2xl border border-zinc-200 bg-white shadow-sm 3xl:flex"
+      className="hidden h-full min-h-0 flex-col rounded-2xl border border-border bg-card shadow-sm 3xl:flex"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-3.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2">
-          <Clock className="h-4 w-4 shrink-0 text-[#FF6A00]" aria-hidden="true" />
-          <h2 className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-900">
+          <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <h2 className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-foreground">
             {title}
           </h2>
-          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FFF7ED] px-1.5 text-[10px] font-bold tabular-nums text-[#C2410C]">
+          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent/20 px-1.5 text-[10px] font-bold tabular-nums text-primary">
             {bills.length}
           </span>
         </div>
@@ -59,7 +59,7 @@ export function LiveHeldBillsRail({
           type="button"
           onClick={onRefresh}
           aria-label="Refresh held bills"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/20 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -68,12 +68,12 @@ export function LiveHeldBillsRail({
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {loading ? (
           [...Array(4)].map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />
+            <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-muted" />
           ))
         ) : bills.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-3 py-8 text-center">
-            <p className="text-xs font-semibold text-zinc-700">No held bills open</p>
-            <p className="mt-1 text-[11px] text-zinc-500">Bills placed on hold appear here live.</p>
+          <div className="rounded-xl border border-dashed border-border bg-background px-3 py-8 text-center">
+            <p className="text-xs font-semibold text-muted-foreground">No held bills open</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Bills placed on hold appear here live.</p>
           </div>
         ) : (
           bills.map((bill) => {
@@ -83,18 +83,18 @@ export function LiveHeldBillsRail({
                 key={bill.id}
                 className={`rounded-xl border p-3 transition ${
                   isEditing
-                    ? 'border-[#FF6A00] bg-[#FFF7ED]'
-                    : 'border-zinc-200/80 bg-white hover:border-[#FED7AA]'
+                    ? 'border-[#FF6A00] bg-accent/20'
+                    : 'border-border bg-card hover:border-accent/40'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-zinc-900">{bill.label}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+                    <p className="truncate text-sm font-bold text-foreground">{bill.label}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                       {bill.sublabel} · {bill.itemsCount} item{bill.itemsCount === 1 ? '' : 's'}
                     </p>
                     {(bill.timestampMs || bill.createdAt) && (
-                      <p className="mt-0.5 text-[10px] text-zinc-400">
+                      <p className="mt-0.5 text-[10px] text-muted-foreground">
                         {fmtDate(num(bill.timestampMs) || bill.createdAt)}
                       </p>
                     )}
@@ -104,7 +104,7 @@ export function LiveHeldBillsRail({
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-[#C2410C]">
+                  <span className="shrink-0 text-sm font-bold tabular-nums text-primary">
                     {fmtKES(bill.total)}
                   </span>
                 </div>
@@ -112,7 +112,7 @@ export function LiveHeldBillsRail({
                   <button
                     type="button"
                     onClick={() => onRecall(bill.id)}
-                    className="min-h-[44px] flex-1 rounded-xl bg-[#FF6A00] px-3 text-xs font-bold uppercase tracking-[0.06em] text-white transition hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+                    className="min-h-[44px] flex-1 rounded-xl bg-primary px-3 text-xs font-bold uppercase tracking-[0.06em] text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
                   >
                     {isEditing ? 'Editing' : 'Recall'}
                   </button>

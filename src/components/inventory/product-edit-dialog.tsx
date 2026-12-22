@@ -112,18 +112,18 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
-      <div className="flex h-[100dvh] w-full flex-col bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#FFEDD5]">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+      <div className="flex h-[100dvh] w-full flex-col bg-card shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-accent/40">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-bold text-zinc-900">Edit Product</h3>
-            <p className="truncate text-xs text-zinc-500">{item.name}</p>
+            <h3 className="truncate text-sm font-bold text-foreground">Edit Product</h3>
+            <p className="truncate text-xs text-muted-foreground">{item.name}</p>
           </div>
           <button
             type="button"
             disabled={saving}
             onClick={onClose}
             aria-label="Close edit product dialog"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-zinc-500 hover:bg-[#FFF7ED]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/20"
           >
             <X className="h-5 w-5" />
           </button>
@@ -145,32 +145,32 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-xs font-semibold text-zinc-700 sm:col-span-2">
+              <label className="block text-xs font-semibold text-muted-foreground sm:col-span-2">
                 Product / Service Name
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                  className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
                 />
               </label>
 
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Category
                 <input
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="e.g. Drinks, Accessories, Wash"
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                  className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
                 />
               </label>
 
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Station
                 <select
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                 >
                   <option value="STORE">Retail Shop</option>
                   <option value="LOUNGE">Lounge</option>
@@ -178,7 +178,7 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
                 </select>
               </label>
 
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Selling Price (KES)
                 <input
                   required
@@ -187,11 +187,11 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
                   step="0.01"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
+                  className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm tabular-nums outline-none focus:border-primary"
                 />
               </label>
 
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Cost Price (KES)
                 <input
                   type="number"
@@ -200,22 +200,22 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
                   value={costPrice}
                   onChange={(e) => setCostPrice(e.target.value)}
                   placeholder="Optional"
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
+                  className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm tabular-nums outline-none focus:border-primary"
                 />
               </label>
 
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-muted-foreground">
                 Barcode / SKU
                 <input
                   value={barcode}
                   onChange={(e) => setBarcode(e.target.value)}
                   placeholder="Optional"
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                  className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
                 />
               </label>
 
               {unit !== 'CARWASH' && (
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Reorder Level (Min Stock)
                   <input
                     type="number"
@@ -223,13 +223,13 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
                     step="1"
                     value={minStock}
                     onChange={(e) => setMinStock(e.target.value)}
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
+                    className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm tabular-nums outline-none focus:border-primary"
                   />
                 </label>
               )}
             </div>
 
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F7] px-3.5 py-2 text-sm font-medium text-zinc-800">
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-2 text-sm font-medium text-foreground">
               <input
                 type="checkbox"
                 checked={archived}
@@ -240,19 +240,19 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-white px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-border bg-card px-5 py-3.5">
             <button
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-50"
+              className="min-h-[44px] rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90 disabled:opacity-60"
             >
               {saving && <RefreshCcw className="h-4 w-4 animate-spin" />}
               {saving ? 'Saving…' : 'Save Changes'}

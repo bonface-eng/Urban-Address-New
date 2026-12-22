@@ -18,6 +18,7 @@ export interface EditableInventoryItem {
   barcode: string | null;
   track_stock: boolean | null;
   archived: boolean | null;
+  is_active?: boolean | null;
   service_type: string | null;
   image_url: string | null;
 }

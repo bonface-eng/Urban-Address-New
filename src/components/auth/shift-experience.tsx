@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, Backspace, Clock3, LogOut, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Backspace, Clock3, MapPin, ShieldCheck } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 type StaffProfile = { id: string; email: string; displayName: string; role: string };

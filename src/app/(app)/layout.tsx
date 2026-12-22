@@ -8,6 +8,7 @@ import {
 import { AppShell } from '@/components/layout/app-shell';
 import { NoAccessView } from '@/components/auth/no-access-view';
 import { MESSAGES } from '@/lib/messages';
+import { IdleShiftGuard } from '@/components/auth/idle-shift-guard';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const verified = await getServerVerifiedUser();
@@ -42,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       assignedUnits={verified.subject.assignedUnits ? [...verified.subject.assignedUnits] : []}
       initialPermissions={permissions}
     >
+      <IdleShiftGuard />
       {children}
     </AppShell>
   );

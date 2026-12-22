@@ -1,7 +1,5 @@
 'use client';
 
-import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { History, PauseCircle, Printer, Search, ShoppingBag, X, Banknote, Smartphone, CreditCard } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -792,7 +790,6 @@ export default function StorePOS() {
           clear();
         }}
       />
-      <DailyXReportButton />
     </div>
   );
 }

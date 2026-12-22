@@ -18,6 +18,7 @@ import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
+import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type OrderRow = StoredOrderLike & {
@@ -154,6 +155,7 @@ export default function ReportsPage() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
+            <DailyXReportButton period={period} station={station} />
             <button
               type="button"
               onClick={loadReports}

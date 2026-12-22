@@ -351,26 +351,20 @@ export function AppShell({
               </Link>
             )}
 
-            {/* Chevron ">" toggle shown on ALL touch-capable devices (incl. touch desktops) and viewports <1024px */}
-            {
-              <button
-                ref={chevronToggleRef}
-                type="button"
-                onClick={() => {
-                  setPinnedExpanded((prev) => !prev);
-                }}
-                aria-label={pinnedExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-                aria-expanded={pinnedExpanded}
-                aria-controls="app-sidebar-rail"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
-              >
-                {pinnedExpanded ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
-              </button>
-            )}
+            {/* Click-only sidebar toggle: > expands, < collapses on every device. */}
+            <button
+              ref={chevronToggleRef}
+              type="button"
+              onClick={() => setPinnedExpanded((prev) => !prev)}
+              aria-label={pinnedExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+              aria-expanded={pinnedExpanded}
+              aria-controls="app-sidebar-rail"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+            >
+              {pinnedExpanded ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
+            </button>
           </div>
-          {renderNavList(railExpanded, () => {
-            setPinnedExpanded(false);
-            })}
+          {renderNavList(railExpanded, () => setPinnedExpanded(false))}
         </aside>
 
         {/* Main area keeps fixed left offset equal to collapsed rail width (56px) on ALL viewports — zero reflow */}

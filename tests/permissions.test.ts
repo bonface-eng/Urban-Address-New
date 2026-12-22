@@ -48,9 +48,9 @@ test('CASHIER is least-privilege and scoped to assigned stations', () => {
   assert.equal(canAccess(loungeCashier, 'pos_carwash'), false);
   assert.equal(canAccess(loungeCashier, 'receipts'), true);
   assert.equal(canAccess(loungeCashier, 'sales_history'), true);
-  assert.equal(canAccess(loungeCashier, 'commissions_own'), true);
+  assert.equal(canAccess(loungeCashier, 'commissions_own'), false);
   assert.equal(canAccess(loungeCashier, 'commissions_all'), false);
-  assert.equal(canAccessRoute(loungeCashier, '/commissions'), true);
+  assert.equal(canAccessRoute(loungeCashier, '/commissions'), false);
   // Restricted admin/finance/inventory controls MUST be denied
   assert.equal(canAccess(loungeCashier, 'inventory_edit'), false);
   assert.equal(canAccess(loungeCashier, 'stock_adjust'), false);

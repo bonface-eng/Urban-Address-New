@@ -13,8 +13,8 @@ type LoginMode = 'password' | 'pin';
 function LoginForm() {
   const router = useRouter();
   const search = useSearchParams();
-  const requestedNext = search.get('next') || '/dashboard';
-  const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/dashboard';
+  const requestedNext = search.get('next') || '/begin-shift';
+  const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/begin-shift';
 
   const [mode, setMode] = useState<LoginMode>('password');
   const [email, setEmail] = useState('');
@@ -41,7 +41,7 @@ function LoginForm() {
         password,
       });
       if (signInError) throw signInError;
-      router.replace(next);
+      router.replace('/begin-shift');
       router.refresh();
     } catch (err) {
       setError(friendlyError(err, MESSAGES.wrongLogin, 'LOGIN_PASSWORD'));
@@ -69,7 +69,7 @@ function LoginForm() {
       if (!res.ok) {
         throw new Error(payload.error || 'PIN sign-in failed.');
       }
-      router.replace(payload.redirectTo || next);
+      router.replace('/begin-shift');
       router.refresh();
     } catch (err) {
       setError(friendlyError(err, MESSAGES.pinInvalid, 'LOGIN_PIN'));

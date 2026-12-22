@@ -3,7 +3,7 @@
 import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { History, PauseCircle, Printer, Search, ShoppingBag, X } from 'lucide-react';
+import { History, PauseCircle, Printer, Search, ShoppingBag, X, Banknote, Smartphone, CreditCard } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtDate, fmtKES, num } from '@/lib/utils';
 import { cartTotal, makeId, type CartLine } from '@/lib/pos';
@@ -494,8 +494,12 @@ export default function StorePOS() {
               <option value="CASH">Cash</option>
               <option value="MPESA">M-Pesa</option>
               <option value="CARD">Card</option>
-              <option value="MOBILE">Mobile</option>
             </select>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-zinc-500" aria-label="Available payment methods">
+              <span className="inline-flex items-center gap-1.5"><Banknote className="h-4 w-4 text-emerald-600" aria-hidden="true" /> Cash</span>
+              <span className="inline-flex items-center gap-1.5"><Smartphone className="h-4 w-4 text-green-600" aria-hidden="true" /> M-Pesa</span>
+              <span className="inline-flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-sky-600" aria-hidden="true" /> Card</span>
+            </div>
           </label>
           {paymentMethod === 'MPESA' && (
             <label className="block text-xs font-semibold text-zinc-700">

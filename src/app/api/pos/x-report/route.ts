@@ -14,7 +14,7 @@ function nairobiDayBounds(now = new Date()) {
 }
 
 export async function GET() {
-  const auth = await requirePermission('receipts');
+  const auth = await requirePermission('sales_history');
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { supabase, caller } = auth;

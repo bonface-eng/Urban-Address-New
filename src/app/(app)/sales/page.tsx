@@ -12,6 +12,7 @@ import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
+import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 
 type OrderRow = StoredOrderLike & {
@@ -123,14 +124,17 @@ export default function SalesPage() {
         icon={ClipboardList}
         dark
         actions={
-          <button
+          <div className="flex flex-wrap items-center gap-2">
+            <DailyXReportButton />
+            <button
             type="button"
             onClick={loadSales}
             disabled={loading}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
+            </button>
+          </div>
         }
       />
 

@@ -3,12 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  Activity,
   AlertTriangle,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Banknote,
+  Boxes,
   Car,
+  CreditCard,
   Clock,
   Coffee,
   LayoutDashboard,
@@ -18,6 +21,7 @@ import {
   RefreshCcw,
   ShoppingCart,
   Store,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -36,6 +40,10 @@ import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-build
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
+import {
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts';
 
 type OrderRow = StoredOrderLike & {
   id: string;
@@ -222,6 +230,92 @@ export default function DashboardPage() {
     }
     const topUnit = Object.entries(unitSales).sort((a, b) => b[1] - a[1])[0];
 
+    // Period-aware chart buckets use Africa/Nairobi wall-clock time.
+    const trendBuckets: Array<{ key: string; label: string; sales: number }> = [];
+    const trendIndex = new Map<string, number>();
+    const addTrendBucket = (key: string, label: string) => {
+      trendIndex.set(key, trendBuckets.length);
+      trendBuckets.push({ key, label, sales: 0 });
+    };
+    if (period === 'TODAY' || period === 'YESTERDAY') {
+      for (let hour = 0; hour < 24; hour += 1) {
+        const key = String(hour).padStart(2, '0');
+        addTrendBucket(key, key + ':00');
+      }
+    } else if (period === 'THIS_WEEK') {
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((day, index) => addTrendBucket(String(index), day));
+    } else if (period === 'THIS_MONTH') {
+      const endWall = new Date((bounds.endMs ?? Date.now()) + 3 * 60 * 60 * 1000);
+      const daysInMonth = new Date(Date.UTC(endWall.getUTCFullYear(), endWall.getUTCMonth() + 1, 0)).getUTCDate();
+      for (let day = 1; day <= daysInMonth; day += 1) addTrendBucket(String(day), String(day));
+    } else {
+      const nowWall = new Date(Date.now() + 3 * 60 * 60 * 1000);
+      for (let offset = 11; offset >= 0; offset -= 1) {
+        const month = new Date(Date.UTC(nowWall.getUTCFullYear(), nowWall.getUTCMonth() - offset, 1));
+        const key = String(month.getUTCFullYear()) + '-' + String(month.getUTCMonth() + 1).padStart(2, '0');
+        addTrendBucket(key, month.toLocaleDateString('en-KE', { month: 'short', year: '2-digit', timeZone: 'UTC' }));
+      }
+    }
+    for (const order of paid) {
+      const ms = num(order.timestamp_ms) || (order.created_at ? Date.parse(order.created_at) : 0);
+      if (!ms) continue;
+      const wall = new Date(ms + 3 * 60 * 60 * 1000);
+      let key = '';
+      if (period === 'TODAY' || period === 'YESTERDAY') key = String(wall.getUTCHours()).padStart(2, '0');
+      else if (period === 'THIS_WEEK') key = String((wall.getUTCDay() + 6) % 7);
+      else if (period === 'THIS_MONTH') key = String(wall.getUTCDate());
+      else key = String(wall.getUTCFullYear()) + '-' + String(wall.getUTCMonth() + 1).padStart(2, '0');
+      const index = trendIndex.get(key);
+      if (index !== undefined) trendBuckets[index].sales += num(order.total);
+    }
+
+    const departmentSales = Object.entries(unitSales)
+      .map(([unit, value]) => ({
+        name: unit === 'LOUNGE' ? 'Lounge' : unit === 'STORE' ? 'Store' : unit === 'CARWASH' ? 'Car Wash' : unit,
+        value,
+      }))
+      .filter((item) => item.value > 0)
+      .sort((a, b) => b.value - a.value);
+
+    const paymentTotals: Record<string, number> = {};
+    for (const order of paid) {
+      const method = String(order.payment_method || 'OTHER').trim().toUpperCase();
+      const label = method === 'MPESA' || method === 'M-PESA' ? 'M-Pesa'
+        : method === 'CASH' ? 'Cash'
+          : method === 'CARD' ? 'Card' : 'Other';
+      paymentTotals[label] = (paymentTotals[label] || 0) + num(order.total);
+    }
+    const paymentMix = Object.entries(paymentTotals)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+
+    const stockByArea: Record<string, { healthy: number; low: number; out: number }> = {};
+    let outOfStockCount = 0;
+    let healthyStockCount = 0;
+    let lowStockCount = 0;
+    for (const product of stockProducts) {
+      const area = (product.unit || 'OTHER').trim().toUpperCase();
+      if (!stockByArea[area]) stockByArea[area] = { healthy: 0, low: 0, out: 0 };
+      const quantity = num(product.stock_level);
+      if (quantity <= 0) {
+        stockByArea[area].out += 1;
+        outOfStockCount += 1;
+      } else if (quantity <= num(product.min_stock)) {
+        stockByArea[area].low += 1;
+        lowStockCount += 1;
+      } else {
+        stockByArea[area].healthy += 1;
+        healthyStockCount += 1;
+      }
+    }
+    const stockHealth = Object.entries(stockByArea).map(([area, counts]) => ({
+      area: area === 'LOUNGE' ? 'Lounge' : area === 'STORE' ? 'Store' : area,
+      ...counts,
+    }));
+    const totalPaymentSales = paymentMix.reduce((sum, item) => sum + item.value, 0);
+
+
+
     return {
       totalSales,
       averageSale,
@@ -235,6 +329,14 @@ export default function DashboardPage() {
       recent: periodOrders.slice(0, 8),
       paidCount: paid.length,
       topUnit,
+      trendBuckets,
+      departmentSales,
+      paymentMix,
+      totalPaymentSales,
+      stockHealth,
+      outOfStockCount,
+      healthyStockCount,
+      lowStockCount,
     };
   }, [orders, inventory, commissions, period, station]);
 

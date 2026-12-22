@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, Backspace, Clock3, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock3, Delete, MapPin, ShieldCheck } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 type StaffProfile = { id: string; email: string; displayName: string; role: string };
@@ -172,7 +172,7 @@ export function ShiftExperience({ profile }: { profile: StaffProfile }) {
               <div className="grid grid-cols-3 gap-3">
                 {['1','2','3','4','5','6','7','8','9','','0','back'].map((key, index) => (
                   key === '' ? <span key={index} /> : key === 'back' ? (
-                    <button key={key} type="button" aria-label="Delete last digit" onClick={() => { setPin((value) => value.slice(0, -1)); setError(''); }} className="flex h-16 items-center justify-center rounded-full border border-red-400/25 bg-red-500/10 text-red-400 transition hover:bg-red-500/20"><Backspace size={22} /></button>
+                    <button key={key} type="button" aria-label="Delete last digit" onClick={() => { setPin((value) => value.slice(0, -1)); setError(''); }} className="flex h-16 items-center justify-center rounded-full border border-red-400/25 bg-red-500/10 text-red-400 transition hover:bg-red-500/20"><Delete size={22} /></button>
                   ) : (
                     <button key={key} type="button" onClick={() => appendDigit(key)} className="h-16 rounded-full border border-white/10 bg-white/[0.035] text-2xl font-semibold transition hover:border-[#ff7622]/50 hover:bg-white/10 active:scale-95">{key}</button>
                   )

@@ -127,7 +127,7 @@ export default function FinancePage() {
             type="button"
             onClick={loadFinance}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -150,7 +150,7 @@ export default function FinancePage() {
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl border border-border bg-card" />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl border border-zinc-200 bg-white" />)}
         </div>
       ) : (
         <>
@@ -167,13 +167,13 @@ export default function FinancePage() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-              <div className="border-b border-border px-5 py-4">
-                <h2 className="text-sm font-bold text-foreground">Revenue by Payment Method</h2>
+            <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+              <div className="border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-sm font-bold text-zinc-900">Revenue by Payment Method</h2>
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     <th className="px-5 py-3">Method</th>
                     <th className="px-5 py-3 text-right">Amount</th>
                   </tr>
@@ -182,25 +182,25 @@ export default function FinancePage() {
                   {Object.entries(stats.byMethod)
                     .sort((a, b) => b[1] - a[1])
                     .map(([k, v]) => (
-                      <tr key={k} className="border-b border-border last:border-0 hover:bg-secondary/50">
-                        <td className="px-5 py-3 font-medium text-foreground">{k}</td>
-                        <td className="px-5 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(v)}</td>
+                      <tr key={k} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                        <td className="px-5 py-3 font-medium text-zinc-800">{k}</td>
+                        <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(v)}</td>
                       </tr>
                     ))}
                   {Object.keys(stats.byMethod).length === 0 && (
-                    <tr><td colSpan={2} className="px-5 py-10 text-center text-muted-foreground">{MESSAGES.emptyGeneric}</td></tr>
+                    <tr><td colSpan={2} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptyGeneric}</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-              <div className="border-b border-border px-5 py-4">
-                <h2 className="text-sm font-bold text-foreground">Recent Petty Cash</h2>
+            <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+              <div className="border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-sm font-bold text-zinc-900">Recent Petty Cash</h2>
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     <th className="px-5 py-3">Date</th>
                     <th className="px-5 py-3">Description</th>
                     <th className="px-5 py-3">Status</th>
@@ -209,22 +209,22 @@ export default function FinancePage() {
                 </thead>
                 <tbody>
                   {pettyCash.slice(0, 12).map((e) => (
-                    <tr key={e.id} className="border-b border-border last:border-0 hover:bg-secondary/50">
-                      <td className="px-5 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(num(e.timestamp_ms) || e.created_at)}</td>
-                      <td className="px-5 py-3 text-foreground">
+                    <tr key={e.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                      <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(e.timestamp_ms) || e.created_at)}</td>
+                      <td className="px-5 py-3 text-zinc-800">
                         <p className="font-medium">{e.reason || 'Petty cash item'}</p>
-                        {e.requester_name && <p className="text-[11px] text-muted-foreground">By {e.requester_name}</p>}
+                        {e.requester_name && <p className="text-[11px] text-zinc-400">By {e.requester_name}</p>}
                       </td>
                       <td className="px-5 py-3">
-                        <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+                        <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
                           {e.status || 'RECORDED'}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(num(e.amount))}</td>
+                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(e.amount))}</td>
                     </tr>
                   ))}
                   {pettyCash.length === 0 && (
-                    <tr><td colSpan={4} className="px-5 py-10 text-center text-muted-foreground">{MESSAGES.emptyExpenses}</td></tr>
+                    <tr><td colSpan={4} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptyExpenses}</td></tr>
                   )}
                 </tbody>
               </table>

@@ -216,7 +216,7 @@ export default function StaffSignupPage() {
 
   if (!sessionReady) {
     return (
-      <main className="auth-page">
+      <main className="auth-page signup-auth-page">
         <div className="auth-card auth-loading">Loading account…</div>
       </main>
     );
@@ -227,7 +227,7 @@ export default function StaffSignupPage() {
 
   return (
     <main className="auth-page">
-      <section className="auth-card" aria-labelledby="signup-title">
+      <section className="auth-card signup-auth-card" aria-labelledby="signup-title">
         <div className="auth-brand">
           <Image src="/assets/logo.png" alt="Urban Auto Express" width={200} height={76} priority className="auth-logo" />
           <p className="auth-eyebrow">Urban Auto Express</p>

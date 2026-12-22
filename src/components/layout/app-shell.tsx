@@ -151,15 +151,39 @@ export function AppShell({
   const profileContainerRef = useRef<HTMLDivElement | null>(null);
   const menuItemRefs = useRef<Array<HTMLElement | null>>([]);
 
-  // Expand the persistent desktop sidebar by default. Keep the mobile drawer closed initially.
+  // Desktop navigation defaults to expanded and remembers only an explicit user collapse.
+  // Mobile/tablet keeps its drawer closed until the user opens it.
   useEffect(() => {
-    if (window.matchMedia('(min-width: 1024px)').matches) setPinnedExpanded(true);
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
+    try {
+      setPinnedExpanded(window.localStorage.getItem('urban-sidebar-state') !== 'collapsed');
+    } catch {
+      setPinnedExpanded(true);
+    }
   }, []);
+
+  function toggleSidebar() {
+    setPinnedExpanded((previous) => {
+      const next = !previous;
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        try {
+          window.localStorage.setItem('urban-sidebar-state', next ? 'expanded' : 'collapsed');
+        } catch {
+          // Keep the in-memory control functional when browser storage is unavailable.
+        }
+      }
+      return next;
+    });
+  }
+
+  function closeMobileDrawer() {
+    if (!window.matchMedia('(min-width: 1024px)').matches) setPinnedExpanded(false);
+  }
 
   // Close transient menus on route change without collapsing the desktop navigation.
   useEffect(() => {
     setProfileOpen(false);
-    if (!window.matchMedia('(min-width: 1024px)').matches) setPinnedExpanded(false);
+    closeMobileDrawer();
   }, [pathname]);
 
   // Profile menu: outside click + Escape
@@ -185,9 +209,9 @@ export function AppShell({
     };
   }, [profileOpen]);
 
-  // Chevron-expanded rail: Escape closes and returns focus to toggle button
+  // Escape dismisses the temporary mobile drawer only; desktop collapse is explicit via the chevron.
   useEffect(() => {
-    if (!pinnedExpanded) return;
+    if (!pinnedExpanded || window.matchMedia('(min-width: 1024px)').matches) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setPinnedExpanded(false);
@@ -362,7 +386,7 @@ export function AppShell({
             <button
               ref={chevronToggleRef}
               type="button"
-              onClick={() => setPinnedExpanded((prev) => !prev)}
+              onClick={toggleSidebar}
               aria-label={pinnedExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
               aria-expanded={pinnedExpanded}
               aria-controls="app-sidebar-rail"
@@ -371,7 +395,7 @@ export function AppShell({
               {pinnedExpanded ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
-          {renderNavList(railExpanded, () => setPinnedExpanded(false))}
+          {renderNavList(railExpanded, closeMobileDrawer)}
         </aside>
 
         {/* Main content reserves exactly the active desktop sidebar width, preventing overlap and wasted space. */}

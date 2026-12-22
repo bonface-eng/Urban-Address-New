@@ -370,7 +370,7 @@ export default function DashboardPage() {
             type="button"
             onClick={loadDashboard}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 transition hover:bg-[#EA580C] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF5307] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 transition hover:bg-[#FF9202] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -407,9 +407,9 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick highlights */}
-          <div className="rounded-2xl border border-[#FFEDD5] bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#FFD7B8] bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 text-[#FF6A00]" />
+              <Lightbulb className="h-4 w-4 text-[#FF5307]" />
               <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900">Daily Highlights</h2>
             </div>
             {insights.length === 0 ? (
@@ -419,7 +419,7 @@ export default function DashboardPage() {
             ) : (
               <div className="mt-4 grid gap-3 md:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4">
                 {insights.map((insight) => (
-                  <div key={insight.id} className="rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-4">
+                  <div key={insight.id} className="rounded-xl border border-[#FFD7B8] bg-[#FFF6EB] p-4">
                     <div className="flex items-start gap-3">
                       <span
                         className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
@@ -427,7 +427,7 @@ export default function DashboardPage() {
                             ? 'bg-red-100 text-red-700'
                             : insight.severity === 'medium'
                               ? 'bg-amber-100 text-amber-800'
-                              : 'bg-white text-[#FF6A00] ring-1 ring-[#FED7AA]'
+                              : 'bg-white text-[#FF5307] ring-1 ring-[#FFC27A]'
                         }`}
                       >
                         {insight.severity === 'high' ? (
@@ -462,16 +462,16 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-3">
-            <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">KES</span>}>
+            <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFF4E8] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#B94A08]">KES</span>}>
               {data.trendBuckets.some((point) => point.sales > 0) ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.trendBuckets} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
-                    <defs><linearGradient id="dashboardSalesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FF6A00" stopOpacity={0.24} /><stop offset="95%" stopColor="#FF6A00" stopOpacity={0.015} /></linearGradient></defs>
+                    <defs><linearGradient id="dashboardSalesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FF5307" stopOpacity={0.24} /><stop offset="95%" stopColor="#FF5307" stopOpacity={0.015} /></linearGradient></defs>
                     <CartesianGrid stroke="#F1F1F1" strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 11 }} minTickGap={18} />
                     <YAxis tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 10 }} tickFormatter={(value) => value >= 1000 ? 'KSh ' + (value / 1000).toFixed(0) + 'k' : String(value)} width={62} />
-                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => [fmtKES(Number(value)), 'Paid sales']} />
-                    <Area type="monotone" dataKey="sales" stroke="#FF6A00" strokeWidth={2.5} fill="url(#dashboardSalesFill)" activeDot={{ r: 5, strokeWidth: 0 }} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FFC27A', fontSize: 12 }} formatter={(value) => [fmtKES(Number(value)), 'Paid sales']} />
+                    <Area type="monotone" dataKey="sales" stroke="#FF5307" strokeWidth={2.5} fill="url(#dashboardSalesFill)" activeDot={{ r: 5, strokeWidth: 0 }} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : <ChartEmptyState title="No paid sales in this period" detail="Sales activity will appear here as transactions are completed." />}
@@ -484,7 +484,7 @@ export default function DashboardPage() {
                     <Pie data={data.departmentSales} dataKey="value" nameKey="name" innerRadius="57%" outerRadius="82%" paddingAngle={3} stroke="white" strokeWidth={3}>
                       {data.departmentSales.map((entry, index) => <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => fmtKES(Number(value))} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FFC27A', fontSize: 12 }} formatter={(value) => fmtKES(Number(value))} />
                     <Legend verticalAlign="bottom" height={30} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
                   </PieChart>
                 </ResponsiveContainer>
@@ -498,21 +498,21 @@ export default function DashboardPage() {
                     <Pie data={data.paymentMix} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="82%" paddingAngle={3} stroke="white" strokeWidth={3}>
                       {data.paymentMix.map((entry, index) => <Cell key={entry.name} fill={PAYMENT_COLORS[entry.name] || CHART_COLORS[index % CHART_COLORS.length]} />)}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => fmtKES(Number(value))} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FFC27A', fontSize: 12 }} formatter={(value) => fmtKES(Number(value))} />
                     <Legend verticalAlign="bottom" height={30} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
                   </PieChart>
                 </ResponsiveContainer>
               ) : <ChartEmptyState title="Payment data will appear here" detail="Cash, M-Pesa and card collections are grouped after paid transactions." />}
             </ChartPanel>
 
-            <ChartPanel title="Inventory Health" subtitle="Tracked products by stock status" icon={Boxes} className="xl:col-span-2" action={<Link href="/inventory" className="text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Manage inventory <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link>}>
+            <ChartPanel title="Inventory Health" subtitle="Tracked products by stock status" icon={Boxes} className="xl:col-span-2" action={<Link href="/inventory" className="text-xs font-bold text-[#B94A08] hover:text-[#963B08]">Manage inventory <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link>}>
               {data.stockHealth.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.stockHealth} margin={{ top: 10, right: 12, left: 4, bottom: 0 }} barSize={34}>
                     <CartesianGrid stroke="#F1F1F1" strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="area" tickLine={false} axisLine={false} tick={{ fill: '#52525B', fontSize: 12, fontWeight: 600 }} />
                     <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 11 }} />
-                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FFC27A', fontSize: 12 }} />
                     <Legend verticalAlign="bottom" height={30} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="healthy" name="Healthy stock" stackId="stock" fill="#16A34A" />
                     <Bar dataKey="low" name="Low stock" stackId="stock" fill="#F59E0B" />
@@ -526,7 +526,7 @@ export default function DashboardPage() {
           <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Activity className="h-5 w-5" /></div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF4E8] text-[#FF5307]"><Activity className="h-5 w-5" /></div>
                 <div><h2 className="text-sm font-bold text-zinc-900">Business Operations Monitor</h2><p className="mt-0.5 text-xs text-zinc-500">Live indicators · {filterSummary}</p></div>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live data</span>
@@ -539,7 +539,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
               <p className="text-xs text-zinc-500">{data.lowStockCount + data.outOfStockCount} stock alerts across the selected inventory.</p>
-              <Link href="/reports" className="inline-flex items-center gap-1 text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Explore business reports <ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link href="/reports" className="inline-flex items-center gap-1 text-xs font-bold text-[#B94A08] hover:text-[#963B08]">Explore business reports <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           </section>
         </>
@@ -550,8 +550,8 @@ export default function DashboardPage() {
 }
 
 
-const CHART_COLORS = ['#FF6A00', '#27272A', '#F59E0B', '#A1A1AA', '#16A34A'];
-const PAYMENT_COLORS: Record<string, string> = { Cash: '#27272A', 'M-Pesa': '#16A34A', Card: '#FF6A00', Other: '#A1A1AA' };
+const CHART_COLORS = ['#FF5307', '#02C6FE', '#FF9202', '#282A30', '#16A34A'];
+const PAYMENT_COLORS: Record<string, string> = { Cash: '#282A30', 'M-Pesa': '#16A34A', Card: '#FF5307', Other: '#A1A1AA' };
 
 function ChartPanel({
   title,
@@ -572,7 +572,7 @@ function ChartPanel({
     <section className={'min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ' + className}>
       <div className="flex min-h-10 items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Icon className="h-4 w-4" /></div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF4E8] text-[#FF5307]"><Icon className="h-4 w-4" /></div>
           <div className="min-w-0"><h2 className="text-sm font-bold text-zinc-900">{title}</h2><p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p></div>
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -609,7 +609,7 @@ function MonitorMetric({
     green: 'bg-emerald-50 text-emerald-700',
     amber: 'bg-amber-50 text-amber-700',
     red: 'bg-red-50 text-red-700',
-    orange: 'bg-[#FFF7ED] text-[#C2410C]',
+    orange: 'bg-[#FFF4E8] text-[#B94A08]',
   };
   return (
     <div className="rounded-xl border border-zinc-100 bg-[#FAF9F7] p-4">
@@ -638,19 +638,19 @@ function DepartmentCard({
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5"
+      className="group rounded-2xl border border-[#FFD7B8] bg-[#FFF6EB] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FFC27A] hover:shadow-lg hover:shadow-orange-900/5"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF6A00] text-white shadow-sm shadow-orange-200">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5307] text-white shadow-sm shadow-orange-200">
             <Icon className="h-5 w-5" />
           </div>
           <span className="text-sm font-bold text-zinc-900">{label}</span>
         </div>
-        <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF6A00]" />
+        <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF5307]" />
       </div>
       <p className="mt-4 text-2xl font-bold tabular-nums text-zinc-900">{fmtKES(total)}</p>
-      <p className="mt-1 text-xs text-zinc-600">{periodLabel}: <span className="font-bold tabular-nums text-[#FF6A00]">{salesCount} paid sale{salesCount === 1 ? '' : 's'}</span></p>
+      <p className="mt-1 text-xs text-zinc-600">{periodLabel}: <span className="font-bold tabular-nums text-[#FF5307]">{salesCount} paid sale{salesCount === 1 ? '' : 's'}</span></p>
     </Link>
   );
 }

@@ -232,7 +232,7 @@ export default function AttendantCommissionsPage() {
             type="button"
             onClick={loadSummary}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-accent/40 bg-card px-4 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20 disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -254,7 +254,7 @@ export default function AttendantCommissionsPage() {
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-accent/40 bg-accent/20 px-4 py-3 text-sm text-primary">
+        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#C2410C]">
           {notice}
         </div>
       )}
@@ -301,7 +301,7 @@ export default function AttendantCommissionsPage() {
           title="Status"
           value={kpis.pendingReview > 0 ? `${kpis.pendingReview} REVIEW` : 'REAL-TIME'}
           icon={ShieldCheck}
-          accentColor="text-primary"
+          accentColor="text-[#FF6A00]"
           tooltip={
             kpis.pendingReview > 0
               ? `${kpis.pendingReview} commission entries are waiting for review and excluded from totals.`
@@ -311,16 +311,16 @@ export default function AttendantCommissionsPage() {
       </div>
 
       {/* Toolbar matching screenshot: Search staff, PRINT ALL, EXPORT, ADD STAFF */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search staff..."
             aria-label="Search staff"
-            className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-3 text-sm font-medium text-foreground outline-none focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/50/20"
+            className="h-11 w-full rounded-xl border border-zinc-200 bg-[#FAF9F7] pl-10 pr-3 text-sm font-medium text-zinc-900 outline-none focus:border-[#FF6A00] focus:bg-white focus:ring-2 focus:ring-[#FF6A00]/20"
           />
         </div>
 
@@ -329,15 +329,15 @@ export default function AttendantCommissionsPage() {
             type="button"
             onClick={handlePrintAll}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-accent/20 hover:text-primary disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-[#FFF7ED] hover:text-[#C2410C] disabled:opacity-50"
           >
-            <Printer className="h-4 w-4 text-primary" /> Print All
+            <Printer className="h-4 w-4 text-[#FF6A00]" /> Print All
           </button>
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-accent/20 hover:text-primary disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-[#FFF7ED] hover:text-[#C2410C] disabled:opacity-50"
           >
             <Download className="h-4 w-4" /> Export
           </button>
@@ -346,7 +346,7 @@ export default function AttendantCommissionsPage() {
               href="/staff"
               className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 sm:col-span-1"
             >
-              <Plus className="h-4 w-4 text-primary" /> Add Staff
+              <Plus className="h-4 w-4 text-[#FF6A00]" /> Add Staff
             </Link>
           )}
         </div>
@@ -356,10 +356,10 @@ export default function AttendantCommissionsPage() {
       <div className="space-y-3 lg:hidden">
         {loading ? (
           [...Array(3)].map((_, i) => (
-            <div key={i} className="h-40 animate-pulse rounded-2xl border border-border bg-card" />
+            <div key={i} className="h-40 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
           ))
         ) : filteredRows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-12 text-center text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-zinc-200 bg-white px-5 py-12 text-center text-sm text-zinc-500">
             {station !== 'ALL' && station !== 'CARWASH'
               ? 'Commissions apply to Car Wash attendants. Switch station to All or Car Wash.'
               : MESSAGES.emptyCommissions}
@@ -368,31 +368,31 @@ export default function AttendantCommissionsPage() {
           filteredRows.map((row) => {
             const isExpanded = expandedId === row.attendantId;
             return (
-              <div key={row.attendantId} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <div key={row.attendantId} className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/20 text-sm font-black uppercase text-primary">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF7ED] text-sm font-black uppercase text-[#FF6A00]">
                     {row.displayName.charAt(0) || '?'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-foreground">{row.displayName}</p>
-                    <p className="truncate text-xs text-muted-foreground">{row.email || 'No email listed'}</p>
+                    <p className="truncate text-sm font-bold text-zinc-900">{row.displayName}</p>
+                    <p className="truncate text-xs text-zinc-500">{row.email || 'No email listed'}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+                  <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-bold text-zinc-700">
                     {row.jobCount} jobs
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2 border-y border-border py-3 text-xs">
+                <div className="mt-4 grid grid-cols-3 gap-2 border-y border-zinc-100 py-3 text-xs">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase text-muted-foreground">Commission</p>
-                    <p className="mt-0.5 font-semibold tabular-nums text-foreground">{fmtKES(row.commission)}</p>
+                    <p className="text-[10px] font-semibold uppercase text-zinc-400">Commission</p>
+                    <p className="mt-0.5 font-semibold tabular-nums text-zinc-800">{fmtKES(row.commission)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase text-muted-foreground">Tips</p>
-                    <p className="mt-0.5 font-semibold tabular-nums text-foreground">{fmtKES(row.tips)}</p>
+                    <p className="text-[10px] font-semibold uppercase text-zinc-400">Tips</p>
+                    <p className="mt-0.5 font-semibold tabular-nums text-zinc-800">{fmtKES(row.tips)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase text-muted-foreground">Total Pay</p>
+                    <p className="text-[10px] font-semibold uppercase text-zinc-400">Total Pay</p>
                     <p className="mt-0.5 font-bold tabular-nums text-emerald-700">{fmtKES(row.totalPay)}</p>
                   </div>
                 </div>
@@ -401,15 +401,15 @@ export default function AttendantCommissionsPage() {
                   <button
                     type="button"
                     onClick={() => openSinglePayslip(row)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-accent/40 bg-card px-3 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
                   >
-                    <Printer className="h-3.5 w-3.5 text-primary" /> Pay Slip
+                    <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Pay Slip
                   </button>
                   <button
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : row.attendantId)}
                     aria-expanded={isExpanded}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-bold text-muted-foreground hover:bg-muted"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
                   >
                     {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                     Breakdown
@@ -424,11 +424,11 @@ export default function AttendantCommissionsPage() {
       </div>
 
       {/* Desktop table (>=1024px) matching reference screenshot */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm lg:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
-              <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 <th className="px-6 py-4">Staff Member</th>
                 <th className="px-4 py-4 text-right">Commission</th>
                 <th className="px-4 py-4 text-right">Tips</th>
@@ -440,13 +440,13 @@ export default function AttendantCommissionsPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
                     Loading staff commissions…
                   </td>
                 </tr>
               ) : filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
                     {station !== 'ALL' && station !== 'CARWASH'
                       ? 'Commissions apply to Car Wash attendants. Switch station to All or Car Wash.'
                       : MESSAGES.emptyCommissions}
@@ -457,7 +457,7 @@ export default function AttendantCommissionsPage() {
                   const isExpanded = expandedId === row.attendantId;
                   return (
                     <Fragment key={row.attendantId}>
-                      <tr className="border-b border-border last:border-0 hover:bg-secondary/50">
+                      <tr className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3.5">
                             <button
@@ -465,30 +465,30 @@ export default function AttendantCommissionsPage() {
                               onClick={() => setExpandedId(isExpanded ? null : row.attendantId)}
                               aria-expanded={isExpanded}
                               aria-label={`${isExpanded ? 'Hide' : 'Show'} how ${row.displayName} earned this`}
-                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
+                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:text-[#FF6A00]"
                             >
                               {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                             </button>
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/20 text-sm font-black uppercase text-primary">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF7ED] text-sm font-black uppercase text-[#FF6A00]">
                               {row.displayName.charAt(0) || '?'}
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate font-bold uppercase text-foreground">{row.displayName}</p>
-                              <p className="truncate text-[11px] font-medium text-muted-foreground">{row.email || '—'}</p>
+                              <p className="truncate font-bold uppercase text-zinc-900">{row.displayName}</p>
+                              <p className="truncate text-[11px] font-medium text-zinc-500">{row.email || '—'}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-right font-semibold tabular-nums text-muted-foreground">
+                        <td className="px-4 py-4 text-right font-semibold tabular-nums text-zinc-700">
                           {fmtKES(row.commission)}
                         </td>
-                        <td className="px-4 py-4 text-right font-semibold tabular-nums text-muted-foreground">
+                        <td className="px-4 py-4 text-right font-semibold tabular-nums text-zinc-700">
                           {fmtKES(row.tips)}
                         </td>
                         <td className="px-4 py-4 text-right text-base font-bold tabular-nums text-emerald-700">
                           {fmtKES(row.totalPay)}
                         </td>
                         <td className="px-4 py-4 text-center">
-                          <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-muted px-2.5 py-1 text-xs font-bold tabular-nums text-muted-foreground">
+                          <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-bold tabular-nums text-zinc-700">
                             {row.jobCount}
                           </span>
                         </td>
@@ -497,9 +497,9 @@ export default function AttendantCommissionsPage() {
                             <button
                               type="button"
                               onClick={() => openSinglePayslip(row)}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-accent/40 bg-card px-3.5 text-[11px] font-bold uppercase tracking-wider text-primary hover:bg-accent/20"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-[11px] font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
                             >
-                              <Printer className="h-3.5 w-3.5 text-primary" /> Pay Slip
+                              <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Pay Slip
                             </button>
                             {canManage && (
                               <>
@@ -507,7 +507,7 @@ export default function AttendantCommissionsPage() {
                                   href="/staff"
                                   title="Edit staff member in Staff Directory"
                                   aria-label={`Edit ${row.displayName} in Staff Directory`}
-                                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent/20 hover:text-primary"
+                                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
                                 >
                                   <Edit2 className="h-4 w-4" />
                                 </Link>
@@ -515,7 +515,7 @@ export default function AttendantCommissionsPage() {
                                   href="/staff"
                                   title="Deactivate staff member in Staff Directory"
                                   aria-label={`Manage status for ${row.displayName} in Staff Directory`}
-                                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Link>
@@ -525,7 +525,7 @@ export default function AttendantCommissionsPage() {
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="border-b border-border bg-background">
+                        <tr className="border-b border-zinc-200 bg-[#FAF9F7]">
                           <td colSpan={6} className="px-6 py-4">
                             <EarningsBreakdown row={row} />
                           </td>
@@ -541,37 +541,37 @@ export default function AttendantCommissionsPage() {
       </div>
 
       {/* Collapsible Commission Rules Calculator */}
-      <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
         <button
           type="button"
           onClick={() => setShowCalc((v) => !v)}
           aria-expanded={showCalc}
-          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-secondary"
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#FFF9F2]"
         >
           <div className="flex items-center gap-2.5">
-            <Calculator className="h-4 w-4 text-primary" />
+            <Calculator className="h-4 w-4 text-[#FF6A00]" />
             <div>
-              <p className="text-sm font-bold text-foreground">Commission Rule Calculator</p>
-              <p className="text-xs text-muted-foreground">Preview proportional commission payouts and unique line keys without changing records.</p>
+              <p className="text-sm font-bold text-zinc-900">Commission Rule Calculator</p>
+              <p className="text-xs text-zinc-500">Preview proportional commission payouts and unique line keys without changing records.</p>
             </div>
           </div>
-          {showCalc ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          {showCalc ? <ChevronUp className="h-4 w-4 text-zinc-500" /> : <ChevronDown className="h-4 w-4 text-zinc-500" />}
         </button>
 
         {showCalc && (
-          <div className="border-t border-border p-5">
+          <div className="border-t border-zinc-100 p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="grid flex-1 gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   Order Reference
                   <input
                     value={ticketId}
                     onChange={(e) => setTicketId(e.target.value)}
                     placeholder="e.g. ORD-2026-001"
-                    className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
+                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   Amount Paid (KES — blank uses full total)
                   <input
                     type="number"
@@ -579,7 +579,7 @@ export default function AttendantCommissionsPage() {
                     value={amountPaid}
                     onChange={(e) => setAmountPaid(e.target.value)}
                     placeholder={String(grossTotal)}
-                    className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
+                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
               </div>
@@ -591,7 +591,7 @@ export default function AttendantCommissionsPage() {
                     { id: `svc-${Date.now()}`, serviceName: '', price: 0, quantity: 1, ratePercent: 30 },
                   ])
                 }
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Service Line
               </button>
@@ -601,36 +601,36 @@ export default function AttendantCommissionsPage() {
               {lines.map((line, idx) => {
                 const calc = calculation.lines[idx];
                 return (
-                  <div key={line.id} className="grid gap-3 rounded-xl border border-border bg-background p-3 lg:grid-cols-[1.6fr_110px_80px_90px_140px_44px] lg:items-end">
-                    <label className="block text-[11px] font-semibold text-muted-foreground">
+                  <div key={line.id} className="grid gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-3 lg:grid-cols-[1.6fr_110px_80px_90px_140px_44px] lg:items-end">
+                    <label className="block text-[11px] font-semibold text-zinc-600">
                       Service Name
                       <input
                         value={line.serviceName}
                         onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, serviceName: e.target.value } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-2.5 text-sm outline-none focus:border-primary"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                       />
                     </label>
-                    <label className="block text-[11px] font-semibold text-muted-foreground">
+                    <label className="block text-[11px] font-semibold text-zinc-600">
                       Price (KES)
                       <input
                         type="number"
                         min={0}
                         value={line.price}
                         onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, price: num(e.target.value) } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-2.5 text-sm outline-none focus:border-primary"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                       />
                     </label>
-                    <label className="block text-[11px] font-semibold text-muted-foreground">
+                    <label className="block text-[11px] font-semibold text-zinc-600">
                       Qty
                       <input
                         type="number"
                         min={1}
                         value={line.quantity}
                         onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, quantity: Math.max(1, num(e.target.value, 1)) } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-2.5 text-sm outline-none focus:border-primary"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                       />
                     </label>
-                    <label className="block text-[11px] font-semibold text-muted-foreground">
+                    <label className="block text-[11px] font-semibold text-zinc-600">
                       Rate (%)
                       <input
                         type="number"
@@ -638,24 +638,24 @@ export default function AttendantCommissionsPage() {
                         max={100}
                         value={line.ratePercent}
                         onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, ratePercent: Math.min(100, Math.max(0, num(e.target.value))) } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-2.5 text-sm outline-none focus:border-primary"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                       />
                     </label>
-                    <div className="rounded-lg border border-accent/40 bg-accent/20 px-3 py-1.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Commission</p>
-                      <p className="font-mono text-sm font-bold text-primary">{fmtKES(calc?.commissionAmount || 0)}</p>
+                    <div className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">Commission</p>
+                      <p className="font-mono text-sm font-bold text-[#FF6A00]">{fmtKES(calc?.commissionAmount || 0)}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setLines((prev) => (prev.length > 1 ? prev.filter((l) => l.id !== line.id) : prev))}
                       aria-label="Remove line"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:border-red-300 hover:text-red-600"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 hover:border-red-300 hover:text-red-600"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                     {ticketId.trim() && (
-                      <p className="text-[11px] text-muted-foreground lg:col-span-6">
-                        Line key: <code className="rounded bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground">{buildCommissionEventKey(ticketId, line.id, 'EARNED')}</code> · Eligible base: <strong>{fmtKES(calc?.baseAmount || 0)}</strong>
+                      <p className="text-[11px] text-zinc-500 lg:col-span-6">
+                        Line key: <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-[10px] text-zinc-800">{buildCommissionEventKey(ticketId, line.id, 'EARNED')}</code> · Eligible base: <strong>{fmtKES(calc?.baseAmount || 0)}</strong>
                       </p>
                     )}
                   </div>
@@ -663,9 +663,9 @@ export default function AttendantCommissionsPage() {
               })}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/40 bg-secondary px-4 py-3 text-xs">
-              <span className="text-muted-foreground">Simulated Gross: <strong className="text-foreground">{fmtKES(grossTotal)}</strong> · Paid Base: <strong className="text-foreground">{fmtKES(Math.min(effectivePaid, grossTotal))}</strong></span>
-              <span className="font-bold text-primary">Total Commission: {fmtKES(calculation.total)}</span>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] px-4 py-3 text-xs">
+              <span className="text-zinc-600">Simulated Gross: <strong className="text-zinc-900">{fmtKES(grossTotal)}</strong> · Paid Base: <strong className="text-zinc-900">{fmtKES(Math.min(effectivePaid, grossTotal))}</strong></span>
+              <span className="font-bold text-[#FF6A00]">Total Commission: {fmtKES(calculation.total)}</span>
             </div>
           </div>
         )}
@@ -687,7 +687,7 @@ function KpiCard({
   value,
   icon: Icon,
   tooltip,
-  accentColor = 'text-foreground',
+  accentColor = 'text-zinc-900',
 }: {
   title: string;
   value: string;
@@ -696,13 +696,13 @@ function KpiCard({
   accentColor?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Icon className={`h-4 w-4 shrink-0 ${accentColor}`} />
-          <p className="truncate text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{title}</p>
+          <p className="truncate text-[11px] font-bold uppercase tracking-wider text-zinc-500">{title}</p>
         </div>
-        <span title={tooltip} aria-label={tooltip} className="inline-flex h-6 w-6 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground hover:bg-accent/20 hover:text-primary">
+        <span title={tooltip} aria-label={tooltip} className="inline-flex h-6 w-6 shrink-0 cursor-help items-center justify-center rounded-full text-zinc-400 hover:bg-[#FFF7ED] hover:text-[#FF6A00]">
           <Info className="h-3.5 w-3.5" />
         </span>
       </div>
@@ -718,20 +718,20 @@ function EarningsBreakdown({ row }: { row: AttendantSummaryRow }) {
   const detailTipSum = row.details.reduce((s, d) => s + d.tipEarned, 0);
 
   return (
-    <div className="mt-3 rounded-xl border border-accent/40 bg-card p-4">
+    <div className="mt-3 rounded-xl border border-[#FFEDD5] bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-[#C2410C]">
           How this was earned — {row.displayName}
         </h4>
-        <span className="text-[11px] text-muted-foreground">{row.details.length} line item(s)</span>
+        <span className="text-[11px] text-zinc-500">{row.details.length} line item(s)</span>
       </div>
       {row.details.length === 0 ? (
-        <p className="py-4 text-center text-xs text-muted-foreground">No qualifying commission or tip entries for this period.</p>
+        <p className="py-4 text-center text-xs text-zinc-500">No qualifying commission or tip entries for this period.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-xs">
             <thead>
-              <tr className="border-b border-border text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-zinc-100 text-left text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                 <th className="py-2 pr-3">Date & Time</th>
                 <th className="py-2 pr-3">Plate</th>
                 <th className="py-2 pr-3">Vehicle</th>
@@ -745,13 +745,13 @@ function EarningsBreakdown({ row }: { row: AttendantSummaryRow }) {
             <tbody>
               {row.details.map((d) => (
                 <tr key={d.key} className="border-b border-zinc-50 last:border-0">
-                  <td className="whitespace-nowrap py-2 pr-3 text-muted-foreground">{d.dateMs ? fmtDate(d.dateMs) : '—'}</td>
-                  <td className="py-2 pr-3 font-mono text-muted-foreground">{d.plate || '—'}</td>
-                  <td className="py-2 pr-3 text-muted-foreground">{d.vehicleType}</td>
-                  <td className="py-2 pr-3 font-medium text-foreground">{d.serviceName}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">{fmtKES(d.servicePrice)}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">{d.ratePercent != null ? `${d.ratePercent}%` : '—'}</td>
-                  <td className={`py-2 pr-3 text-right font-semibold tabular-nums ${d.commissionEarned < 0 ? 'text-red-600' : 'text-foreground'}`}>
+                  <td className="whitespace-nowrap py-2 pr-3 text-zinc-600">{d.dateMs ? fmtDate(d.dateMs) : '—'}</td>
+                  <td className="py-2 pr-3 font-mono text-zinc-700">{d.plate || '—'}</td>
+                  <td className="py-2 pr-3 text-zinc-600">{d.vehicleType}</td>
+                  <td className="py-2 pr-3 font-medium text-zinc-900">{d.serviceName}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-zinc-700">{fmtKES(d.servicePrice)}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-zinc-600">{d.ratePercent != null ? `${d.ratePercent}%` : '—'}</td>
+                  <td className={`py-2 pr-3 text-right font-semibold tabular-nums ${d.commissionEarned < 0 ? 'text-red-600' : 'text-zinc-900'}`}>
                     {d.commissionEarned !== 0 ? fmtKES(d.commissionEarned) : '—'}
                   </td>
                   <td className="py-2 text-right font-semibold tabular-nums text-emerald-700">
@@ -761,11 +761,11 @@ function EarningsBreakdown({ row }: { row: AttendantSummaryRow }) {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-border bg-secondary font-bold">
-                <td colSpan={6} className="py-2 pr-3 text-right text-[11px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-t border-zinc-200 bg-[#FFF9F2] font-bold">
+                <td colSpan={6} className="py-2 pr-3 text-right text-[11px] uppercase tracking-wider text-zinc-600">
                   Reconciled Sum (Total Pay {fmtKES(detailCommSum + detailTipSum)})
                 </td>
-                <td className="py-2 pr-3 text-right tabular-nums text-foreground">{fmtKES(detailCommSum)}</td>
+                <td className="py-2 pr-3 text-right tabular-nums text-zinc-900">{fmtKES(detailCommSum)}</td>
                 <td className="py-2 text-right tabular-nums text-emerald-700">{fmtKES(detailTipSum)}</td>
               </tr>
             </tfoot>

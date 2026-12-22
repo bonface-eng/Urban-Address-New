@@ -391,3 +391,18 @@ body:has(.signup-auth-page) {
 .auth-page:not(.shift-auth-page) .auth-secondary-button:hover { border-color: #02C6FE; background: rgba(2,198,254,.08); color: #17677B; }
 .auth-page:not(.shift-auth-page) .auth-divider::before,
 .auth-page:not(.shift-auth-page) .auth-divider::after { background: rgba(255,146,2,.35); }
+
+
+/* Public landing page brand accents. Kept separate from Begin Shift. */
+.landing-theme a:focus-visible,
+.landing-theme button:focus-visible { outline-color: #02C6FE !important; }
+.landing-theme a:hover { text-decoration-color: #02C6FE; }
+.landing-theme footer { border-top-color: #FF5307 !important; }
+.landing-theme footer h3,
+.landing-theme footer .text-zinc-900,
+.landing-theme footer .text-zinc-800 { color: #FFFFFF !important; }
+.landing-theme footer .text-zinc-600,
+.landing-theme footer .text-zinc-700,
+.landing-theme footer .text-zinc-500 { color: #C9CDD5 !important; }
+.landing-theme footer [class*="text-[#FF5307]"] { color: #02C6FE !important; }
+.landing-theme footer [class*="border-[#FF5307]"] { border-color: #02C6FE !important; }

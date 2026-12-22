@@ -1,142 +1,31 @@
 'use client';
-
 import { useState } from 'react';
 import { FileText, Printer, RefreshCw, X } from 'lucide-react';
 import { fmtKES } from '@/lib/utils';
-
-type ReportOrder = {
-  id: string; type?: string | null; status?: string | null; total?: number | null;
-  timestamp_ms?: number | null; created_at?: string | null; payment_method?: string | null;
-  customer_name?: string | null; items?: unknown;
-};
-type ClearedHold = { order_id: string; cleared_at: string; reason?: string | null; order_snapshot?: Record<string, unknown> };
-type ReportPayload = {
-  reportDate: string; generatedAt: string; timezone: string;
-  staff: { id: string; name: string; role: string };
-  transactions: ReportOrder[]; heldBills: ReportOrder[]; clearedHeldBills: ClearedHold[];
-  totals: { paidCount: number; paidAmount: number; heldCount: number; heldAmount: number; clearedHeldCount: number; clearedHeldAmount: number };
-  archiveAvailable: boolean;
-};
-
-function timeLabel(row: ReportOrder) {
-  const value = row.timestamp_ms ? new Date(row.timestamp_ms) : new Date(row.created_at || '');
-  return Number.isNaN(value.getTime()) ? '—' : value.toLocaleTimeString('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit' });
+import type { PeriodFilter, StationFilter } from '@/lib/period-filters';
+type ReportOrder = { id:string; type?:string|null; department?:string|null; status?:string|null; total?:number|null; timestamp_ms?:number|null; created_at?:string|null; payment_method?:string|null; payment_ref?:string|null; cashier_name?:string|null; attendant_name?:string|null; customer_name?:string|null; items?:unknown };
+type ClearedHold = { order_id:string; cleared_at:string; reason?:string|null; order_snapshot?:Record<string,unknown>|null };
+type ReportPayload = { reportPeriodLabel:string; stationLabel:string; dateRange:string; generatedAt:string; timezone:string; staff:{id:string;name:string;role:string}; transactions:ReportOrder[]; heldBills:ReportOrder[]; clearedHeldBills:ClearedHold[]; otherTransactions:ReportOrder[]; totals:{recordCount:number;paidCount:number;paidAmount:number;heldCount:number;heldAmount:number;clearedHeldCount:number;clearedHeldAmount:number;otherCount:number;otherAmount:number}; archiveAvailable:boolean };
+function asItems(v:unknown):Array<{name?:string;quantity?:number;price?:number}>{return Array.isArray(v)?v as Array<{name?:string;quantity?:number;price?:number}>:[]}
+function timeLabel(row:ReportOrder|ClearedHold){const raw='cleared_at' in row?row.cleared_at:row.timestamp_ms?new Date(row.timestamp_ms).toISOString():row.created_at||'';const d=new Date(raw);return Number.isNaN(d.getTime())?'—':d.toLocaleString('en-KE',{timeZone:'Africa/Nairobi',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}
+export function DailyXReportButton({period,station}:{period:PeriodFilter;station:StationFilter}){
+ const [report,setReport]=useState<ReportPayload|null>(null),[open,setOpen]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState('');
+ async function generate(){setLoading(true);setError('');try{const qs=new URLSearchParams({period,station});const res=await fetch('/api/pos/x-report?'+qs.toString(),{cache:'no-store'});const body=await res.json();if(!res.ok)throw new Error(body.error||'Unable to generate your X-report.');setReport(body as ReportPayload);setOpen(true)}catch(e){setError(e instanceof Error?e.message:'Unable to generate your X-report.')}finally{setLoading(false)}}
+ return <>{<div className="relative print:hidden"><button type="button" onClick={generate} disabled={loading} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xl transition hover:bg-[#C2410C] disabled:opacity-60">{loading?<RefreshCw className="h-4 w-4 animate-spin"/>:<FileText className="h-4 w-4"/>}{loading?'Generating…':'Generate X-report'}</button>{error&&<p role="alert" className="mt-2 max-w-xs rounded-lg border border-red-200 bg-white p-3 text-xs text-red-700 shadow-lg">{error}</p>}</div>}
+ {open&&report&&<div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:p-6 print:static print:block print:overflow-visible print:bg-white print:p-0">
+  <div className="x-report-screen-wrap w-full max-w-md print:w-auto print:max-w-none">
+   <div className="mb-3 flex items-center justify-between gap-3 print:hidden"><div className="text-white"><p className="text-xs font-bold uppercase tracking-widest">Sales reconciliation</p><h2 className="text-xl font-black">X-Report · {report.reportPeriodLabel}</h2></div><div className="flex gap-2"><button type="button" onClick={()=>window.print()} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-zinc-950 px-4 text-xs font-bold text-white"><Printer className="h-4 w-4"/> Print</button><button type="button" onClick={()=>setOpen(false)} aria-label="Close X-report" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white"><X className="h-4 w-4"/></button></div></div>
+   <article className="x-report-sheet mx-auto w-[76mm] max-w-full bg-white px-[3mm] py-[3mm] font-mono text-[9px] leading-[1.35] text-black shadow-2xl print:mx-0 print:w-[76mm] print:max-w-none print:p-0 print:shadow-none">
+    <header className="text-center"><h1 className="text-[14px] font-black uppercase">URBAN AUTO EXPRESS</h1><p className="mt-1 text-[9px] font-bold uppercase tracking-wide">SALES HISTORY X-REPORT</p><p className="mt-1 font-bold">{report.reportPeriodLabel} · {report.stationLabel}</p><p>{report.dateRange}</p><p>TIMEZONE: AFRICA/NAIROBI</p><p>PRINTED: {new Date(report.generatedAt).toLocaleString('en-KE',{timeZone:'Africa/Nairobi',hour12:false})}</p></header>
+    <Rule/><div className="space-y-0.5"><p>STAFF: <strong>{report.staff.name}</strong></p><p>ROLE: {report.staff.role}</p><p>STAFF ID: {report.staff.id}</p></div><Rule/>
+    <div className="space-y-1"><p className="flex justify-between font-bold"><span>TOTAL SALES RECORDS</span><span>{report.totals.recordCount}</span></p><p className="flex justify-between font-bold"><span>PAID / CLEARED</span><span>{report.totals.paidCount} · {fmtKES(report.totals.paidAmount)}</span></p><p className="flex justify-between"><span>OPEN HELD BILLS</span><span>{report.totals.heldCount} · {fmtKES(report.totals.heldAmount)}</span></p><p className="flex justify-between"><span>CLEARED HELD BILLS</span><span>{report.totals.clearedHeldCount} · {fmtKES(report.totals.clearedHeldAmount)}</span></p><p className="flex justify-between"><span>OTHER STATUSES</span><span>{report.totals.otherCount} · {fmtKES(report.totals.otherAmount)}</span></p></div><Rule/>
+    <ReportRows title="PAID / CLEARED SALES" rows={report.transactions} empty="NO PAID SALES IN THIS FILTER."/><ReportRows title="OPEN / HELD BILLS" rows={report.heldBills} empty="NO OPEN HELD BILLS."/><ReportRows title="OTHER SALES STATUSES" rows={report.otherTransactions} empty="NO OTHER STATUS RECORDS."/>
+    <section className="mt-2"><p className="border-b border-dashed border-black pb-1 font-bold">PREVIOUSLY CLEARED HELD BILLS ({report.clearedHeldBills.length})</p>{report.archiveAvailable?(report.clearedHeldBills.length?report.clearedHeldBills.map(row=><div key={row.order_id} className="border-b border-dotted border-zinc-400 py-1"><p className="flex justify-between gap-1"><span>{timeLabel(row)}</span><strong>{fmtKES(Number(row.order_snapshot?.total||0))}</strong></p><p className="break-all">REF: {row.order_id} · {String(row.order_snapshot?.type||row.order_snapshot?.department||'—')}</p></div>):<p className="py-1">NO CLEARED HELD BILLS IN THIS PERIOD.</p>):<p className="py-1">ARCHIVE UNAVAILABLE — APPLY THE HELD-BILL ARCHIVE MIGRATION TO INCLUDE CLEARED HELD BILL HISTORY.</p>}</section>
+    <Rule/><div className="space-y-1"><p className="text-center font-black">SUPERVISOR / MANAGER APPROVAL</p><p className="text-center">STAMP THE COMPLETE REPORT BELOW</p><div className="mx-auto mt-2 flex h-[28mm] w-[42mm] items-center justify-center border border-dashed border-black text-center text-[8px] font-bold">OFFICIAL STAMP</div><p className="mt-3 border-b border-black pb-1">SIGNATURE: __________________________________</p><p className="pt-1">NAME: ______________________________________</p><p>DATE & TIME: _________________________________</p></div><Rule/><footer className="text-center font-bold"><p>END OF X-REPORT</p><p>RETAIN FOR SALES RECONCILIATION</p><p>URBAN AUTO EXPRESS</p></footer>
+   </article>
+  </div>
+  <style jsx global>{`@media print{@page{size:80mm auto;margin:2mm}html,body{width:80mm!important;margin:0!important;padding:0!important;background:#fff!important}body *{visibility:hidden!important}.x-report-sheet,.x-report-sheet *{visibility:visible!important}.x-report-screen-wrap{position:absolute!important;left:0!important;top:0!important;width:76mm!important;max-width:none!important}.x-report-sheet{display:block!important;width:76mm!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;border:0!important}.x-report-sheet section,.x-report-sheet header,.x-report-sheet tr{break-inside:avoid}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}`}</style>
+ </div>}</>;
 }
-function itemCount(value: unknown) { return Array.isArray(value) ? value.length : 0; }
-
-export function DailyXReportButton() {
-  const [report, setReport] = useState<ReportPayload | null>(null);
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  async function generate() {
-    setLoading(true); setError('');
-    try {
-      const response = await fetch('/api/pos/x-report', { cache: 'no-store' });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || 'Unable to generate your X-report.');
-      setReport(body as ReportPayload); setOpen(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate your X-report.');
-    } finally { setLoading(false); }
-  }
-
-  return (
-    <>
-      <div className="relative print:hidden">
-        <button type="button" onClick={generate} disabled={loading}
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xl transition hover:bg-[#C2410C] disabled:opacity-60">
-          {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-          {loading ? 'Generating…' : 'Generate X-report'}
-        </button>
-        {error && <p role="alert" className="mt-2 max-w-xs rounded-lg border border-red-200 bg-white p-3 text-xs text-red-700 shadow-lg">{error}</p>}
-      </div>
-
-      {open && report && (
-        <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:p-6 print:static print:block print:overflow-visible print:bg-white print:p-0">
-          <section className="x-report-sheet w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl sm:p-8 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
-            <div className="mb-5 flex items-center justify-between gap-3 print:hidden">
-              <div><p className="text-xs font-bold uppercase tracking-widest text-orange-700">Daily reconciliation</p><h2 className="text-xl font-black text-zinc-950">Staff X-Report</h2></div>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => window.print()} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-zinc-950 px-4 text-xs font-bold text-white"><Printer className="h-4 w-4" /> Print</button>
-                <button type="button" onClick={() => setOpen(false)} aria-label="Close X-report" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200"><X className="h-4 w-4" /></button>
-              </div>
-            </div>
-
-            <header className="border-b-2 border-zinc-950 pb-4 text-center">
-              <h1 className="text-xl font-black uppercase tracking-wide text-zinc-950">Urban Auto Express</h1>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em]">Daily Staff X-Report · Interim Shift Report</p>
-              <p className="mt-2 text-sm font-semibold">Business date: {report.reportDate} (Africa/Nairobi)</p>
-              <p className="mt-1 text-xs text-zinc-600">Generated: {new Date(report.generatedAt).toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' })}</p>
-            </header>
-
-            <div className="grid grid-cols-2 gap-3 border-b border-zinc-300 py-4 text-sm sm:grid-cols-3">
-              <div><p className="text-[10px] font-bold uppercase text-zinc-500">Staff member</p><p className="font-bold">{report.staff.name}</p></div>
-              <div><p className="text-[10px] font-bold uppercase text-zinc-500">Role</p><p className="font-bold">{report.staff.role}</p></div>
-              <div><p className="text-[10px] font-bold uppercase text-zinc-500">Staff ID</p><p className="break-all font-mono text-xs">{report.staff.id}</p></div>
-            </div>
-
-            <div className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <Summary label="Paid transactions" value={String(report.totals.paidCount)} amount={fmtKES(report.totals.paidAmount)} />
-              <Summary label="Open held bills" value={String(report.totals.heldCount)} amount={fmtKES(report.totals.heldAmount)} />
-              <Summary label="Cleared held bills" value={String(report.totals.clearedHeldCount)} amount={fmtKES(report.totals.clearedHeldAmount)} />
-            </div>
-
-            <ReportSection title="Cleared / Paid Transactions" rows={report.transactions} empty="No paid transactions recorded for this staff member today." />
-            <ReportSection title="Outstanding Held Bills" rows={report.heldBills} empty="No outstanding held bills." />
-
-            <section className="mt-5">
-              <h3 className="border-b border-zinc-400 pb-2 text-xs font-black uppercase tracking-wider">Previously Cleared Held Bills</h3>
-              {report.archiveAvailable ? report.clearedHeldBills.length ? (
-                <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="border-b text-left"><th className="py-2">Time</th><th>Bill ref</th><th>Reason</th><th className="text-right">Value</th></tr></thead><tbody>
-                  {report.clearedHeldBills.map((row) => <tr key={row.order_id} className="border-b border-zinc-200"><td className="py-2">{new Date(row.cleared_at).toLocaleTimeString('en-KE', { timeZone: 'Africa/Nairobi' })}</td><td>{row.order_id.slice(0, 12)}</td><td>{row.reason || '—'}</td><td className="text-right">{fmtKES(Number(row.order_snapshot?.total || 0))}</td></tr>)}
-                </tbody></table></div>
-              ) : <p className="py-3 text-xs text-zinc-500">No held bills cleared today.</p> : <p className="py-3 text-xs text-amber-800">Historical held-bill archive is not enabled yet. Apply the supplied Supabase migration to include cleared held bills in this report.</p>}
-            </section>
-
-            {!report.archiveAvailable && <p className="mt-3 border border-amber-300 bg-amber-50 p-2 text-[10px] text-amber-900">Cleared-held-bill history is unavailable until the archive migration is applied. Paid transactions and currently held bills are shown above.</p>}
-
-            <div className="mt-8 border-t-2 border-zinc-950 pt-4">
-              <p className="text-center text-xs font-black uppercase tracking-[0.18em]">Supervisor / Manager Verification</p>
-              <p className="mt-1 text-center text-[10px] text-zinc-600">Review and stamp the complete report. This section is reserved for physical authorization.</p>
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1.2fr]">
-                <div className="flex min-h-32 flex-col items-center justify-center border-2 border-dashed border-zinc-500 p-3 text-center">
-                  <span className="text-xs font-black uppercase tracking-widest text-zinc-500">Official stamp</span>
-                  <span className="mt-2 text-[10px] text-zinc-400">STAMP THE FULL REPORT HERE</span>
-                </div>
-                <div className="flex min-h-32 flex-col justify-end border border-zinc-300 p-3">
-                  <div className="mb-2 border-b border-zinc-700" />
-                  <p className="text-xs font-bold">Supervisor / Manager signature</p>
-                  <p className="mt-2 text-[10px] text-zinc-500">Printed name: ______________________________</p>
-                  <p className="mt-1 text-[10px] text-zinc-500">Date & time: __________________________________</p>
-                </div>
-              </div>
-              <p className="mt-4 text-center text-[9px] font-semibold uppercase tracking-wider text-zinc-500">End of staff daily X-report · Retain for shift reconciliation</p>
-            </div>
-          </section>
-          <style jsx global>{`
-            @media print {
-              @page { size: A4 portrait; margin: 12mm; }
-              body * { visibility: hidden !important; }
-              .x-report-sheet, .x-report-sheet * { visibility: visible !important; }
-              .x-report-sheet { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; }
-            }
-          `}</style>
-        </div>
-      )}
-    </>
-  );
-}
-
-function Summary({ label, value, amount }: { label: string; value: string; amount: string }) {
-  return <div className="rounded-lg border border-zinc-300 p-3"><p className="text-[9px] font-bold uppercase text-zinc-500">{label}</p><p className="mt-1 text-lg font-black tabular-nums">{value}</p><p className="text-xs font-semibold">{amount}</p></div>;
-}
-
-function ReportSection({ title, rows, empty }: { title: string; rows: ReportOrder[]; empty: string }) {
-  return <section className="mt-5"><h3 className="border-b border-zinc-400 pb-2 text-xs font-black uppercase tracking-wider">{title} <span className="float-right">{rows.length}</span></h3>
-    {rows.length ? <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="border-b text-left"><th className="py-2">Time</th><th>Reference</th><th>Department</th><th>Customer / items</th><th>Status</th><th className="text-right">Amount</th></tr></thead><tbody>
-      {rows.map((row) => <tr key={row.id} className="border-b border-zinc-200"><td className="py-2 whitespace-nowrap">{timeLabel(row)}</td><td className="font-mono">{row.id.slice(0, 10)}</td><td>{row.type || '—'}</td><td>{row.customer_name || `${itemCount(row.items)} item(s)`}</td><td className="font-bold">{row.status}</td><td className="text-right font-semibold">{fmtKES(Number(row.total || 0))}</td></tr>)}
-    </tbody></table></div> : <p className="py-3 text-xs text-zinc-500">{empty}</p>}
-  </section>;
-}
+function Rule(){return <div className="my-2 border-t border-dashed border-black"/>}
+function ReportRows({title,rows,empty}:{title:string;rows:ReportOrder[];empty:string}){return <section className="mt-2"><p className="border-b border-dashed border-black pb-1 font-bold">{title} ({rows.length})</p>{rows.length?rows.map(row=><div key={row.id} className="border-b border-dotted border-zinc-400 py-1.5"><p className="flex justify-between gap-1"><span>{timeLabel(row)}</span><strong>{fmtKES(Number(row.total||0))}</strong></p><p className="break-all">REF: {row.id} · {String(row.type||row.department||'—').toUpperCase()}</p><p>STATUS: {String(row.status||'—').toUpperCase()} · PAY: {row.payment_method||'—'}</p><p>CASHIER: {row.cashier_name||row.attendant_name||'—'}</p>{row.customer_name&&<p>CUSTOMER: {row.customer_name}</p>}{asItems(row.items).map((item,i)=><p key={i} className="flex justify-between gap-1 pl-2"><span className="min-w-0 break-words">{item.quantity||1} x {item.name||'Item'}</span><span className="shrink-0">{fmtKES(Number(item.price||0)*Number(item.quantity||1))}</span></p>)}{row.payment_ref&&<p>PAY REF: {row.payment_ref}</p>}</div>):<p className="py-1">{empty}</p>}</section>}

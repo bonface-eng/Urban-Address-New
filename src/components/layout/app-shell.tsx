@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, UserCog } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Menu, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { friendlyError, MESSAGES } from '@/lib/messages';
@@ -319,7 +319,8 @@ export function AppShell({
           id="app-sidebar-rail"
           aria-label="Navigation menu"
           className={cn(
-            'fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-zinc-200/80 bg-white text-zinc-900',
+            'fixed inset-y-0 left-0 z-50 h-[100dvh] flex-col border-r border-zinc-200/80 bg-white text-zinc-900',
+            pinnedExpanded ? 'flex' : 'hidden lg:flex',
             railExpanded ? 'w-[224px] shadow-2xl shadow-zinc-900/15' : 'w-[56px] shadow-none',
           )}
         >
@@ -369,9 +370,10 @@ export function AppShell({
         </aside>
 
         {/* Main area keeps fixed left offset equal to collapsed rail width (56px) on ALL viewports — zero reflow */}
-        <div className="flex min-w-0 flex-1 flex-col pl-[56px]">
+        <div className="flex min-w-0 flex-1 flex-col pl-0 lg:pl-[56px]">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white px-3 sm:px-5 md:px-6">
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <button type="button" onClick={() => setPinnedExpanded(true)} aria-label="Open navigation menu" aria-controls="app-sidebar-rail" aria-expanded={pinnedExpanded} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] lg:hidden"><Menu className="h-5 w-5" aria-hidden="true" /></button>
               <div className="lg:hidden">
                 <Image src="/assets/logo.png" alt="Urban Auto Express" width={104} height={32} className="h-7 w-auto object-contain" />
               </div>

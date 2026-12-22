@@ -91,7 +91,7 @@ export default function InventoryPage() {
         supabase.auth.getUser(),
         supabase
           .from('inventory')
-          .select('id,name,category,price,cost_price,stock_level,min_stock,unit,department,barcode,track_stock,archived,service_type,image_url')
+          .select('id,name,category,price,cost_price,stock_level,min_stock,unit,department,barcode,track_stock,archived,is_active,service_type,image_url')
           .order('name', { ascending: true })
           .limit(5000),
       ]);
@@ -141,6 +141,7 @@ export default function InventoryPage() {
   const scoped = useMemo(() => {
     return items.filter((i) => {
       if (tab === 'SERVICES') return isService(i);
+      if (isService(i)) return false;
       if (tab === 'LOUNGE') return (i.unit || '').toUpperCase() === 'LOUNGE';
       if (tab === 'STORE') return (i.unit || '').toUpperCase() === 'STORE';
       return !isService(i);
@@ -168,16 +169,17 @@ export default function InventoryPage() {
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const stats = useMemo(() => {
-    const active = scoped.filter((i) => !i.archived);
+    const active = scoped.filter((i) => !i.archived && i.is_active !== false);
     if (tab === 'SERVICES') {
       const avg = active.length > 0 ? active.reduce((s, i) => s + num(i.price), 0) / active.length : 0;
       const categories = new Set(active.map((i) => (i.category || 'General').trim())).size;
       return { isServices: true as const, count: active.length, archived: scoped.length - active.length, avg, categories };
     }
     const low = active.filter((i) => i.track_stock !== false && num(i.stock_level) <= num(i.min_stock)).length;
-    const retail = active.reduce((s, i) => s + Math.max(0, num(i.stock_level)) * num(i.price), 0);
-    const cost = active.reduce((s, i) => s + Math.max(0, num(i.stock_level)) * num(i.cost_price), 0);
-    return { isServices: false as const, count: active.length, low, retail, cost };
+    const stockTracked = active.filter((i) => i.track_stock !== false && !isService(i));
+    const retail = stockTracked.reduce((s, i) => s + Math.max(0, num(i.stock_level)) * Math.max(0, num(i.price)), 0);
+    const cost = stockTracked.reduce((s, i) => s + Math.max(0, num(i.stock_level)) * Math.max(0, num(i.cost_price)), 0);
+    return { isServices: false as const, count: stockTracked.length, low, retail, cost };
   }, [scoped, tab]);
 
   async function submitStockChange(item: InventoryItem, delta: number, reason: string): Promise<boolean> {

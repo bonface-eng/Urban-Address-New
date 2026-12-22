@@ -224,3 +224,77 @@ body:has(.signup-auth-page) {
   .signup-auth-page { padding: .75rem; }
   .signup-auth-card { margin-block: .25rem; }
 }
+
+
+/* Responsive authentication layouts: compact, content-led sizing on phones and tablets. */
+@media (max-width: 1023px) {
+  html:has(.auth-page), body:has(.auth-page) {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .auth-page {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    align-items: center;
+    overflow: visible;
+    padding: clamp(.75rem, 3vw, 1.5rem);
+  }
+  .auth-card {
+    width: min(100%, 34rem);
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    margin-block: auto;
+    padding: clamp(1.1rem, 3.2vw, 1.75rem);
+  }
+  .auth-logo { width: clamp(112px, 25vw, 160px); }
+  .auth-description { margin-bottom: .9rem; }
+  .auth-form { gap: .75rem; }
+  .auth-divider { margin: .75rem 0 .55rem; }
+  .signup-auth-page { align-items: flex-start; }
+  .signup-auth-card { margin-block: .25rem; }
+}
+@media (max-width: 600px) {
+  .auth-page { padding: .65rem; background-position: 55% center; }
+  .auth-card { border-radius: 16px; padding: 1rem; }
+  .auth-logo { width: 116px; margin-bottom: .55rem; }
+  .auth-eyebrow { font-size: .62rem; letter-spacing: .12em; }
+  .auth-heading { font-size: clamp(1.45rem, 7vw, 1.8rem); }
+  .auth-description { font-size: .8rem; line-height: 1.45; margin: .35rem 0 .75rem; }
+  .auth-field input, .auth-field select { min-height: 46px; }
+  .auth-primary-button, .auth-secondary-button { min-height: 46px; }
+  .signup-auth-page { padding: .5rem; }
+  .signup-auth-card { padding: .95rem; }
+}
+
+/* Begin-shift uses a scroll-safe viewport on compact devices; no content is clipped. */
+.shift-auth-page { min-height: 100svh; min-height: 100dvh; }
+.shift-auth-content { min-height: 100svh; min-height: 100dvh; }
+@media (max-width: 1023px) {
+  .shift-auth-page { height: auto; overflow-y: auto; }
+  .shift-auth-content { height: auto; min-height: 100svh; min-height: 100dvh; gap: .75rem; }
+  .shift-auth-content > section { flex: 0 0 auto; justify-content: flex-start; padding-top: clamp(.75rem, 3vh, 1.5rem); padding-bottom: 1rem; }
+  .shift-auth-content header { flex-shrink: 0; }
+  .shift-auth-content footer { margin-top: auto; padding-bottom: .25rem; }
+  .shift-auth-content h1 { overflow-wrap: anywhere; }
+}
+@media (max-width: 600px) {
+  .shift-auth-content { padding: .75rem .9rem 1rem; }
+  .shift-auth-content header > div:first-child { padding: .45rem .65rem; }
+  .shift-auth-content header img { height: 2rem; }
+  .shift-auth-content section { gap: .85rem; }
+  .shift-auth-content section h1 { font-size: clamp(2.35rem, 11vw, 3.5rem); line-height: .98; }
+  .shift-auth-content section .font-mono { font-size: clamp(2rem, 9vw, 3rem); }
+  .shift-auth-content section .tracking-\[0\.4em\] { letter-spacing: .18em; }
+  .shift-auth-content section .tracking-\[0\.3em\] { letter-spacing: .14em; }
+  .shift-auth-content section .rounded-\[2rem\] { border-radius: 1.25rem; }
+  .shift-auth-content section .p-\[1\.25rem\] { padding: .85rem; }
+  .shift-auth-content footer { gap: .5rem; font-size: 8px; letter-spacing: .1em; }
+}
+@media (max-height: 700px) and (max-width: 1023px) {
+  .shift-auth-content { min-height: 100dvh; }
+  .shift-auth-content section { padding-top: .5rem; padding-bottom: .75rem; }
+}

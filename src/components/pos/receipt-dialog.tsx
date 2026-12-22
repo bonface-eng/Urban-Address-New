@@ -44,17 +44,17 @@ export function ReceiptDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-[100dvh] w-full max-w-2xl flex-col overflow-hidden bg-card shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-accent/40">
-        <div className="flex shrink-0 items-center justify-between border-b border-border bg-secondary px-5 py-3.5">
+      <div className="flex h-[100dvh] w-full max-w-2xl flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-[#FFEDD5]">
+        <div className="flex shrink-0 items-center justify-between border-b border-zinc-100 bg-[#FFF9F2] px-5 py-3.5">
           <div>
-            <h2 className="text-sm font-bold text-foreground">
+            <h2 className="text-sm font-bold text-zinc-900">
               {data.isReprint
                 ? 'Receipt Reprint (Duplicate)'
                 : isUnpaid
                   ? 'Provisional Bill — Not Paid'
                   : 'Receipt Ready'}
             </h2>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[11px] text-zinc-500">
               {data.receiptNumber || data.id}
             </p>
           </div>
@@ -62,7 +62,7 @@ export function ReceiptDialog({
             type="button"
             onClick={onClose}
             aria-label="Close receipt dialog"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:border-accent/40 hover:bg-accent/20 hover:text-primary"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -72,12 +72,12 @@ export function ReceiptDialog({
           <ReceiptPreview data={data} />
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-5 py-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-[#FAF9F7] px-5 py-3">
           {onNewSale && (
             <button
               type="button"
               onClick={onNewSale}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]"
             >
               <Plus className="h-4 w-4" /> New Sale
             </button>
@@ -85,7 +85,7 @@ export function ReceiptDialog({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[42px] items-center rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent/20"
+            className="inline-flex min-h-[42px] items-center rounded-xl border border-zinc-300 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-[#FFF7ED]"
           >
             Close
           </button>

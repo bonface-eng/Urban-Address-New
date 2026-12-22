@@ -64,6 +64,14 @@ test('CASHIER is least-privilege and scoped to assigned stations', () => {
   assert.equal(canAccess(loungeCashier, 'settings_admin'), false);
 });
 
+test('Store cashier can access own commissions without gaining all-staff access', () => {
+  const storeCashier = { role: 'CASHIER', assignedUnits: ['STORE'], status: 'active' };
+  assert.equal(canAccess(storeCashier, 'pos_store'), true);
+  assert.equal(canAccess(storeCashier, 'commissions_own'), true);
+  assert.equal(canAccess(storeCashier, 'commissions_all'), false);
+  assert.equal(canAccessRoute(storeCashier, '/commissions'), true);
+});
+
 test('CASHIER_CARWASH accesses carwash POS and commissions only', () => {
   const cwCashier = { role: 'CASHIER', assignedUnits: ['CARWASH'], status: 'active' };
   assert.equal(canAccess(cwCashier, 'pos_carwash'), true);

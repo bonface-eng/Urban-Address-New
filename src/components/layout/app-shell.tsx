@@ -332,7 +332,7 @@ export function AppShell({
 
   return (
     <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
-      <div className="urban-theme flex min-h-[100dvh] bg-[#FAF9F7]">
+      <div className="flex min-h-[100dvh] bg-[#FAF9F7]">
         {/* Backdrop is limited to compact screens; desktop navigation occupies its own column. */}
         {pinnedExpanded && (
           <div

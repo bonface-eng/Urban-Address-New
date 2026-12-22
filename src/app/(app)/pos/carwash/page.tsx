@@ -34,7 +34,7 @@ import { LiveHeldBillsRail, type LiveHeldBillItem } from '@/components/pos/live-
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
-import { Car, Clock, History, Printer, Search, X } from 'lucide-react';
+import { Car, Clock, History, Printer, Search, X, Banknote, Smartphone, CreditCard } from 'lucide-react';
 
 type Service = { id: string; name: string; category: string; price: number; commission: number | null; service_type?: string | null; unit?: string };
 type Attendant = { id: string; display_name: string; role: string };
@@ -984,8 +984,12 @@ export default function CarwashPOS() {
                   <option value="CASH">Cash</option>
                   <option value="MPESA">M-Pesa</option>
                   <option value="CARD">Card</option>
-                  <option value="MOBILE">Mobile</option>
                 </select>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-zinc-500" aria-label="Available payment methods">
+                  <span className="inline-flex items-center gap-1.5"><Banknote className="h-4 w-4 text-emerald-600" aria-hidden="true" /> Cash</span>
+                  <span className="inline-flex items-center gap-1.5"><Smartphone className="h-4 w-4 text-green-600" aria-hidden="true" /> M-Pesa</span>
+                  <span className="inline-flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-sky-600" aria-hidden="true" /> Card</span>
+                </div>
               </label>
               {paymentMethod === 'MPESA' && (
                 <label className="text-xs font-medium text-zinc-700">M-Pesa Reference

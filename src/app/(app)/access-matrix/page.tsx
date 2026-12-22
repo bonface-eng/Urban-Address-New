@@ -293,7 +293,7 @@ export default function AccessMatrixPage() {
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -322,7 +322,7 @@ export default function AccessMatrixPage() {
             type="button"
             onClick={() => setTab(t.id as typeof tab)}
             className={`min-h-[42px] rounded-xl px-4 text-xs font-bold uppercase tracking-wider transition ${
-              tab === t.id ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'border border-zinc-200 bg-white text-zinc-600 hover:border-[#FED7AA] hover:text-[#C2410C]'
+              tab === t.id ? 'bg-primary text-white shadow-sm shadow-primary/30' : 'border border-border bg-card text-muted-foreground hover:border-accent/40 hover:text-primary'
             }`}
           >
             {t.label}
@@ -331,12 +331,12 @@ export default function AccessMatrixPage() {
       </div>
 
       {tab === 'matrix' && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-xs">
               <thead>
-                <tr className="border-b border-[#FFEDD5] bg-[#FFF9F2] text-left text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-                  <th className="sticky left-0 z-10 bg-[#FFF9F2] px-4 py-3">Feature</th>
+                <tr className="border-b border-accent/40 bg-secondary text-left text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <th className="sticky left-0 z-10 bg-secondary px-4 py-3">Feature</th>
                   {FEATURE_ROLES.map((role) => (
                     <th key={role} className="px-2 py-3 text-center whitespace-nowrap">
                       {role.replace('_', ' ')}
@@ -346,10 +346,10 @@ export default function AccessMatrixPage() {
               </thead>
               <tbody>
                 {FEATURES.map((feat) => (
-                  <tr key={feat.key} className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50/70">
-                    <td className="sticky left-0 bg-white px-4 py-2.5">
-                      <p className="font-semibold text-zinc-900">{feat.label}</p>
-                      <p className="text-[10px] text-zinc-400">{feat.section} · {feat.key}</p>
+                  <tr key={feat.key} className="border-b border-border last:border-0 hover:bg-muted/70">
+                    <td className="sticky left-0 bg-card px-4 py-2.5">
+                      <p className="font-semibold text-foreground">{feat.label}</p>
+                      <p className="text-[10px] text-muted-foreground">{feat.section} · {feat.key}</p>
                     </td>
                     {FEATURE_ROLES.map((role) => {
                       const locked = ADMIN_STAFF_ROLES.has(role);
@@ -357,7 +357,7 @@ export default function AccessMatrixPage() {
                       return (
                         <td key={role} className="px-2 py-2 text-center">
                           {locked ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-primary">
                               Manage
                             </span>
                           ) : (
@@ -371,7 +371,7 @@ export default function AccessMatrixPage() {
                                   ? 'border-orange-300 bg-orange-50 text-[#c2410c]'
                                   : level === 'view'
                                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                    : 'border-zinc-200 bg-zinc-50 text-zinc-400'
+                                    : 'border-border bg-muted text-muted-foreground'
                               }`}
                             >
                               {LEVELS.map((l) => (
@@ -393,21 +393,21 @@ export default function AccessMatrixPage() {
       {tab === 'approvals' && (
         <div className="space-y-3">
           {pendingApprovals.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center text-sm text-zinc-500">
+            <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center text-sm text-muted-foreground">
               {MESSAGES.emptyApprovals}
             </div>
           ) : (
             pendingApprovals.map((req) => (
-              <div key={req.id} className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <div key={req.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-bold text-zinc-900">{req.display_name || 'Unnamed Applicant'}</p>
-                  <p className="text-xs text-zinc-500">{req.email}</p>
-                  <p className="mt-1.5 text-xs text-zinc-700">
-                    Requested Role: <span className="rounded-full bg-orange-50 px-2 py-0.5 font-bold text-[#FF6A00]">{req.requested_role || '—'}</span> · Departments:{' '}
+                  <p className="text-sm font-bold text-foreground">{req.display_name || 'Unnamed Applicant'}</p>
+                  <p className="text-xs text-muted-foreground">{req.email}</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Requested Role: <span className="rounded-full bg-orange-50 px-2 py-0.5 font-bold text-primary">{req.requested_role || '—'}</span> · Departments:{' '}
                     <strong>{(req.requested_units || []).join(', ') || 'None'}</strong>
                   </p>
                   {req.approval_requested_at && (
-                    <p className="mt-1 text-[11px] text-zinc-400">Requested: {fmtDate(req.approval_requested_at)}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Requested: {fmtDate(req.approval_requested_at)}</p>
                   )}
                 </div>
                 <div className="flex gap-2">
@@ -436,8 +436,8 @@ export default function AccessMatrixPage() {
 
       {tab === 'overrides' && (
         <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-500">Select Staff Account</h2>
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">Select Staff Account</h2>
             <div className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
               {staff.map((s) => {
                 const blocked = s.disabled || String(s.status || '').toLowerCase() === 'suspended';
@@ -448,7 +448,7 @@ export default function AccessMatrixPage() {
                     type="button"
                     onClick={() => setSelectedUserId(s.id)}
                     className={`w-full rounded-xl border p-3 text-left transition ${
-                      selected ? 'border-[#FF6A00] bg-[#FFF7ED] text-zinc-900 shadow-sm' : 'border-zinc-200 bg-white hover:border-[#FED7AA]'
+                      selected ? 'border-[#FF6A00] bg-accent/20 text-foreground shadow-sm' : 'border-border bg-card hover:border-accent/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -457,7 +457,7 @@ export default function AccessMatrixPage() {
                         {blocked ? 'Suspended' : 'Active'}
                       </span>
                     </div>
-                    <p className={`mt-0.5 truncate text-[11px] ${selected ? 'text-[#C2410C]' : 'text-zinc-500'}`}>
+                    <p className={`mt-0.5 truncate text-[11px] ${selected ? 'text-primary' : 'text-muted-foreground'}`}>
                       {s.role} · {(s.assigned_units || []).join(', ') || 'No unit'}
                     </p>
                   </button>
@@ -466,13 +466,13 @@ export default function AccessMatrixPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             {selectedStaff ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div>
-                    <h3 className="text-base font-bold text-zinc-900">{selectedStaff.display_name || selectedStaff.email}</h3>
-                    <p className="text-xs text-zinc-500">
+                    <h3 className="text-base font-bold text-foreground">{selectedStaff.display_name || selectedStaff.email}</h3>
+                    <p className="text-xs text-muted-foreground">
                       {selectedStaff.email} · Role: <strong>{selectedStaff.role}</strong>
                     </p>
                   </div>
@@ -513,16 +513,16 @@ export default function AccessMatrixPage() {
                       { defaults: defaultsMap, overrides: userOverridesMap }
                     );
                     return (
-                      <div key={feat.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-100 bg-zinc-50/70 px-3 py-2">
+                      <div key={feat.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/70 px-3 py-2">
                         <div>
-                          <p className="text-xs font-semibold text-zinc-900">{feat.label}</p>
-                          <p className="text-[10px] text-zinc-500">Effective: <strong className="uppercase">{effective}</strong></p>
+                          <p className="text-xs font-semibold text-foreground">{feat.label}</p>
+                          <p className="text-[10px] text-muted-foreground">Effective: <strong className="uppercase">{effective}</strong></p>
                         </div>
                         <select
                           value={currentOverride || 'inherit'}
                           disabled={busyKey === `ov:${selectedStaff.id}:${feat.key}` || ADMIN_STAFF_ROLES.has(String(selectedStaff.role || '').toUpperCase())}
                           onChange={(e) => saveOverride(selectedStaff.id, feat.key, e.target.value as AccessLevel | 'inherit')}
-                          className="h-8 rounded-lg border border-zinc-200 bg-white px-2 text-[11px] font-semibold"
+                          className="h-8 rounded-lg border border-border bg-card px-2 text-[11px] font-semibold"
                         >
                           <option value="inherit">Use Role Default</option>
                           <option value="none">None (Deny)</option>
@@ -535,18 +535,18 @@ export default function AccessMatrixPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Select a staff account to manage overrides.</p>
+              <p className="text-sm text-muted-foreground">Select a staff account to manage overrides.</p>
             )}
           </div>
         </div>
       )}
 
       {tab === 'audit' && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-xs">
               <thead>
-                <tr className="border-b border-zinc-100 bg-zinc-50 text-left text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                <tr className="border-b border-border bg-muted text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Action</th>
                   <th className="px-4 py-3">Role</th>
@@ -555,14 +555,14 @@ export default function AccessMatrixPage() {
               </thead>
               <tbody>
                 {auditRows.length === 0 ? (
-                  <tr><td colSpan={4} className="px-4 py-8 text-center text-zinc-500">No audit history entries found.</td></tr>
+                  <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">No audit history entries found.</td></tr>
                 ) : (
                   auditRows.map((a) => (
-                    <tr key={a.id} className="border-b border-zinc-100 last:border-0">
-                      <td className="px-4 py-3 whitespace-nowrap text-zinc-500">{fmtDate(a.created_at)}</td>
-                      <td className="px-4 py-3 font-mono font-bold text-zinc-900">{a.action}</td>
-                      <td className="px-4 py-3 text-zinc-600">{a.role || '—'}</td>
-                      <td className="px-4 py-3 text-zinc-700">{a.details || '—'}</td>
+                    <tr key={a.id} className="border-b border-border last:border-0">
+                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(a.created_at)}</td>
+                      <td className="px-4 py-3 font-mono font-bold text-foreground">{a.action}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{a.role || '—'}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{a.details || '—'}</td>
                     </tr>
                   ))
                 )}

@@ -498,14 +498,14 @@ export default function LoungePOS() {
               <span className="font-semibold">Kitchen order sent</span> (#{editingOrderId.slice(0, 8)}). You can resend/update, or checkout to complete the same bill.
             </div>
           )}
-          <label className="block text-xs font-medium text-zinc-700">Table Number (optional)
-            <input value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="e.g. T4" className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          <label className="block text-xs font-medium text-muted-foreground">Table Number (optional)
+            <input value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="e.g. T4" className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
           </label>
-          <label className="block text-xs font-medium text-zinc-700">Discount (KES)
-            <input type="number" min={0} value={discount} onChange={e => setDiscount(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          <label className="block text-xs font-medium text-muted-foreground">Discount (KES)
+            <input type="number" min={0} value={discount} onChange={e => setDiscount(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
           </label>
-          <label className="block text-xs font-medium text-zinc-700">Payment method
-            <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+          <label className="block text-xs font-medium text-muted-foreground">Payment method
+            <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
               <option value="CASH">Cash</option>
               <option value="MPESA">M-Pesa</option>
               <option value="CARD">Card</option>
@@ -513,14 +513,14 @@ export default function LoungePOS() {
             </select>
           </label>
           {paymentMethod === 'MPESA' && (
-            <label className="block text-xs font-medium text-zinc-700">M-Pesa Reference
-              <input value={paymentRef} onChange={e => setPaymentRef(e.target.value.toUpperCase())} placeholder="e.g. SKJ48X9P21" className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 font-mono text-sm uppercase outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            <label className="block text-xs font-medium text-muted-foreground">M-Pesa Reference
+              <input value={paymentRef} onChange={e => setPaymentRef(e.target.value.toUpperCase())} placeholder="e.g. SKJ48X9P21" className="mt-1 h-11 w-full rounded-xl border border-border px-3 font-mono text-sm uppercase outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
             </label>
           )}
           {paymentMethod === 'CASH' && (
-            <label className="block text-xs font-medium text-zinc-700">Cash tendered
-              <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
-              <span className="mt-1 block text-[11px] text-zinc-500">Change: <span className="font-medium tabular-nums text-zinc-700">{fmtKES(changeDue)}</span></span>
+            <label className="block text-xs font-medium text-muted-foreground">Cash tendered
+              <input type="number" min={0} value={cashTendered} onChange={e => setCashTendered(num(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+              <span className="mt-1 block text-[11px] text-muted-foreground">Change: <span className="font-medium tabular-nums text-muted-foreground">{fmtKES(changeDue)}</span></span>
             </label>
           )}
         </div>
@@ -542,10 +542,10 @@ export default function LoungePOS() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
-              <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
+            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-accent/40 bg-card px-4 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20">
+              <History className="h-4 w-4 text-primary" /> Reprint ({receiptHistory.length})
             </button>
-            <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]">
+            <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90">
               <PauseCircle className="h-4 w-4" /> Recall Bill
             </button>
           </div>
@@ -564,7 +564,7 @@ export default function LoungePOS() {
           <button
             type="button"
             onClick={undoPending}
-            className="min-h-[44px] rounded-xl border border-amber-300 bg-white px-4 text-xs font-bold uppercase tracking-wider text-amber-900 hover:bg-amber-100"
+            className="min-h-[44px] rounded-xl border border-amber-300 bg-card px-4 text-xs font-bold uppercase tracking-wider text-amber-900 hover:bg-amber-100"
           >
             Undo
           </button>
@@ -572,22 +572,22 @@ export default function LoungePOS() {
       )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] 3xl:grid-cols-[minmax(0,1fr)_420px_340px]">
-        <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-100 p-5">
+        <div className="min-w-0 rounded-2xl border border-border bg-card shadow-sm">
+          <div className="border-b border-border p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Catalogue</p>
-                <h2 className="mt-1 text-lg font-bold text-zinc-900">Products</h2>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Catalogue</p>
+                <h2 className="mt-1 text-lg font-bold text-foreground">Products</h2>
               </div>
               <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products..." className="h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products..." className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
               </div>
             </div>
             <div className="mt-4 -mx-1 overflow-x-auto px-1 pb-1">
               <div className="flex min-w-max gap-2">
                 {categories.map(c => (
-                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'}`}>
+                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-primary text-white shadow-sm shadow-primary/30' : 'bg-accent/20 text-primary hover:bg-accent/40'}`}>
                     {c}
                   </button>
                 ))}
@@ -596,17 +596,17 @@ export default function LoungePOS() {
           </div>
           <div className="p-5">
             {loading ? (
-              <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">{[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-zinc-50" />)}</div>
+              <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">{[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-border bg-muted" />)}</div>
             ) : (
               <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
                 {filtered.map(p => {
                   const out = p.track_stock !== false && num(p.stock_level) <= 0;
                   return (
-                    <button key={p.id} type="button" onClick={() => !out && addProduct(p)} disabled={out} className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${out ? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200 bg-white hover:border-[#F97316]/40 hover:shadow-sm'}`}>
+                    <button key={p.id} type="button" onClick={() => !out && addProduct(p)} disabled={out} className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${out ? 'cursor-not-allowed border-border bg-muted opacity-60' : 'border-border bg-card hover:border-[#F97316]/40 hover:shadow-sm'}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-zinc-900">{p.name}</p>
-                          <p className="mt-0.5 text-[11px] uppercase tracking-[0.04em] text-zinc-500">{p.category}</p>
+                          <p className="truncate font-medium text-foreground">{p.name}</p>
+                          <p className="mt-0.5 text-[11px] uppercase tracking-[0.04em] text-muted-foreground">{p.category}</p>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${out ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{out ? 'Out' : `${num(p.stock_level)}`}</span>
                       </div>
@@ -615,9 +615,9 @@ export default function LoungePOS() {
                   );
                 })}
                 {filtered.length === 0 && (
-                  <div className="col-span-full rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-10 text-center">
-                    <p className="text-sm font-medium text-zinc-700">No products found</p>
-                    <p className="mt-1 text-xs text-zinc-500">Try a different search or category.</p>
+                  <div className="col-span-full rounded-xl border border-dashed border-border bg-muted/60 px-4 py-10 text-center">
+                    <p className="text-sm font-medium text-muted-foreground">No products found</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Try a different search or category.</p>
                   </div>
                 )}
               </div>
@@ -683,15 +683,15 @@ export default function LoungePOS() {
 
       {showReprint && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Reprint lounge receipts">
-          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
-                <h3 className="text-sm font-bold text-zinc-900">Lounge Receipt Reprint History</h3>
-                <p className="text-xs text-zinc-500">Reprinting creates a duplicate slip only — no new order or stock deduction.</p>
+                <h3 className="text-sm font-bold text-foreground">Lounge Receipt Reprint History</h3>
+                <p className="text-xs text-muted-foreground">Reprinting creates a duplicate slip only — no new order or stock deduction.</p>
               </div>
-              <button type="button" onClick={() => setShowReprint(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setShowReprint(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
-            <div className="border-b border-zinc-100 px-4 py-2.5">
+            <div className="border-b border-border px-4 py-2.5">
               <PeriodStationBar
                 period={historyPeriod}
                 onPeriodChange={setHistoryPeriod}
@@ -704,17 +704,17 @@ export default function LoungePOS() {
                 const bounds = getPeriodBounds(historyPeriod);
                 const visibleHistory = receiptHistory.filter((h) => matchesPeriod(h.timestamp, bounds));
                 if (visibleHistory.length === 0) {
-                  return <p className="py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</p>;
+                  return <p className="py-10 text-center text-sm text-muted-foreground">{MESSAGES.emptySales}</p>;
                 }
                 return visibleHistory.map((h) => (
-                  <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3">
+                  <div key={h.receiptNumber || h.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
                     <div>
-                      <p className="font-mono text-xs font-bold text-zinc-900">{h.receiptNumber || h.id}</p>
-                      <p className="text-[11px] text-zinc-500">{h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} {h.tableNumber ? `· Table ${h.tableNumber}` : ''}</p>
+                      <p className="font-mono text-xs font-bold text-foreground">{h.receiptNumber || h.id}</p>
+                      <p className="text-[11px] text-muted-foreground">{h.timestamp ? new Date(h.timestamp).toLocaleString('en-KE') : '—'} · {h.paymentMethod} {h.tableNumber ? `· Table ${h.tableNumber}` : ''}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-bold tabular-nums text-zinc-900">{fmtKES(h.total)}</span>
-                      <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold text-white hover:bg-[#EA580C]"><Printer className="h-3.5 w-3.5" /> Reprint</button>
+                      <span className="font-bold tabular-nums text-foreground">{fmtKES(h.total)}</span>
+                      <button type="button" onClick={() => handleReprint(h)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-white hover:bg-primary/90"><Printer className="h-3.5 w-3.5" /> Reprint</button>
                     </div>
                   </div>
                 ));
@@ -726,19 +726,19 @@ export default function LoungePOS() {
 
       {showHeld && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Recall held lounge bills">
-          <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-xl">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
               <div>
-                <h3 className="font-semibold text-zinc-900">Recall Lounge Bill</h3>
-                <p className="mt-0.5 text-xs text-zinc-500">Select a held bill to restore it. Checkout will complete the same order.</p>
+                <h3 className="font-semibold text-foreground">Recall Lounge Bill</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">Select a held bill to restore it. Checkout will complete the same order.</p>
               </div>
-              <button onClick={() => setShowHeld(false)} className="min-h-[44px] rounded-lg px-3 text-sm font-medium text-zinc-500 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">Close</button>
+              <button onClick={() => setShowHeld(false)} className="min-h-[44px] rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">Close</button>
             </div>
             <div className="max-h-[60vh] overflow-auto p-4">
               {heldBills.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-zinc-700">No held lounge bills</p>
-                  <p className="mt-1 text-xs text-zinc-500">Held and kitchen-pending bills will appear here.</p>
+                <div className="rounded-xl border border-dashed border-border bg-muted/60 px-4 py-10 text-center">
+                  <p className="text-sm font-medium text-muted-foreground">No held lounge bills</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Held and kitchen-pending bills will appear here.</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -764,18 +764,18 @@ export default function LoungePOS() {
                       },
                     );
                     return (
-                      <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-100 p-3">
+                      <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-zinc-900">{String(b.id).slice(0, 8)} {b.customer_name ? <span className="font-normal text-zinc-500">· {b.customer_name}</span> : null}</p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="text-sm font-semibold text-foreground">{String(b.id).slice(0, 8)} {b.customer_name ? <span className="font-normal text-muted-foreground">· {b.customer_name}</span> : null}</p>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
                             {b.timestamp_ms ? new Date(num(b.timestamp_ms)).toLocaleString('en-KE') : (b.created_at ? new Date(b.created_at).toLocaleString('en-KE') : '—')}
                             {' · '}{itemsCount} items
                             {kitchen ? <span className="ml-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Kitchen: {b.prep_status || b.kitchen_status || 'NEW'}</span> : null}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold tabular-nums text-zinc-900">{fmtKES(num(b.total))}</span>
-                          <button type="button" onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
+                          <span className="text-sm font-semibold tabular-nums text-foreground">{fmtKES(num(b.total))}</span>
+                          <button type="button" onClick={() => recallBill(b)} className="min-h-[44px] rounded-xl bg-primary px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Recall</button>
                           <ClearHeldBillButton
                             label={label}
                             disabled={!dec.allowed}

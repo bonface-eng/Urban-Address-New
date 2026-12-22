@@ -158,7 +158,7 @@ export default function ReportsPage() {
               type="button"
               onClick={loadReports}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-accent/40 bg-card px-4 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -166,7 +166,7 @@ export default function ReportsPage() {
               type="button"
               onClick={exportCsv}
               disabled={loading || filtered.length === 0 || exporting}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-50"
             >
               <Download className="h-4 w-4" />
               {exporting ? 'Exporting…' : 'Export CSV'}
@@ -191,7 +191,7 @@ export default function ReportsPage() {
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl border border-zinc-200 bg-white" />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl border border-border bg-card" />)}
         </div>
       ) : (
         <>
@@ -203,18 +203,18 @@ export default function ReportsPage() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FF6A00]">Trend</p>
-                  <h2 className="mt-1 text-base font-bold text-zinc-900">Daily Paid Sales</h2>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Trend</p>
+                  <h2 className="mt-1 text-base font-bold text-foreground">Daily Paid Sales</h2>
                 </div>
-                <span className="text-xs text-zinc-500">{report.dayRows.length} day(s)</span>
+                <span className="text-xs text-muted-foreground">{report.dayRows.length} day(s)</span>
               </div>
               {report.dayRows.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-4 py-12 text-center">
-                  <p className="text-sm font-semibold text-zinc-700">No paid sales in this date range.</p>
-                  <p className="mt-1 text-xs text-zinc-500">Try widening the dates or selecting another department.</p>
+                <div className="rounded-xl border border-dashed border-border bg-background px-4 py-12 text-center">
+                  <p className="text-sm font-semibold text-muted-foreground">No paid sales in this date range.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Try widening the dates or selecting another department.</p>
                 </div>
               ) : (
                 <div className="h-72 w-full">
@@ -231,14 +231,14 @@ export default function ReportsPage() {
               )}
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-              <div className="border-b border-zinc-100 p-5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FF6A00]">Breakdown</p>
-                <h2 className="mt-1 text-base font-bold text-zinc-900">Revenue by Department</h2>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <div className="border-b border-border p-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Breakdown</p>
+                <h2 className="mt-1 text-base font-bold text-foreground">Revenue by Department</h2>
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     <th className="px-5 py-3">Department</th>
                     <th className="px-5 py-3 text-right">Sales</th>
                     <th className="px-5 py-3 text-right">Revenue</th>
@@ -246,29 +246,29 @@ export default function ReportsPage() {
                 </thead>
                 <tbody>
                   {Object.entries(report.byType).map(([k, v]) => (
-                    <tr key={k} className="border-b border-zinc-100 last:border-0">
-                      <td className="px-5 py-3 font-medium text-zinc-800">{TYPE_LABELS[k] || k}</td>
-                      <td className="px-5 py-3 text-right tabular-nums text-zinc-600">{v.count}</td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(v.revenue)}</td>
+                    <tr key={k} className="border-b border-border last:border-0">
+                      <td className="px-5 py-3 font-medium text-foreground">{TYPE_LABELS[k] || k}</td>
+                      <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">{v.count}</td>
+                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(v.revenue)}</td>
                     </tr>
                   ))}
                   {Object.keys(report.byType).length === 0 && (
-                    <tr><td colSpan={3} className="px-5 py-10 text-center text-zinc-500">No paid sales for selected filters.</td></tr>
+                    <tr><td colSpan={3} className="px-5 py-10 text-center text-muted-foreground">No paid sales for selected filters.</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-            <div className="border-b border-zinc-100 p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FF6A00]">Detail</p>
-              <h2 className="mt-1 text-base font-bold text-zinc-900">Transactions in Period</h2>
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <div className="border-b border-border p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Detail</p>
+              <h2 className="mt-1 text-base font-bold text-foreground">Transactions in Period</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[740px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     <th className="px-5 py-3">Date & Time</th>
                     <th className="px-5 py-3">Department</th>
                     <th className="px-5 py-3">Status</th>
@@ -280,27 +280,27 @@ export default function ReportsPage() {
                 </thead>
                 <tbody>
                   {filtered.slice(0, 100).map((o) => (
-                    <tr key={o.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
-                      <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(o.timestamp_ms) || o.created_at)}</td>
-                      <td className="px-5 py-3 text-zinc-800">{TYPE_LABELS[o.type || o.department || ''] || o.type || o.department || '—'}</td>
-                      <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{o.status || '—'}</span></td>
-                      <td className="px-5 py-3 text-zinc-600">{o.payment_method || '—'}</td>
-                      <td className="px-5 py-3 text-zinc-600">{o.cashier_name || '—'}</td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(o.total))}</td>
+                    <tr key={o.id} className="border-b border-border last:border-0 hover:bg-secondary/50">
+                      <td className="px-5 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(num(o.timestamp_ms) || o.created_at)}</td>
+                      <td className="px-5 py-3 text-foreground">{TYPE_LABELS[o.type || o.department || ''] || o.type || o.department || '—'}</td>
+                      <td className="px-5 py-3"><span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">{o.status || '—'}</span></td>
+                      <td className="px-5 py-3 text-muted-foreground">{o.payment_method || '—'}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{o.cashier_name || '—'}</td>
+                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(num(o.total))}</td>
                       <td className="px-5 py-3 text-right">
                         <button
                           type="button"
                           onClick={() => openReceipt(o)}
                           aria-label={`View receipt for order #${o.id.slice(0, 8).toUpperCase()}`}
-                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-[11px] font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-accent/40 bg-card px-2.5 text-[11px] font-bold text-primary transition hover:bg-accent/20"
                         >
-                          <Printer className="h-3 w-3 text-[#FF6A00]" /> Receipt
+                          <Printer className="h-3 w-3 text-primary" /> Receipt
                         </button>
                       </td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (
-                    <tr><td colSpan={7} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptySales}</td></tr>
+                    <tr><td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">{MESSAGES.emptySales}</td></tr>
                   )}
                 </tbody>
               </table>

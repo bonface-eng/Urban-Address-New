@@ -14,24 +14,24 @@ export function NoAccessView({
 }: Props) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-[#FFEDD5] bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] text-[#FF6A00]">
+      <div className="w-full max-w-md rounded-2xl border border-accent/40 bg-card p-8 text-center shadow-sm">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/40 bg-accent/20 text-primary">
           <ShieldOff className="h-7 w-7" aria-hidden="true" />
         </div>
-        <h1 className="mt-5 text-xl font-bold tracking-tight text-zinc-900">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-600">{message}</p>
+        <h1 className="mt-5 text-xl font-bold tracking-tight text-foreground">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{message}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
           {safeHref && (
             <Link
               href={safeHref}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90"
             >
               Go to Allowed Page
             </Link>
           )}
           <Link
             href="/login"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-zinc-200 bg-white px-5 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-[#FAF9F7]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border bg-card px-5 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-background"
           >
             Back to Sign In
           </Link>

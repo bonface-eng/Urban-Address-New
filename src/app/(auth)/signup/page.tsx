@@ -356,7 +356,7 @@ export default function StaffSignupPage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -369,7 +369,7 @@ export default function StaffSignupPage() {
                         className={`h-1 flex-1 rounded-full ${
                           passwordScore >= step
                             ? passwordScore <= 1 ? 'bg-red-500' : passwordScore <= 2 ? 'bg-amber-500' : 'bg-emerald-500'
-                            : 'bg-zinc-200'
+                            : 'bg-muted'
                         }`}
                       />
                     ))}
@@ -392,7 +392,7 @@ export default function StaffSignupPage() {
               </div>
 
               {/* Phase 3: Request staff access checkbox */}
-              <div className="rounded-xl border border-[#FED7AA] bg-[#FFF9F2] p-3.5 text-zinc-900">
+              <div className="rounded-xl border border-accent/40 bg-secondary p-3.5 text-foreground">
                 <label className="flex cursor-pointer items-start gap-2.5">
                   <input
                     id="request-staff-access"
@@ -401,13 +401,13 @@ export default function StaffSignupPage() {
                     onChange={(e) => setRequestStaffAccess(e.target.checked)}
                     className="mt-0.5 h-4 w-4 rounded accent-[#FF6A00]"
                   />
-                  <span className="text-xs font-semibold leading-5 text-zinc-900">
+                  <span className="text-xs font-semibold leading-5 text-foreground">
                     Request staff access (requires approval before POS or staff tools are available)
                   </span>
                 </label>
 
                 {requestStaffAccess && (
-                  <div className="mt-3 space-y-3 border-t border-[#FFEDD5] pt-3">
+                  <div className="mt-3 space-y-3 border-t border-accent/40 pt-3">
                     <RoleDepartmentFields
                       requestedRole={requestedRole}
                       requestedUnits={requestedUnits}
@@ -446,7 +446,7 @@ export default function StaffSignupPage() {
 
         <div className="auth-divider"><span>Already have an account?</span></div>
         <Link href="/login" className="auth-secondary-button">Back to Sign In</Link>
-        <p className="mt-4 text-center text-[11px] text-zinc-500">Your sign-in is protected and secure.</p>
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">Your sign-in is protected and secure.</p>
       </section>
     </main>
   );
@@ -468,14 +468,14 @@ function RoleDepartmentFields({
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="requested-role" className="text-xs font-semibold text-zinc-800">
+        <label htmlFor="requested-role" className="text-xs font-semibold text-foreground">
           Requested role
         </label>
         <select
           id="requested-role"
           value={requestedRole}
           onChange={(e) => onRoleChange(e.target.value)}
-          className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
+          className="h-11 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
         >
           {SIGNUP_ROLE_OPTIONS.map((role) => (
             <option key={role.value} value={role.value}>
@@ -484,13 +484,13 @@ function RoleDepartmentFields({
           ))}
         </select>
         {restricted ? (
-          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-[#C2410C]">
+          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-primary">
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             Elevated privileges ({requestedRole.replace('_', ' ')}) are never granted automatically and require explicit Super Admin approval.
           </p>
         ) : (
-          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-zinc-500">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF6A00]" />
+          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
             Access stays pending until reviewed and approved by an administrator.
           </p>
         )}
@@ -498,7 +498,7 @@ function RoleDepartmentFields({
 
       {requestedRole !== 'CLIENT' && (
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-zinc-800">
+          <p className="text-xs font-semibold text-foreground">
             Requested department(s)
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -509,8 +509,8 @@ function RoleDepartmentFields({
                   key={dept.value}
                   className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
                     checked
-                      ? 'border-[#FF6A00] bg-[#FFF7ED] text-[#C2410C]'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-[#FED7AA]'
+                      ? 'border-[#FF6A00] bg-accent/20 text-primary'
+                      : 'border-border bg-card text-muted-foreground hover:border-accent/40'
                   }`}
                 >
                   <input

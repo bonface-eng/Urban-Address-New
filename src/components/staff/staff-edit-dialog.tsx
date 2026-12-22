@@ -229,20 +229,20 @@ export function StaffEditDialog({
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
-      <div className="flex h-[100dvh] w-full flex-col bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#FFEDD5]">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+      <div className="flex h-[100dvh] w-full flex-col bg-card shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-accent/40">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-bold text-zinc-900">
+            <h3 className="truncate text-sm font-bold text-foreground">
               {step === 'CONFIRM' ? 'Confirm Changes' : 'Edit Team Member'}
             </h3>
-            <p className="truncate text-xs text-zinc-500">{member.email}</p>
+            <p className="truncate text-xs text-muted-foreground">{member.email}</p>
           </div>
           <button
             type="button"
             disabled={saving}
             onClick={onClose}
             aria-label="Close edit staff dialog"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-zinc-500 hover:bg-[#FFF7ED]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/20"
           >
             <X className="h-5 w-5" />
           </button>
@@ -251,29 +251,29 @@ export function StaffEditDialog({
         {step === 'CONFIRM' ? (
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="flex-1 space-y-4 overflow-y-auto p-5">
-              <div className="flex items-start gap-3 rounded-xl border border-[#FED7AA] bg-[#FFF9F2] p-4 text-xs text-zinc-700">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6A00]" />
+              <div className="flex items-start gap-3 rounded-xl border border-accent/40 bg-secondary p-4 text-xs text-muted-foreground">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <p>Review the changes below before saving. Every update is recorded for security.</p>
               </div>
-              <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white">
+              <div className="divide-y divide-zinc-100 rounded-xl border border-border bg-card">
                 {changes.map((c) => (
                   <div key={c.field} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs">
-                    <span className="font-bold text-zinc-800">{c.field}</span>
-                    <span className="text-zinc-500">
+                    <span className="font-bold text-foreground">{c.field}</span>
+                    <span className="text-muted-foreground">
                       <span className="line-through">{c.from}</span>
                       {' → '}
-                      <strong className="text-[#C2410C]">{c.to}</strong>
+                      <strong className="text-primary">{c.to}</strong>
                     </span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-white px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-border bg-card px-5 py-3.5">
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => setStep('FORM')}
-                className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-50"
+                className="min-h-[44px] rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted"
               >
                 Back
               </button>
@@ -281,7 +281,7 @@ export function StaffEditDialog({
                 type="button"
                 disabled={saving}
                 onClick={() => void commitSave()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90 disabled:opacity-60"
               >
                 {saving && <RefreshCcw className="h-4 w-4 animate-spin" />}
                 {saving ? 'Saving…' : 'Confirm & Save'}
@@ -303,47 +303,47 @@ export function StaffEditDialog({
               )}
 
               {isSelf && (
-                <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-2.5 text-xs text-[#C2410C]">
+                <div className="rounded-xl border border-accent/40 bg-accent/20 px-4 py-2.5 text-xs text-primary">
                   You are editing your own account. Demoting or suspending yourself is blocked for safety.
                 </div>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Full Name
                   <input
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                    className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
                   />
                 </label>
 
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Phone Number
                   <input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+254 7XX XXX XXX"
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                    className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
                   />
                 </label>
 
-                <label className="block text-xs font-semibold text-zinc-700 sm:col-span-2">
+                <label className="block text-xs font-semibold text-muted-foreground sm:col-span-2">
                   Email Address (read-only)
                   <input
                     readOnly
                     value={member.email}
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-[#FAF9F7] px-3 text-sm text-zinc-500"
+                    className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-muted-foreground"
                   />
                 </label>
 
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Role
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+                    className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                   >
                     {ALLOWED_STAFF_ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -353,12 +353,12 @@ export function StaffEditDialog({
                   </select>
                 </label>
 
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Account Status
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as AccountStatusValue)}
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+                    className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                   >
                     <option value="active">Active / Approved</option>
                     <option value="pending">Pending Approval</option>
@@ -369,7 +369,7 @@ export function StaffEditDialog({
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-zinc-700">Assigned Departments</span>
+                <span className="text-xs font-semibold text-muted-foreground">Assigned Departments</span>
                 <div className="flex flex-wrap gap-2">
                   {ALLOWED_UNITS.map((u) => {
                     const checked = units.includes(u);
@@ -378,8 +378,8 @@ export function StaffEditDialog({
                         key={u}
                         className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-xs font-bold transition ${
                           checked
-                            ? 'border-[#FF6A00] bg-[#FFF7ED] text-[#C2410C]'
-                            : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                            ? 'border-[#FF6A00] bg-accent/20 text-primary'
+                            : 'border-border bg-card text-muted-foreground hover:bg-muted'
                         }`}
                       >
                         <input
@@ -395,20 +395,20 @@ export function StaffEditDialog({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-4 space-y-4">
+              <div className="rounded-xl border border-accent/40 bg-secondary p-4 space-y-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
                     Pay & Compensation (Admin Only · KES)
                   </p>
                   {!payFieldsAvailable && (
-                    <p className="mt-1 text-[11px] text-zinc-500">
+                    <p className="mt-1 text-[11px] text-muted-foreground">
                       Extended pay fields (frequency, rate override, start date, notes) will be stored once enabled.
                     </p>
                   )}
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-muted-foreground">
                     Base Salary (KES)
                     <input
                       type="number"
@@ -417,22 +417,22 @@ export function StaffEditDialog({
                       value={baseSalary}
                       onChange={(e) => setBaseSalary(e.target.value)}
                       placeholder="0.00"
-                      className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
+                      className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm tabular-nums outline-none focus:border-primary"
                     />
                   </label>
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-muted-foreground">
                     Pay Frequency
                     <select
                       value={payFrequency}
                       onChange={(e) => setPayFrequency(e.target.value as PayFrequency)}
-                      className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+                      className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                     >
                       <option value="MONTHLY">Monthly</option>
                       <option value="WEEKLY">Weekly</option>
                       <option value="DAILY">Daily</option>
                     </select>
                   </label>
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-muted-foreground">
                     Commission Rate Override (%)
                     <input
                       type="number"
@@ -442,61 +442,61 @@ export function StaffEditDialog({
                       value={commissionRate}
                       onChange={(e) => setCommissionRate(e.target.value)}
                       placeholder="Default service rate"
-                      className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
+                      className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm tabular-nums outline-none focus:border-primary"
                     />
                   </label>
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-muted-foreground">
                     Start Date
                     <input
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="mt-1 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-[#FF6A00]"
+                      className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary"
                     />
                   </label>
-                  <label className="block text-xs font-semibold text-zinc-700 sm:col-span-2">
+                  <label className="block text-xs font-semibold text-muted-foreground sm:col-span-2">
                     Admin Notes
                     <textarea
                       rows={2}
                       value={adminNotes}
                       onChange={(e) => setAdminNotes(e.target.value)}
                       placeholder="Internal staff notes..."
-                      className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#FF6A00]"
+                      className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                     />
                   </label>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5">
                 <div>
-                  <p className="text-xs font-bold text-zinc-900">Password Reset</p>
-                  <p className="text-[11px] text-zinc-500">Sends a secure reset link to their email address.</p>
+                  <p className="text-xs font-bold text-foreground">Password Reset</p>
+                  <p className="text-[11px] text-muted-foreground">Sends a secure reset link to their email address.</p>
                 </div>
                 <button
                   type="button"
                   disabled={sendingReset}
                   onClick={() => void sendPasswordReset()}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold text-[#C2410C] hover:bg-[#FFF7ED] disabled:opacity-50"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-accent/40 bg-card px-3.5 text-xs font-bold text-primary hover:bg-accent/20 disabled:opacity-50"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-[#FF6A00]" />
+                  <KeyRound className="h-3.5 w-3.5 text-primary" />
                   {sendingReset ? 'Sending…' : 'Send Password Reset Email'}
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-white px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-border bg-card px-5 py-3.5">
               <button
                 type="button"
                 disabled={saving}
                 onClick={onClose}
-                className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-50"
+                className="min-h-[44px] rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-60"
+                className="min-h-[44px] rounded-xl bg-primary px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90 disabled:opacity-60"
               >
                 Review Changes
               </button>

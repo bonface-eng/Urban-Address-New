@@ -113,12 +113,12 @@ export function InventoryImageUpload({ unit, value, onChange, disabled }: Props)
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-zinc-700">Product Image</span>
-        <span className="text-[11px] text-zinc-500">JPG, PNG, or WebP · Max 2 MB</span>
+        <span className="text-xs font-semibold text-muted-foreground">Product Image</span>
+        <span className="text-[11px] text-muted-foreground">JPG, PNG, or WebP · Max 2 MB</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-3">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-white">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-background p-3">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-card">
           {value && !imgFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -128,7 +128,7 @@ export function InventoryImageUpload({ unit, value, onChange, disabled }: Props)
               className="h-full w-full object-contain"
             />
           ) : (
-            <ImageIcon className="h-7 w-7 text-zinc-300" aria-hidden="true" />
+            <ImageIcon className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
           )}
         </div>
 
@@ -146,7 +146,7 @@ export function InventoryImageUpload({ unit, value, onChange, disabled }: Props)
             type="button"
             disabled={uploading || disabled}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-accent/40 bg-card px-4 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20 disabled:opacity-50"
           >
             {uploading ? <RefreshCcw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {uploading ? 'Uploading…' : value ? 'Replace Image' : 'Upload Image'}
@@ -160,7 +160,7 @@ export function InventoryImageUpload({ unit, value, onChange, disabled }: Props)
                 setImgFailed(false);
                 setNotice('Image removed. Click Save Changes to apply.');
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-xs font-bold text-zinc-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-muted-foreground hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
             >
               <Trash2 className="h-4 w-4" /> Remove
             </button>
@@ -174,7 +174,7 @@ export function InventoryImageUpload({ unit, value, onChange, disabled }: Props)
         </p>
       )}
       {notice && (
-        <p role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3 py-2 text-xs font-medium text-[#C2410C]">
+        <p role="status" className="rounded-xl border border-accent/40 bg-accent/20 px-3 py-2 text-xs font-medium text-primary">
           {notice}
         </p>
       )}

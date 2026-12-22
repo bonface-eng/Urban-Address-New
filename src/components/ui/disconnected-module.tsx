@@ -30,26 +30,26 @@ export function DisconnectedModulePage({
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00] ring-1 ring-[#FFEDD5]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/20 text-primary ring-1 ring-[#FFEDD5]">
               <DatabaseZap className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-zinc-900">Module Unavailable</h2>
-              <p className="mt-1.5 text-sm leading-6 text-zinc-600">{removedSummary}</p>
+              <h2 className="text-sm font-bold text-foreground">Module Unavailable</h2>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{removedSummary}</p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-6 shadow-sm">
+        <div className="rounded-2xl border border-accent/40 bg-secondary p-6 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF6A00] ring-1 ring-[#FED7AA]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card text-primary ring-1 ring-accent/40">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-zinc-900">Historical Data Protected</h2>
-              <p className="mt-1.5 text-sm leading-6 text-zinc-600">{preservedNote}</p>
+              <h2 className="text-sm font-bold text-foreground">Historical Data Protected</h2>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{preservedNote}</p>
             </div>
           </div>
         </div>
@@ -57,19 +57,19 @@ export function DisconnectedModulePage({
 
       {quickLinks.length > 0 && (
         <div className="space-y-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-500">Available Workflows</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Available Workflows</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {quickLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="group rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5"
+                className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-primary/5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-zinc-900 group-hover:text-[#FF6A00]">{link.label}</h3>
-                  <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF6A00]" />
+                  <h3 className="text-sm font-bold text-foreground group-hover:text-primary">{link.label}</h3>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
                 </div>
-                <p className="mt-1.5 text-xs leading-5 text-zinc-500">{link.description}</p>
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{link.description}</p>
               </Link>
             ))}
           </div>

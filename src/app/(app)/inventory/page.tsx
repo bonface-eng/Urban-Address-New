@@ -274,7 +274,7 @@ export default function InventoryPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={loading || filtered.length === 0}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-accent/40 bg-card px-4 text-xs font-bold uppercase tracking-wider text-primary hover:bg-accent/20 disabled:opacity-50"
             >
               <Download className="h-4 w-4" /> Export CSV
             </button>
@@ -282,7 +282,7 @@ export default function InventoryPage() {
               type="button"
               onClick={loadInventory}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-60"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -298,7 +298,7 @@ export default function InventoryPage() {
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#C2410C]">
+        <div role="status" className="rounded-xl border border-accent/40 bg-accent/20 px-4 py-3 text-sm text-primary">
           {notice}
         </div>
       )}
@@ -312,7 +312,7 @@ export default function InventoryPage() {
               aria-pressed={tab === t.id}
               onClick={() => { setTab(t.id); setShowLow(false); setPage(1); }}
               className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-wider transition ${
-                tab === t.id ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
+                tab === t.id ? 'bg-primary text-white shadow-sm shadow-primary/30' : 'bg-accent/20 text-primary hover:bg-accent/40'
               }`}
             >
               {t.label}
@@ -320,13 +320,13 @@ export default function InventoryPage() {
           ))}
         </div>
 
-        <div role="group" aria-label="View layout" className="inline-flex rounded-xl border border-zinc-200 bg-white p-1">
+        <div role="group" aria-label="View layout" className="inline-flex rounded-xl border border-border bg-card p-1">
           <button
             type="button"
             aria-pressed={viewMode === 'TABLE'}
             onClick={() => setViewMode('TABLE')}
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition ${
-              viewMode === 'TABLE' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
+              viewMode === 'TABLE' ? 'bg-zinc-900 text-white' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <List className="h-4 w-4" /> Table
@@ -336,7 +336,7 @@ export default function InventoryPage() {
             aria-pressed={viewMode === 'GRID'}
             onClick={() => setViewMode('GRID')}
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition ${
-              viewMode === 'GRID' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
+              viewMode === 'GRID' ? 'bg-zinc-900 text-white' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <LayoutGrid className="h-4 w-4" /> Cards
@@ -360,26 +360,26 @@ export default function InventoryPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-bold text-zinc-900">{isServicesTab ? 'Service List' : 'Product Catalogue'}</h2>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm font-bold text-foreground">{isServicesTab ? 'Service List' : 'Product Catalogue'}</h2>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setPage(1); }}
                 placeholder={isServicesTab ? 'Search services...' : 'Search name, category, barcode...'}
-                className="h-11 w-64 rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00]"
+                className="h-11 w-64 rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
               />
             </div>
             {!isServicesTab && (
-              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 px-3 text-xs font-semibold text-zinc-700">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-xs font-semibold text-muted-foreground">
                 <input type="checkbox" checked={showLow} onChange={(e) => { setShowLow(e.target.checked); setPage(1); }} className="accent-[#FF6A00]" />
                 Low stock only
               </label>
             )}
-            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 px-3 text-xs font-semibold text-zinc-700">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-xs font-semibold text-muted-foreground">
               <input type="checkbox" checked={showArchived} onChange={(e) => { setShowArchived(e.target.checked); setPage(1); }} className="accent-[#FF6A00]" />
               Show archived
             </label>
@@ -389,11 +389,11 @@ export default function InventoryPage() {
         {loading ? (
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-52 animate-pulse rounded-2xl border border-zinc-200 bg-[#FAF9F7]" />
+              <div key={i} className="h-52 animate-pulse rounded-2xl border border-border bg-background" />
             ))}
           </div>
         ) : visible.length === 0 ? (
-          <p className="px-5 py-12 text-center text-sm text-zinc-500">{MESSAGES.emptyInventory}</p>
+          <p className="px-5 py-12 text-center text-sm text-muted-foreground">{MESSAGES.emptyInventory}</p>
         ) : viewMode === 'GRID' ? (
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
             {visible.map((p) => (
@@ -412,7 +412,7 @@ export default function InventoryPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   <th className="px-5 py-3">{isServicesTab ? 'Service' : 'Product'}</th>
                   <th className="px-4 py-3">Category</th>
                   <th className="px-4 py-3">{isServicesTab ? 'Type' : 'Area'}</th>
@@ -433,38 +433,38 @@ export default function InventoryPage() {
                   const missing = costMissing(p);
                   const margin = marginPct(p);
                   return (
-                    <tr key={p.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                    <tr key={p.id} className="border-b border-border last:border-0 hover:bg-secondary/50">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           {p.image_url?.trim() ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={p.image_url} alt={p.name} loading="lazy" className="h-9 w-9 shrink-0 rounded-lg border border-zinc-200 bg-white object-contain" />
+                            <img src={p.image_url} alt={p.name} loading="lazy" className="h-9 w-9 shrink-0 rounded-lg border border-border bg-card object-contain" />
                           ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-[#FAF9F7] text-zinc-300">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground">
                               <Package className="h-4 w-4" aria-hidden="true" />
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-zinc-900">{p.name}</p>
-                            {p.barcode && <p className="font-mono text-[11px] text-zinc-400">{p.barcode}</p>}
+                            <p className="truncate font-semibold text-foreground">{p.name}</p>
+                            {p.barcode && <p className="font-mono text-[11px] text-muted-foreground">{p.barcode}</p>}
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-zinc-600">{p.category || '—'}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{p.category || '—'}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
+                        <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">
                           {isServicesTab ? p.service_type || 'CARWASH' : p.unit || '—'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(p.price))}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-zinc-500">{missing ? '—' : fmtKES(num(p.cost_price))}</td>
+                      <td className="px-4 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(num(p.price))}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">{missing ? '—' : fmtKES(num(p.cost_price))}</td>
                       <td className="px-4 py-3 text-right tabular-nums">
-                        {margin == null ? <span className="text-xs text-zinc-400">—</span> : <span className={margin < 0 ? 'font-bold text-red-600' : 'text-zinc-700'}>{margin.toFixed(1)}%</span>}
+                        {margin == null ? <span className="text-xs text-muted-foreground">—</span> : <span className={margin < 0 ? 'font-bold text-red-600' : 'text-muted-foreground'}>{margin.toFixed(1)}%</span>}
                       </td>
                       {!isServicesTab && (
                         <td className="px-4 py-3">
                           {p.track_stock === false ? (
-                            <span className="block text-center text-zinc-400">—</span>
+                            <span className="block text-center text-muted-foreground">—</span>
                           ) : (
                             <div className="flex items-center justify-center gap-1.5">
                               {isAdmin && (
@@ -473,7 +473,7 @@ export default function InventoryPage() {
                                   disabled={adjustingId === p.id || stock <= 0}
                                   onClick={() => handleQuickReduce(p)}
                                   aria-label={`Reduce stock for ${p.name}`}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
                                 >
                                   <Minus className="h-3.5 w-3.5" />
                                 </button>
@@ -488,8 +488,8 @@ export default function InventoryPage() {
                                 }}
                                 title={isAdmin ? 'Click to adjust by custom quantity' : undefined}
                                 className={`min-w-[2.25rem] text-center font-bold tabular-nums ${
-                                  out ? 'text-red-600' : low ? 'text-[#C2410C]' : 'text-zinc-900'
-                                } ${isAdmin ? 'cursor-pointer rounded px-1 hover:bg-[#FFF7ED]' : ''}`}
+                                  out ? 'text-red-600' : low ? 'text-primary' : 'text-foreground'
+                                } ${isAdmin ? 'cursor-pointer rounded px-1 hover:bg-accent/20' : ''}`}
                               >
                                 {stock}
                               </button>
@@ -499,7 +499,7 @@ export default function InventoryPage() {
                                   disabled={adjustingId === p.id}
                                   onClick={() => handleQuickAdd(p)}
                                   aria-label={`Add stock for ${p.name}`}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40"
                                 >
                                   <Plus className="h-3.5 w-3.5" />
                                 </button>
@@ -509,17 +509,17 @@ export default function InventoryPage() {
                         </td>
                       )}
                       {!isServicesTab && (
-                        <td className="px-4 py-3 text-right tabular-nums text-zinc-500">
+                        <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
                           {p.track_stock === false ? '—' : num(p.min_stock)}
                         </td>
                       )}
                       <td className="px-4 py-3">
                         {p.archived ? (
-                          <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">Archived</span>
+                          <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">Archived</span>
                         ) : out ? (
                           <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700">Out</span>
                         ) : low ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">
                             <AlertTriangle className="h-3 w-3" /> Low
                           </span>
                         ) : (
@@ -532,7 +532,7 @@ export default function InventoryPage() {
                             type="button"
                             onClick={() => setEditingItem(p)}
                             aria-label={`Edit ${p.name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:border-primary hover:bg-accent/20 hover:text-primary"
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
@@ -546,13 +546,13 @@ export default function InventoryPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3 text-xs text-zinc-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-muted-foreground">
           <span>Showing {visible.length} of {filtered.length} items (page {safePage} of {totalPages})</span>
           <div className="flex items-center gap-1.5">
-            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:bg-accent/20 disabled:opacity-40">
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
-            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
+            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:bg-accent/20 disabled:opacity-40">
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

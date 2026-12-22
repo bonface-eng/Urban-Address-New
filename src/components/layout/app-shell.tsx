@@ -138,7 +138,7 @@ export function AppShell({
     },
   });
 
-  // Sidebar expands and collapses only when its chevron button is clicked.
+  // Desktop starts with the full navigation visible; compact screens use the menu drawer.
   const [pinnedExpanded, setPinnedExpanded] = useState(false);
   const chevronToggleRef = useRef<HTMLButtonElement | null>(null);
   const railExpanded = pinnedExpanded;
@@ -151,11 +151,16 @@ export function AppShell({
   const profileContainerRef = useRef<HTMLDivElement | null>(null);
   const menuItemRefs = useRef<Array<HTMLElement | null>>([]);
 
-  // Close menus on route change
+  // Expand the persistent desktop sidebar by default. Keep the mobile drawer closed initially.
+  useEffect(() => {
+    if (window.matchMedia('(min-width: 1024px)').matches) setPinnedExpanded(true);
+  }, []);
+
+  // Close transient menus on route change without collapsing the desktop navigation.
   useEffect(() => {
     setProfileOpen(false);
-    setPinnedExpanded(false);
-    }, [pathname]);
+    if (!window.matchMedia('(min-width: 1024px)').matches) setPinnedExpanded(false);
+  }, [pathname]);
 
   // Profile menu: outside click + Escape
   useEffect(() => {
@@ -305,16 +310,16 @@ export function AppShell({
   return (
     <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
       <div className="flex min-h-[100dvh] bg-[#FAF9F7]">
-        {/* Dimmed solid backdrop when expanded via touch chevron toggle */}
+        {/* Backdrop is limited to compact screens; desktop navigation occupies its own column. */}
         {pinnedExpanded && (
           <div
-            className="fixed inset-0 z-40 bg-black/25"
+            className="fixed inset-0 z-40 bg-black/25 lg:hidden"
             aria-hidden="true"
             onClick={() => setPinnedExpanded(false)}
           />
         )}
 
-        {/* Unified capability-aware overlay rail (zero layout shift; fixed 56px offset on all viewports) */}
+        {/* Capability-aware navigation: expanded persistently on desktop, drawer on compact screens. */}
         <aside
           id="app-sidebar-rail"
           aria-label="Navigation menu"
@@ -369,8 +374,8 @@ export function AppShell({
           {renderNavList(railExpanded, () => setPinnedExpanded(false))}
         </aside>
 
-        {/* Main area keeps fixed left offset equal to collapsed rail width (56px) on ALL viewports — zero reflow */}
-        <div className="flex min-w-0 flex-1 flex-col pl-0 lg:pl-[56px]">
+        {/* Main content reserves exactly the active desktop sidebar width, preventing overlap and wasted space. */}
+        <div className={cn('flex min-w-0 flex-1 flex-col pl-0', railExpanded ? 'lg:pl-[224px]' : 'lg:pl-[56px]')}>
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white px-3 sm:px-5 md:px-6">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button type="button" onClick={() => setPinnedExpanded(true)} aria-label="Open navigation menu" aria-controls="app-sidebar-rail" aria-expanded={pinnedExpanded} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] lg:hidden"><Menu className="h-5 w-5" aria-hidden="true" /></button>
@@ -483,8 +488,8 @@ export function AppShell({
             </div>
           )}
 
-          <main id="app-main-content" className="flex-1 p-3 sm:p-4 md:p-6 3xl:px-8 4xl:px-10">
-            <div className="w-full">
+          <main id="app-main-content" className="min-w-0 flex-1 p-3 sm:p-4 md:p-5 xl:p-6 3xl:px-8 4xl:px-10">
+            <div className="w-full min-w-0">
               {canOpenCurrentRoute ? children : <NoAccessView safeHref={safeHref} />}
             </div>
           </main>

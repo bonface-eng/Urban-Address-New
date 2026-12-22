@@ -162,3 +162,37 @@
     page-break-after: auto;
   }
 }
+
+/* Full-viewport authentication and shift screens: keep the viewport fixed. */
+html:has(.auth-page),
+body:has(.auth-page) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.auth-page {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(.5rem, 2.2vh, 1.25rem) clamp(.65rem, 3vw, 2rem);
+}
+.auth-card {
+  max-height: calc(100dvh - 1rem);
+  overflow: hidden;
+  padding: clamp(.85rem, 2.2vh, 1.5rem) clamp(1rem, 2.4vw, 1.75rem);
+}
+.auth-logo { width: min(160px, 54%); margin-bottom: clamp(.35rem, 1vh, .7rem); }
+.auth-description { margin: .35rem 0 .7rem; }
+.auth-form { gap: clamp(.45rem, 1.2vh, .75rem); }
+.auth-field input, .auth-field select { min-height: clamp(38px, 5.2vh, 44px); }
+.auth-primary-button, .auth-secondary-button { min-height: clamp(38px, 5.4vh, 45px); }
+.auth-divider { margin: .6rem 0 .45rem; }
+@media (max-height: 620px) {
+  .auth-page { padding: .35rem .75rem; }
+  .auth-card { padding: .65rem 1rem; }
+  .auth-logo { width: 112px; margin-bottom: .25rem; }
+  .auth-eyebrow { font-size: .58rem; margin-bottom: .2rem; }
+  .auth-heading { font-size: 1.35rem; }
+  .auth-description { display: none; }
+  .auth-divider { margin: .35rem 0 .25rem; font-size: .62rem; }
+}

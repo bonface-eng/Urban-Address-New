@@ -476,86 +476,87 @@ export default function DashboardPage() {
             <LightStatCard icon={AlertTriangle} label="Low Stock Items" value={String(data.lowStock.length)} sub="At or below minimum level" accent={data.lowStock.length > 0} />
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-2">
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-                <h2 className="text-sm font-bold text-zinc-900">Recent Sales</h2>
-                <Link href="/sales" className="inline-flex items-center gap-1 text-xs font-bold text-[#FF6A00] hover:text-[#C2410C]">
-                  View all <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-                      <th className="px-5 py-3">Date & Time</th>
-                      <th className="px-5 py-3">Department</th>
-                      <th className="px-5 py-3">Status</th>
-                      <th className="px-5 py-3 text-right">Total</th>
-                      <th className="px-5 py-3 text-right">Receipt</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.recent.map((o) => (
-                      <tr key={o.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
-                        <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(o.timestamp_ms) || o.created_at)}</td>
-                        <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{o.type}</span></td>
-                        <td className="px-5 py-3"><StatusBadge status={o.status} /></td>
-                        <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(o.total))}</td>
-                        <td className="px-5 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openReceipt(o)}
-                            aria-label={`View receipt for order #${o.id.slice(0, 8).toUpperCase()}`}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-[11px] font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
-                          >
-                            <Printer className="h-3 w-3 text-[#FF6A00]" /> Receipt
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {data.recent.length === 0 && (
-                      <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-zinc-500">No sales for this period yet.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <div className="grid gap-4 xl:grid-cols-3">
+            <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">KES</span>}>
+              {data.trendBuckets.some((point) => point.sales > 0) ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data.trendBuckets} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+                    <defs><linearGradient id="dashboardSalesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FF6A00" stopOpacity={0.24} /><stop offset="95%" stopColor="#FF6A00" stopOpacity={0.015} /></linearGradient></defs>
+                    <CartesianGrid stroke="#F1F1F1" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 11 }} minTickGap={18} />
+                    <YAxis tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 10 }} tickFormatter={(value) => value >= 1000 ? 'KSh ' + (value / 1000).toFixed(0) + 'k' : String(value)} width={62} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => [fmtKES(Number(value)), 'Paid sales']} />
+                    <Area type="monotone" dataKey="sales" stroke="#FF6A00" strokeWidth={2.5} fill="url(#dashboardSalesFill)" activeDot={{ r: 5, strokeWidth: 0 }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : <ChartEmptyState title="No paid sales in this period" detail="Sales activity will appear here as transactions are completed." />}
+            </ChartPanel>
 
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-                <h2 className="text-sm font-bold text-zinc-900">Low Stock Watchlist</h2>
-                <Link href="/inventory" className="inline-flex items-center gap-1 text-xs font-bold text-[#FF6A00] hover:text-[#C2410C]">
-                  Open inventory <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[440px] text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-                      <th className="px-5 py-3">Item</th>
-                      <th className="px-5 py-3">Area</th>
-                      <th className="px-5 py-3 text-right">In Stock</th>
-                      <th className="px-5 py-3 text-right">Minimum</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.lowStock.slice(0, 8).map((p) => (
-                      <tr key={p.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
-                        <td className="px-5 py-3 font-medium text-zinc-800">{p.name}</td>
-                        <td className="px-5 py-3 text-zinc-500">{p.unit || '—'}</td>
-                        <td className="px-5 py-3 text-right font-bold tabular-nums text-[#C2410C]">{num(p.stock_level)}</td>
-                        <td className="px-5 py-3 text-right tabular-nums text-zinc-500">{num(p.min_stock)}</td>
-                      </tr>
-                    ))}
-                    {data.lowStock.length === 0 && (
-                      <tr><td colSpan={4} className="px-5 py-10 text-center text-sm text-zinc-500">All tracked items are well stocked.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <ChartPanel title="Revenue by Department" subtitle="Share of paid sales" icon={Activity}>
+              {data.departmentSales.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={data.departmentSales} dataKey="value" nameKey="name" innerRadius="57%" outerRadius="82%" paddingAngle={3} stroke="white" strokeWidth={3}>
+                      {data.departmentSales.map((entry, index) => <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => fmtKES(Number(value))} />
+                    <Legend verticalAlign="bottom" height={30} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : <ChartEmptyState title="No department revenue yet" detail="Paid sales by Lounge, Store and Car Wash will be shown here." />}
+            </ChartPanel>
+
+            <ChartPanel title="Payment Method Mix" subtitle="Revenue collected by payment type" icon={CreditCard}>
+              {data.paymentMix.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={data.paymentMix} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="82%" paddingAngle={3} stroke="white" strokeWidth={3}>
+                      {data.paymentMix.map((entry, index) => <Cell key={entry.name} fill={PAYMENT_COLORS[entry.name] || CHART_COLORS[index % CHART_COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => fmtKES(Number(value))} />
+                    <Legend verticalAlign="bottom" height={30} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : <ChartEmptyState title="Payment data will appear here" detail="Cash, M-Pesa and card collections are grouped after paid transactions." />}
+            </ChartPanel>
+
+            <ChartPanel title="Inventory Health" subtitle="Tracked products by stock status" icon={Boxes} className="xl:col-span-2" action={<Link href="/inventory" className="text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Manage inventory <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link>}>
+              {data.stockHealth.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.stockHealth} margin={{ top: 10, right: 12, left: 4, bottom: 0 }} barSize={34}>
+                    <CartesianGrid stroke="#F1F1F1" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="area" tickLine={false} axisLine={false} tick={{ fill: '#52525B', fontSize: 12, fontWeight: 600 }} />
+                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 11 }} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} />
+                    <Legend verticalAlign="bottom" height={30} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="healthy" name="Healthy stock" stackId="stock" fill="#16A34A" />
+                    <Bar dataKey="low" name="Low stock" stackId="stock" fill="#F59E0B" />
+                    <Bar dataKey="out" name="Out of stock" stackId="stock" fill="#DC2626" radius={[5, 5, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : <ChartEmptyState title="No tracked stock for this area" detail="Car Wash services are not counted as stock-held products." />}
+            </ChartPanel>
           </div>
+
+          <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Activity className="h-5 w-5" /></div>
+                <div><h2 className="text-sm font-bold text-zinc-900">Business Operations Monitor</h2><p className="mt-0.5 text-xs text-zinc-500">Live indicators · {filterSummary}</p></div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live data</span>
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <MonitorMetric label="Healthy Stock" value={String(data.healthyStockCount)} detail="Products above minimum" icon={Boxes} tone="green" />
+              <MonitorMetric label="Low Stock" value={String(data.lowStockCount)} detail="Products needing attention" icon={AlertTriangle} tone="amber" />
+              <MonitorMetric label="Out of Stock" value={String(data.outOfStockCount)} detail="Products at zero or below" icon={Package} tone="red" />
+              <MonitorMetric label="M-Pesa Collection" value={data.totalPaymentSales > 0 ? Math.round(((data.paymentMix.find((p) => p.name === 'M-Pesa')?.value || 0) / data.totalPaymentSales) * 100) + '%' : '—'} detail="Share of paid revenue" icon={CreditCard} tone="orange" />
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
+              <p className="text-xs text-zinc-500">{data.lowStockCount + data.outOfStockCount} stock alerts across the selected inventory.</p>
+              <Link href="/reports" className="inline-flex items-center gap-1 text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Explore business reports <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
+          </section>
         </>
       )}
 
@@ -564,6 +565,77 @@ export default function DashboardPage() {
         open={receiptOpen}
         onClose={() => setReceiptOpen(false)}
       />
+    </div>
+  );
+}
+
+
+const CHART_COLORS = ['#FF6A00', '#27272A', '#F59E0B', '#A1A1AA', '#16A34A'];
+const PAYMENT_COLORS: Record<string, string> = { Cash: '#27272A', 'M-Pesa': '#16A34A', Card: '#FF6A00', Other: '#A1A1AA' };
+
+function ChartPanel({
+  title,
+  subtitle,
+  icon: Icon,
+  action,
+  className = '',
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  icon: React.ElementType;
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={'min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ' + className}>
+      <div className="flex min-h-10 items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Icon className="h-4 w-4" /></div>
+          <div className="min-w-0"><h2 className="text-sm font-bold text-zinc-900">{title}</h2><p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p></div>
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
+      <div className="mt-4 h-[260px] min-w-0 w-full">{children}</div>
+    </section>
+  );
+}
+
+function ChartEmptyState({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-5 text-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-400 ring-1 ring-zinc-200"><Activity className="h-5 w-5" /></div>
+      <p className="mt-3 text-sm font-semibold text-zinc-700">{title}</p>
+      <p className="mt-1 max-w-xs text-xs leading-5 text-zinc-500">{detail}</p>
+    </div>
+  );
+}
+
+function MonitorMetric({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  icon: React.ElementType;
+  tone: 'green' | 'amber' | 'red' | 'orange';
+}) {
+  const tones = {
+    green: 'bg-emerald-50 text-emerald-700',
+    amber: 'bg-amber-50 text-amber-700',
+    red: 'bg-red-50 text-red-700',
+    orange: 'bg-[#FFF7ED] text-[#C2410C]',
+  };
+  return (
+    <div className="rounded-xl border border-zinc-100 bg-[#FAF9F7] p-4">
+      <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">{label}</p><span className={'flex h-8 w-8 items-center justify-center rounded-lg ' + tones[tone]}><Icon className="h-4 w-4" /></span></div>
+      <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-zinc-900">{value}</p>
+      <p className="mt-1 text-[11px] text-zinc-500">{detail}</p>
     </div>
   );
 }

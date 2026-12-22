@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
     const { data: before, error: fetchErr } = await supabase
       .from('inventory')
-      .select('id, name, category, unit, price, cost_price, min_stock, barcode, archived, image_url')
+      .select('id, name, category, unit, price, cost_price, stock_level, min_stock, barcode, archived, image_url')
       .eq('id', next.id)
       .maybeSingle();
 
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
         price: next.price,
         cost_price: next.cost_price,
         min_stock: next.min_stock,
+        ...(next.unit !== 'CARWASH' && next.stock_level !== undefined ? { stock_level: next.stock_level } : {}),
         barcode: next.barcode,
         archived: next.archived,
         image_url: next.image_url,
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
         updated_by: caller.email,
       })
       .eq('id', next.id)
-      .select('id,name,category,price,cost_price,stock_level,min_stock,unit,department,barcode,track_stock,archived,service_type,image_url')
+      .select('id,name,category,price,cost_price,stock_level,min_stock,unit,department,barcode,track_stock,archived,is_active,service_type,image_url')
       .single();
 
     if (updErr) {

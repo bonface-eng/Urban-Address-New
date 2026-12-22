@@ -37,6 +37,7 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
   const [price, setPrice] = useState('');
   const [costPrice, setCostPrice] = useState('');
   const [minStock, setMinStock] = useState('0');
+  const [stockLevel, setStockLevel] = useState('0');
   const [barcode, setBarcode] = useState('');
   const [archived, setArchived] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
     setPrice(item.price != null ? String(item.price) : '0');
     setCostPrice(item.cost_price != null ? String(item.cost_price) : '');
     setMinStock(item.min_stock != null ? String(item.min_stock) : '0');
+    setStockLevel(String(item.unit || '').trim().toUpperCase() === 'CARWASH' ? '0' : String(item.stock_level ?? 0));
     setBarcode(item.barcode || '');
     setArchived(Boolean(item.archived));
     setImageUrl(item.image_url || null);
@@ -85,6 +87,7 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
           price: Number(price),
           cost_price: costPrice.trim() === '' ? null : Number(costPrice),
           min_stock: Number(minStock || 0),
+          ...(unit !== 'CARWASH' ? { stock_level: Number(stockLevel) } : {}),
           barcode: barcode.trim() || null,
           archived,
           image_url: imageUrl,
@@ -191,6 +194,22 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
                   className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
                 />
               </label>
+
+              {unit !== 'CARWASH' && (
+                <label className="block text-xs font-semibold text-zinc-700">
+                  Current Stock Quantity
+                  <input
+                    required
+                    type="number"
+                    min={0}
+                    max={1000000}
+                    step="0.01"
+                    value={stockLevel}
+                    onChange={(e) => setStockLevel(e.target.value)}
+                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm tabular-nums outline-none focus:border-[#FF6A00]"
+                  />
+                </label>
+              )}
 
               <label className="block text-xs font-semibold text-zinc-700">
                 Cost Price (KES)

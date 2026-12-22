@@ -30,6 +30,51 @@ test('sanitises storage keys and extracts bucket paths safely', () => {
   assert.equal(extractStoragePathFromPublicUrl('https://other.example/foo.jpg'), null);
 });
 
+test('product edits accept valid stock quantities and reject invalid quantities', () => {
+  const valid = validateProductUpdate({
+    id: 'p-stock',
+    name: 'Test Product',
+    unit: 'STORE',
+    price: 100,
+    stock_level: 24,
+  });
+  assert.equal(valid.ok, true);
+  if (valid.ok) assert.equal(valid.data.stock_level, 24);
+
+  assert.equal(validateProductUpdate({
+    id: 'p-stock',
+    name: 'Test Product',
+    unit: 'STORE',
+    price: 100,
+    stock_level: -1,
+  }).ok, false);
+
+  assert.equal(validateProductUpdate({
+    id: 'p-stock',
+    name: 'Test Product',
+    unit: 'STORE',
+    price: 100,
+    stock_level: 1_000_001,
+  }).ok, false);
+
+  assert.equal(validateProductUpdate({
+    id: 'p-service',
+    name: 'Normal Wash',
+    unit: 'CARWASH',
+    price: 300,
+    stock_level: 5,
+  }).ok, false);
+
+  const legacy = validateProductUpdate({
+    id: 'p-stock',
+    name: 'Test Product',
+    unit: 'STORE',
+    price: 100,
+  });
+  assert.equal(legacy.ok, true);
+  if (legacy.ok) assert.equal(legacy.data.stock_level, undefined);
+});
+
 test('stock adjustment requires reason on reductions and blocks negative stock', () => {
   assert.equal(validateStockAdjustment({ currentStock: 5, delta: -1, reason: '' }).ok, false);
   assert.equal(validateStockAdjustment({ currentStock: 2, delta: -3, reason: 'Damaged' }).ok, false);

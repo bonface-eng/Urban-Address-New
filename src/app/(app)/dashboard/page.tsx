@@ -57,6 +57,7 @@ type InventoryRow = {
   unit: string | null;
   archived: boolean | null;
   track_stock: boolean | null;
+  is_active: boolean | null;
   price: number | null;
   cost_price: number | null;
 };
@@ -125,7 +126,7 @@ export default function DashboardPage() {
 
       let invQuery = supabase
         .from('inventory')
-        .select('id,name,stock_level,min_stock,unit,archived,track_stock,price,cost_price')
+        .select('id,name,stock_level,min_stock,unit,archived,track_stock,is_active,price,cost_price')
         .eq('archived', false)
         .limit(2000);
       if (station !== 'ALL') invQuery = invQuery.eq('unit', station);
@@ -197,8 +198,18 @@ export default function DashboardPage() {
     const byType = (type: StationFilter | string) => paid.filter((o) => o.type === type).reduce((s, o) => s + num(o.total), 0);
     const countByType = (type: string) => paid.filter((o) => o.type === type).length;
 
-    const lowStock = inventory.filter((i) => i.track_stock !== false && num(i.stock_level) <= num(i.min_stock));
-    const stockRetailValue = inventory.reduce((s, i) => s + Math.max(0, num(i.stock_level)) * num(i.price), 0);
+    // Car Wash rows represent services, not stock-held products. Never include them in stock KPIs.
+    const stockProducts = inventory.filter((i) =>
+      (i.unit || '').trim().toUpperCase() !== 'CARWASH' &&
+      i.archived !== true &&
+      i.is_active !== false &&
+      i.track_stock !== false
+    );
+    const lowStock = stockProducts.filter((i) => num(i.stock_level) <= num(i.min_stock));
+    const stockRetailValue = stockProducts.reduce(
+      (s, i) => s + Math.max(0, num(i.stock_level)) * Math.max(0, num(i.price)),
+      0,
+    );
     const postedCommission =
       station === 'ALL' || station === 'CARWASH'
         ? commissions.filter((c) => c.status === 'POSTED').reduce((s, c) => s + num(c.commission_amount), 0)
@@ -218,6 +229,7 @@ export default function DashboardPage() {
       byType,
       countByType,
       lowStock,
+      stockProductsCount: stockProducts.length,
       stockRetailValue,
       postedCommission,
       recent: periodOrders.slice(0, 8),
@@ -304,7 +316,7 @@ export default function DashboardPage() {
             <DarkStatCard icon={Clock} label="Paid Sales" value={fmtKES(data.totalSales)} sub={`${filterSummary} · ${data.paidCount} paid`} accent />
             <LightStatCard icon={Banknote} label="Average Sale" value={fmtKES(data.averageSale)} sub="Per paid transaction" />
             <DarkStatCard icon={ShoppingCart} label="Completed Orders" value={String(data.paidCount)} sub={filterSummary} />
-            <LightStatCard icon={Package} label="Stock Retail Value" value={fmtKES(data.stockRetailValue)} sub={`${inventory.length} active products`} />
+            <LightStatCard icon={Package} label="Stock Retail Value" value={fmtKES(data.stockRetailValue)} sub={`${data.stockProductsCount} active products`} />
           </div>
 
           {/* Quick highlights */}

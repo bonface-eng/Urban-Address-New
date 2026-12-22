@@ -196,7 +196,7 @@ export default function CarwashPOS() {
   }, [supabase, refreshCatalog, fetchHeldBills, reconcileHistory]);
 
   useRealtimeTable({ table: 'carwash_services', onChange: refreshCatalog, onRefetch: refreshCatalog });
-  useRealtimeTable({ table: 'inventory', filter: 'unit=eq.CARWASH', onChange: refreshCatalog, onRefetch: refreshCatalog });
+  useRealtimeTable({ table: 'inventory', onChange: refreshCatalog, onRefetch: refreshCatalog });
   useRealtimeTable<HeldBill>({
     table: 'orders',
     filter: 'type=eq.CARWASH',

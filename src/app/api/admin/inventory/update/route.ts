@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
     const { data: before, error: fetchErr } = await supabase
       .from('inventory')
-      .select('id, name, category, unit, price, cost_price, min_stock, barcode, archived, image_url')
+      .select('id, name, category, unit, price, cost_price, stock_level, min_stock, barcode, archived, image_url')
       .eq('id', next.id)
       .maybeSingle();
 
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
         price: next.price,
         cost_price: next.cost_price,
         min_stock: next.min_stock,
+        ...(next.unit !== 'CARWASH' && next.stock_level !== undefined ? { stock_level: next.stock_level } : {}),
         barcode: next.barcode,
         archived: next.archived,
         image_url: next.image_url,
@@ -56,12 +57,37 @@ export async function POST(request: NextRequest) {
         updated_by: caller.email,
       })
       .eq('id', next.id)
-      .select('id,name,category,price,cost_price,stock_level,min_stock,unit,department,barcode,track_stock,archived,service_type,image_url')
+      .select('id,name,category,price,cost_price,stock_level,min_stock,unit,department,barcode,track_stock,archived,is_active,service_type,image_url')
       .single();
 
     if (updErr) {
       console.error('[INVENTORY_UPDATE_ERR]', updErr.message);
       return NextResponse.json({ error: MESSAGES.saveFailed }, { status: 500 });
+    }
+
+    // Keep the stock movement history aligned when an admin edits the quantity directly.
+    const previousStock = Number(before.stock_level ?? 0);
+    const savedStock = Number(updated.stock_level ?? previousStock);
+    if (next.unit !== 'CARWASH' && next.stock_level !== undefined && savedStock !== previousStock) {
+      const movement = {
+        product_id: next.id,
+        old_stock: previousStock,
+        new_stock: savedStock,
+        delta: savedStock - previousStock,
+        reason: 'Quantity set via Edit Product',
+        changed_by: caller.email,
+      };
+      const { error: movementErr } = await supabase.from('inventory_stock_change').insert(movement);
+      if (movementErr) {
+        console.warn('[INVENTORY_EDIT_STOCK_HISTORY_WARN]', movementErr.message);
+        const { error: fallbackErr } = await supabase.from('inventory_stock_change').insert({
+          product_id: next.id,
+          old_stock: previousStock,
+          new_stock: savedStock,
+          changed_by: caller.email,
+        });
+        if (fallbackErr) console.warn('[INVENTORY_EDIT_STOCK_HISTORY_FALLBACK_WARN]', fallbackErr.message);
+      }
     }
 
     // Delete old storage image ONLY AFTER product row update succeeds.

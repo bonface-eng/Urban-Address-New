@@ -31,6 +31,7 @@ import { PosCartDrawer } from '@/components/pos/pos-cart-drawer';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
+import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 
 type Product = {
   id: string;
@@ -524,6 +525,7 @@ export default function StorePOS() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
+            <DailyXReportButton />
             <button type="button" onClick={() => setShowHistory(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
               <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
             </button>

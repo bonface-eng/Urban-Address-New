@@ -144,7 +144,7 @@ export function CheckoutCart({
   return (
     <section
       aria-label={ariaLabel}
-      className={cn('flex h-full flex-col rounded-2xl border border-zinc-200 bg-white shadow-sm', className)}
+      className={cn('flex min-h-0 w-full min-w-0 max-h-[calc(100dvh-6rem)] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-zinc-200 bg-white shadow-sm', className)}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
@@ -163,7 +163,7 @@ export function CheckoutCart({
       </div>
 
       {/* Line items */}
-      <div className="min-h-0 flex-1 overflow-auto px-4 py-4">
+      <div className="flex-none overflow-visible px-4 py-4">
         {hasItems ? (
           <ul className="space-y-3" aria-label="Cart items">
             {items.map((line, index) => (

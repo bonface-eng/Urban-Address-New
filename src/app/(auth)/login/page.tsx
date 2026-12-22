@@ -4,11 +4,9 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
-import { KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { friendlyError, MESSAGES } from '@/lib/messages';
-
-type LoginMode = 'password' | 'pin';
 
 function LoginForm() {
   const router = useRouter();
@@ -16,11 +14,8 @@ function LoginForm() {
   const requestedNext = search.get('next') || '/begin-shift';
   const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/begin-shift';
 
-  const [mode, setMode] = useState<LoginMode>('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [pinEmail, setPinEmail] = useState('');
-  const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(
@@ -45,35 +40,6 @@ function LoginForm() {
       router.refresh();
     } catch (err) {
       setError(friendlyError(err, MESSAGES.wrongLogin, 'LOGIN_PASSWORD'));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function onPinSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (loading) return;
-    if (!/^\d{4,6}$/.test(pin.trim())) {
-      setError('Enter your 4 to 6 digit staff PIN.');
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/staff/pin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: pinEmail.trim(), pin: pin.trim() }),
-      });
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(payload.error || 'PIN sign-in failed.');
-      }
-      router.replace('/begin-shift');
-      router.refresh();
-    } catch (err) {
-      setError(friendlyError(err, MESSAGES.pinInvalid, 'LOGIN_PIN'));
-      setPin('');
     } finally {
       setLoading(false);
     }
@@ -105,107 +71,40 @@ function LoginForm() {
           <p className="auth-eyebrow">Business Operations Platform</p>
           <h1 id="login-title" className="auth-heading">Staff Sign In</h1>
           <p className="auth-description">
-            Sign in with your account credentials, Google, or configured quick staff PIN.
+            Sign in with your staff email and password, or continue with Google.
           </p>
         </div>
 
-        {/* Mode Switcher */}
-        <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-1">
-          <button
-            type="button"
-            onClick={() => { setMode('password'); setError(null); }}
-            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
-              mode === 'password' ? 'bg-[#FF6A00] text-white shadow-sm' : 'text-zinc-600 hover:text-[#C2410C]'
-            }`}
-          >
-            <Mail className="h-3.5 w-3.5" /> Email
+        <form onSubmit={onPasswordSubmit} className="auth-form">
+          <div className="auth-field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              required
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@urban.co.ke"
+            />
+          </div>
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+            />
+          </div>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-primary-button" type="submit" disabled={loading}>
+            {loading ? 'Signing in…' : 'Sign In'}
           </button>
-          <button
-            type="button"
-            onClick={() => { setMode('pin'); setError(null); }}
-            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
-              mode === 'pin' ? 'bg-[#FF6A00] text-white shadow-sm' : 'text-zinc-600 hover:text-[#C2410C]'
-            }`}
-          >
-            <KeyRound className="h-3.5 w-3.5" /> Staff PIN
-          </button>
-        </div>
-
-        {mode === 'password' ? (
-          <form onSubmit={onPasswordSubmit} className="auth-form">
-            <div className="auth-field">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@urban.co.ke"
-              />
-            </div>
-            <div className="auth-field">
-              <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-              />
-            </div>
-            {error && <p className="auth-error" role="alert">{error}</p>}
-            <button className="auth-primary-button" type="submit" disabled={loading}>
-              {loading ? 'Signing in…' : 'Sign In'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={onPinSubmit} className="auth-form">
-            <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-[11px] leading-4 text-zinc-600">
-              <div className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF6A00]" />
-                <span>
-                  PINs are verified securely on the backend with rate-limiting and temporary lockout after repeated failed attempts.
-                </span>
-              </div>
-            </div>
-            <div className="auth-field">
-              <label htmlFor="pin-email">Staff Email</label>
-              <input
-                id="pin-email"
-                type="email"
-                required
-                autoComplete="username"
-                value={pinEmail}
-                onChange={(e) => setPinEmail(e.target.value)}
-                placeholder="name@urban.co.ke"
-              />
-            </div>
-            <div className="auth-field">
-              <label htmlFor="staff-pin">Staff PIN (4–6 digits)</label>
-              <input
-                id="staff-pin"
-                type="password"
-                inputMode="numeric"
-                pattern="\d{4,6}"
-                maxLength={6}
-                required
-                autoComplete="one-time-code"
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="••••"
-                className="text-center font-mono text-lg tracking-[0.5em]"
-              />
-            </div>
-            {error && <p className="auth-error" role="alert">{error}</p>}
-            <button className="auth-primary-button" type="submit" disabled={loading}>
-              {loading ? 'Verifying PIN…' : 'Sign In with PIN'}
-            </button>
-          </form>
-        )}
+        </form>
 
         <div className="auth-divider"><span>Or continue with</span></div>
         <button

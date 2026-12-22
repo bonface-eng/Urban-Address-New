@@ -123,10 +123,10 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<AppRole, Record<FeatureKey, boolea
   ]),
   CASHIER: makeSet([
     'dashboard', 'pos_lounge', 'pos_store', 'pos_carwash', 'kds',
-    'sales_history', 'settings', 'filters', 'receipts', 'held_bills_clear',
+    'sales_history', 'commissions_own', 'settings', 'filters', 'receipts', 'held_bills_clear',
   ]),
   CASHIER_CARWASH: makeSet([
-    'dashboard', 'pos_carwash', 'sales_history', 'commissions_all', 'commissions_own',
+    'dashboard', 'pos_carwash', 'sales_history', 'commissions_own',
     'settings', 'filters', 'receipts', 'held_bills_clear',
   ]),
   STOREKEEPER: makeSet([

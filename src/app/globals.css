@@ -298,3 +298,111 @@ body:has(.signup-auth-page) {
   .shift-auth-content { min-height: 100dvh; }
   .shift-auth-content section { padding-top: .5rem; padding-bottom: .75rem; }
 }
+
+
+/* Urban Address brand palette. Scoped to the authenticated application and
+   sign-in/sign-up screens so the separate Begin Shift experience is untouched. */
+.urban-theme {
+  --primary: 14 100% 51%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 34 100% 50%;
+  --secondary-foreground: 40 20% 8%;
+  --accent: 190 99% 50%;
+  --accent-foreground: 210 12% 12%;
+  --ring: 190 99% 50%;
+  --border: 220 8% 87%;
+  --input: 220 8% 87%;
+  --background: 40 20% 97%;
+  --foreground: 220 9% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 9% 12%;
+}
+.urban-theme aside#app-sidebar-rail {
+  background: #282A30 !important;
+  color: #FFFFFF !important;
+  border-color: #3B3E46 !important;
+}
+.urban-theme aside#app-sidebar-rail [class*="text-zinc-"] { color: #D7DAE1 !important; }
+.urban-theme aside#app-sidebar-rail [class*="border-zinc-"] { border-color: #41444D !important; }
+.urban-theme aside#app-sidebar-rail [class*="hover:bg-[#FFF7ED]"]:hover { background: #3A3D45 !important; }
+.urban-theme aside#app-sidebar-rail [class*="hover:text-[#FF6A00]"]:hover { color: #02C6FE !important; }
+.urban-theme aside#app-sidebar-rail [class*="border-[#FF6A00]"] { border-color: #02C6FE !important; }
+.urban-theme aside#app-sidebar-rail [class*="bg-[#FFF7ED]"] { background: rgba(2,198,254,.13) !important; }
+.urban-theme aside#app-sidebar-rail [class*="text-[#C2410C]"],
+.urban-theme aside#app-sidebar-rail [class*="text-[#FF6A00]"] { color: #02C6FE !important; }
+.urban-theme header.sticky {
+  background: #282A30 !important;
+  border-color: #3B3E46 !important;
+  color: #FFFFFF !important;
+}
+.urban-theme header.sticky [class*="text-zinc-"] { color: #E4E7ED !important; }
+.urban-theme header.sticky [class*="bg-[#FFF7ED]"] { background: rgba(2,198,254,.13) !important; }
+.urban-theme header.sticky [class*="text-[#FF6A00]"],
+.urban-theme header.sticky [class*="text-[#C2410C]"] { color: #02C6FE !important; }
+.urban-theme header.sticky [class*="ring-[#FED7AA]"] { --tw-ring-color: rgba(2,198,254,.55) !important; }
+.urban-theme > div > footer {
+  background: #282A30 !important;
+  border-color: #FF5307 !important;
+  color: #C9CDD5 !important;
+}
+.urban-theme > div > footer [class*="text-zinc-800"] { color: #FFFFFF !important; }
+
+/* Map legacy orange utility classes to the approved brand palette inside app UI. */
+.urban-theme [class*="bg-[#FF6A00]"],
+.urban-theme [class*="bg-[#ff6a00]"],
+.urban-theme [class~="bg-orange-500"],
+.urban-theme [class~="bg-orange-600"] { background-color: #FF5307 !important; }
+.urban-theme [class*="hover:bg-[#EA580C]"]:hover,
+.urban-theme [class~="hover:bg-orange-600"]:hover { background-color: #FF9202 !important; }
+.urban-theme [class*="bg-[#FFF7ED]"],
+.urban-theme [class*="bg-[#FFF9F2]"],
+.urban-theme [class~="bg-orange-50"],
+.urban-theme [class~="bg-orange-100"] { background-color: rgba(255,146,2,.10) !important; }
+.urban-theme [class*="text-[#FF6A00]"],
+.urban-theme [class*="text-[#ff6a00]"],
+.urban-theme [class~="text-orange-500"],
+.urban-theme [class~="text-orange-600"] { color: #FF5307 !important; }
+.urban-theme [class*="text-[#C2410C]"],
+.urban-theme [class*="text-[#9A3412]"],
+.urban-theme [class~="text-orange-700"],
+.urban-theme [class~="text-orange-800"] { color: #B94A08 !important; }
+.urban-theme [class*="border-[#FF6A00]"],
+.urban-theme [class*="border-[#FFEDD5]"],
+.urban-theme [class*="border-[#FED7AA]"],
+.urban-theme [class~="border-orange-200"],
+.urban-theme [class~="border-orange-300"] { border-color: rgba(255,146,2,.45) !important; }
+.urban-theme [class*="focus-visible:ring-[#FF6A00]"]:focus-visible,
+.urban-theme [class*="focus-visible:ring-[#FF6A00]"]:focus { --tw-ring-color: #02C6FE !important; }
+.urban-theme a[class*="text-[#C2410C]"]:hover,
+.urban-theme a[class*="text-[#FF6A00]"]:hover { color: #02A9D8 !important; }
+
+/* Sign-in and sign-up only. Begin Shift does not use .auth-page. */
+.auth-page:not(.shift-auth-page) {
+  --auth-primary: #FF5307;
+  --auth-secondary: #FF9202;
+  --auth-charcoal: #282A30;
+  --auth-cyan: #02C6FE;
+}
+.auth-page:not(.shift-auth-page) .auth-eyebrow { color: #FF5307; }
+.auth-page:not(.shift-auth-page) .auth-primary-button { background: #FF5307; box-shadow: 0 8px 18px -6px rgba(255,83,7,.42); }
+.auth-page:not(.shift-auth-page) .auth-primary-button:hover { background: #FF9202; color: #282A30; }
+.auth-page:not(.shift-auth-page) .auth-field input:focus,
+.auth-page:not(.shift-auth-page) .auth-field select:focus { border-color: #02C6FE; box-shadow: 0 0 0 3px rgba(2,198,254,.18); }
+.auth-page:not(.shift-auth-page) .auth-secondary-button:hover { border-color: #02C6FE; background: rgba(2,198,254,.08); color: #17677B; }
+.auth-page:not(.shift-auth-page) .auth-divider::before,
+.auth-page:not(.shift-auth-page) .auth-divider::after { background: rgba(255,146,2,.35); }
+
+
+/* Public landing page brand accents. Kept separate from Begin Shift. */
+.landing-theme a:focus-visible,
+.landing-theme button:focus-visible { outline-color: #02C6FE !important; }
+.landing-theme a:hover { text-decoration-color: #02C6FE; }
+.landing-theme footer { border-top-color: #FF5307 !important; }
+.landing-theme footer h3,
+.landing-theme footer .text-zinc-900,
+.landing-theme footer .text-zinc-800 { color: #FFFFFF !important; }
+.landing-theme footer .text-zinc-600,
+.landing-theme footer .text-zinc-700,
+.landing-theme footer .text-zinc-500 { color: #C9CDD5 !important; }
+.landing-theme footer [class*="text-[#FF5307]"] { color: #02C6FE !important; }
+.landing-theme footer [class*="border-[#FF5307]"] { border-color: #02C6FE !important; }

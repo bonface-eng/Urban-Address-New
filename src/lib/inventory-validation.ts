@@ -83,6 +83,7 @@ export interface ProductUpdateInput {
   price: number;
   cost_price: number | null;
   min_stock: number;
+  stock_level?: number;
   barcode: string | null;
   archived: boolean;
   image_url: string | null;
@@ -103,6 +104,7 @@ export function validateProductUpdate(raw: Record<string, unknown>): {
   const costRaw = raw.cost_price;
   const cost_price = costRaw === null || costRaw === undefined || costRaw === '' ? null : Number(costRaw);
   const min_stock = raw.min_stock === null || raw.min_stock === undefined || raw.min_stock === '' ? 0 : Number(raw.min_stock);
+  const stock_level = raw.stock_level === null || raw.stock_level === undefined || raw.stock_level === '' ? undefined : Number(raw.stock_level);
   const barcode = String(raw.barcode || '').trim() || null;
   const archived = Boolean(raw.archived);
   const image_url = String(raw.image_url || '').trim() || null;
@@ -119,13 +121,16 @@ export function validateProductUpdate(raw: Record<string, unknown>): {
   if (!Number.isFinite(min_stock) || min_stock < 0 || min_stock > 1_000_000) {
     return { ok: false, error: 'Enter a valid minimum stock level (0 or higher).' };
   }
+  if (stock_level !== undefined && (!Number.isFinite(stock_level) || stock_level < 0 || stock_level > 1_000_000)) {
+    return { ok: false, error: 'Enter a valid stock quantity between 0 and 1,000,000.' };
+  }
   if (image_url && !/^(\/|https?:\/\/)/i.test(image_url)) {
     return { ok: false, error: 'Choose a valid product image.' };
   }
 
   return {
     ok: true,
-    data: { id, name, category, unit, price, cost_price, min_stock, barcode, archived, image_url },
+    data: { id, name, category, unit, price, cost_price, min_stock, ...(stock_level !== undefined ? { stock_level } : {}), barcode, archived, image_url },
   };
 }
 

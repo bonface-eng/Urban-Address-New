@@ -19,7 +19,6 @@ import {
 import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { LivePermissionsProvider } from '@/components/permissions/live-permissions-provider';
 import { NoAccessView } from '@/components/auth/no-access-view';
-import { ConnectionIndicator } from './connection-indicator';
 import { NAV_GROUPS, NAV_ITEMS, type NavItem } from './nav';
 
 function getInitials(name?: string | null, email?: string | null): string {
@@ -413,7 +412,6 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <ConnectionIndicator status={realtimeStatus} />
 
               {/* Top-right Profile Dropdown Menu */}
               <div ref={profileContainerRef} className="relative flex items-center gap-2">

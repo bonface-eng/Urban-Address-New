@@ -40,7 +40,7 @@ export async function GET() {
   const orders = ordersResult.data || [];
   const paid = orders.filter((order) => String(order.status || '').toUpperCase() === 'PAID');
   const held = orders.filter((order) => ['PENDING', 'UNPAID', 'AWAITING_PAYMENT'].includes(String(order.status || '').toUpperCase()));
-  const archived = archiveUnavailable ? [] : (archiveResult.data || []);
+  const archived = archiveUnavailable ? [] : ((archiveResult.data || []) as Array<{ order_snapshot: Record<string, unknown> | null }>);
 
   return NextResponse.json({
     reportDate: bounds.day,
@@ -56,7 +56,7 @@ export async function GET() {
       heldCount: held.length,
       heldAmount: held.reduce((sum, order) => sum + Number(order.total || 0), 0),
       clearedHeldCount: archived.length,
-      clearedHeldAmount: archived.reduce((sum: number, row: any) => sum + Number(row.order_snapshot?.total || 0), 0),
+      clearedHeldAmount: archived.reduce((sum, row) => sum + Number(row.order_snapshot?.total || 0), 0),
     },
     archiveAvailable: !archiveUnavailable,
   });

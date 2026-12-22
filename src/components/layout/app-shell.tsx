@@ -21,6 +21,7 @@ import { useInputCapabilities } from '@/lib/use-input-capabilities';
 import { LivePermissionsProvider } from '@/components/permissions/live-permissions-provider';
 import { NoAccessView } from '@/components/auth/no-access-view';
 import { ConnectionIndicator } from './connection-indicator';
+import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 import { NAV_GROUPS, NAV_ITEMS, type NavItem } from './nav';
 
 function getInitials(name?: string | null, email?: string | null): string {
@@ -454,6 +455,7 @@ export function AppShell({
 
             <div className="flex items-center gap-2 sm:gap-3">
               <ConnectionIndicator status={realtimeStatus} />
+              <DailyXReportButton />
 
               {/* Top-right Profile Dropdown Menu */}
               <div ref={profileContainerRef} className="relative flex items-center gap-2">

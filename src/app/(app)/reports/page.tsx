@@ -19,7 +19,6 @@ import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-build
 import type { ReceiptData } from '@/lib/receipt-utils';
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
-import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 
 type OrderRow = StoredOrderLike & {
   id: string;
@@ -155,7 +154,6 @@ export default function ReportsPage() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
-            <DailyXReportButton />
             <button
               type="button"
               onClick={loadReports}

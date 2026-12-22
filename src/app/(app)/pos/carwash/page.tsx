@@ -32,7 +32,6 @@ import { LiveHeldBillsRail, type LiveHeldBillItem } from '@/components/pos/live-
 import { ReceiptDialog } from '@/components/pos/receipt-dialog';
 import { ReceiptPreview } from '@/components/pos/receipt-preview';
 import { PageHeader } from '@/components/ui/page-header';
-import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
 import { Car, Clock, History, Printer, Search, X } from 'lucide-react';
 
 type Service = { id: string; name: string; category: string; price: number; commission: number | null; service_type?: string | null; unit?: string };
@@ -655,7 +654,6 @@ export default function CarwashPOS() {
         dark
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <DailyXReportButton />
             <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
               <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
             </button>

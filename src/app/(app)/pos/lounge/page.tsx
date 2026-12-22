@@ -136,7 +136,7 @@ export default function LoungePOS() {
     return () => { mounted = false; };
   }, [supabase, refreshProducts, fetchHeldBills, reconcileHistory]);
 
-  useRealtimeTable({ table: 'inventory', filter: 'unit=eq.LOUNGE', onChange: refreshProducts, onRefetch: refreshProducts });
+  useRealtimeTable({ table: 'inventory', onChange: refreshProducts, onRefetch: refreshProducts });
   useRealtimeTable<HeldBill>({
     table: 'orders',
     filter: 'type=eq.LOUNGE',

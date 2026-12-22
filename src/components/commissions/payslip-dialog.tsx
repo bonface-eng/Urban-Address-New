@@ -40,7 +40,7 @@ function SlipSheet({
 
   return (
     <article
-      className="payslip-page mx-auto bg-card px-4 py-4 font-mono text-[10px] leading-[1.4] text-black"
+      className="payslip-page mx-auto bg-white px-4 py-4 font-mono text-[10px] leading-[1.4] text-black"
       style={{ width: widthPx }}
     >
       <div className="mb-1 text-center text-[11px] font-bold">
@@ -103,13 +103,13 @@ function SlipSheet({
 
       <div className="space-y-1">
         {slip.details.length === 0 ? (
-          <p className="py-1 text-center text-muted-foreground">No earnings in this period</p>
+          <p className="py-1 text-center text-zinc-500">No earnings in this period</p>
         ) : (
           slip.details.map((d) => (
             <div key={d.key} className="grid grid-cols-[1fr_auto] items-start gap-2">
               <div className="min-w-0 break-words">
                 <span className="uppercase">{d.serviceName}</span>
-                <div className="text-[9px] text-muted-foreground">
+                <div className="text-[9px] text-zinc-600">
                   {d.plate ? `${d.plate} · ` : ''}
                   {d.dateMs ? fmtDate(d.dateMs) : ''}
                   {d.ratePercent != null ? ` · ${d.ratePercent}%` : ''}
@@ -145,20 +145,20 @@ function SlipSheet({
       {/* Signature lines */}
       <div className="mt-4 space-y-4 text-[9px] uppercase">
         <div>
-          <p className="mb-3 text-muted-foreground">Prepared By:</p>
+          <p className="mb-3 text-zinc-600">Prepared By:</p>
           <div className="border-b border-dashed border-black" />
         </div>
         <div>
-          <p className="mb-3 text-muted-foreground">Received By ({slip.displayName}):</p>
+          <p className="mb-3 text-zinc-600">Received By ({slip.displayName}):</p>
           <div className="border-b border-dashed border-black" />
         </div>
-        <div className="flex justify-between text-muted-foreground">
+        <div className="flex justify-between text-zinc-600">
           <span>Payment Date:</span>
           <span>____/____/______</span>
         </div>
       </div>
 
-      <div className="mt-4 space-y-0.5 border-t border-dashed border-border pt-2 text-center text-[9px] uppercase">
+      <div className="mt-4 space-y-0.5 border-t border-dashed border-zinc-400 pt-2 text-center text-[9px] uppercase">
         <p className="font-bold">{SYSTEM_CONFIG.BUSINESS.LEGAL_NAME}</p>
         <p>THANK YOU FOR YOUR SERVICE</p>
       </div>
@@ -201,25 +201,25 @@ export function PayslipDialog({ open, slips, periodLabel, mode, onClose }: Paysl
           if (e.target === e.currentTarget) onClose();
         }}
       >
-        <div className="flex h-[100dvh] w-full flex-col bg-card shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-lg sm:rounded-2xl sm:border sm:border-accent/40">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <div className="flex h-[100dvh] w-full flex-col bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-lg sm:rounded-2xl sm:border sm:border-[#FFEDD5]">
+          <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-bold text-foreground">{title}</h3>
-              <p className="text-xs text-muted-foreground">Period: {periodLabel} · One slip per page when printing</p>
+              <h3 className="truncate text-sm font-bold text-zinc-900">{title}</h3>
+              <p className="text-xs text-zinc-500">Period: {periodLabel} · One slip per page when printing</p>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close pay slip preview"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/20 hover:text-primary"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-500 hover:bg-[#FFF7ED] hover:text-[#C2410C]"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          <div className="flex items-center justify-between border-b border-border bg-background px-5 py-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Paper width</span>
-            <div role="group" aria-label="Paper width" className="inline-flex gap-1 rounded-lg border border-border bg-card p-0.5">
+          <div className="flex items-center justify-between border-b border-zinc-100 bg-[#FAF9F7] px-5 py-2.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Paper width</span>
+            <div role="group" aria-label="Paper width" className="inline-flex gap-1 rounded-lg border border-zinc-200 bg-white p-0.5">
               {([58, 80] as PaperWidth[]).map((w) => (
                 <button
                   key={w}
@@ -227,7 +227,7 @@ export function PayslipDialog({ open, slips, periodLabel, mode, onClose }: Paysl
                   aria-pressed={paperWidth === w}
                   onClick={() => setPaperWidth(w)}
                   className={`min-h-[34px] rounded-md px-3 font-mono text-xs font-bold transition ${
-                    paperWidth === w ? 'bg-zinc-900 text-white' : 'text-muted-foreground hover:text-foreground'
+                    paperWidth === w ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   {w}mm
@@ -236,26 +236,26 @@ export function PayslipDialog({ open, slips, periodLabel, mode, onClose }: Paysl
             </div>
           </div>
 
-          <div className="flex-1 space-y-6 overflow-y-auto bg-muted p-4 sm:p-6">
+          <div className="flex-1 space-y-6 overflow-y-auto bg-zinc-100 p-4 sm:p-6">
             {slips.map((slip) => (
-              <div key={slip.attendantId} className="overflow-x-auto border border-border bg-card shadow-sm">
+              <div key={slip.attendantId} className="overflow-x-auto border border-zinc-300 bg-white shadow-sm">
                 <SlipSheet slip={slip} periodLabel={periodLabel} paperWidth={paperWidth} />
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white px-5 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-border bg-card px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted"
+              className="min-h-[44px] rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-50"
             >
               Close
             </button>
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
             >
               <Printer className="h-4 w-4" />
               {mode === 'ALL' ? `Print All (${slips.length})` : 'Print Pay Slip'}

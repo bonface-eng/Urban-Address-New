@@ -1,7 +1,5 @@
 'use client';
 
-import { DailyXReportButton } from '@/components/pos/daily-x-report-button';
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fmtKES, num } from '@/lib/utils';
@@ -822,7 +820,6 @@ export default function LoungePOS() {
           clearCart();
         }}
       />
-      <DailyXReportButton />
     </div>
   );
 }

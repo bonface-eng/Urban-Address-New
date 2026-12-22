@@ -16,7 +16,9 @@ interface Props {
 
 export function ProductCard({ item, isAdmin, adjusting, onEdit, onQuickAdd, onQuickReduce }: Props) {
   const [imgFailed, setImgFailed] = useState(false);
-  const isService = String(item.unit || '').toUpperCase() === 'CARWASH';
+  const unit = String(item.unit || '').trim().toUpperCase();
+  const isService = unit === 'CARWASH';
+  const canAddStock = unit === 'STORE' || unit === 'LOUNGE';
   const stock = num(item.stock_level);
   const min = num(item.min_stock);
   const isOut = !isService && item.track_stock !== false && stock <= 0;
@@ -87,7 +89,7 @@ export function ProductCard({ item, isAdmin, adjusting, onEdit, onQuickAdd, onQu
               <span className={`min-w-[2rem] text-center text-sm font-bold tabular-nums ${isOut ? 'text-red-600' : isLow ? 'text-[#C2410C]' : 'text-zinc-900'}`}>
                 {stock}
               </span>
-              {isAdmin && (
+              {isAdmin && canAddStock && (
                 <button
                   type="button"
                   disabled={adjusting}

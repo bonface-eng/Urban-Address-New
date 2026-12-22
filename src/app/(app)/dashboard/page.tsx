@@ -271,7 +271,7 @@ export default function DashboardPage() {
             type="button"
             onClick={loadDashboard}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm shadow-primary/30 transition hover:bg-primary/90 disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 transition hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -286,7 +286,7 @@ export default function DashboardPage() {
       />
 
       {error && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <span>{error}</span>
           <button type="button" onClick={loadDashboard} className="font-bold underline">Try again</button>
         </div>
@@ -295,7 +295,7 @@ export default function DashboardPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-4">
           {[...Array(8)].map((_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl border border-border bg-card" />
+            <div key={i} className="h-28 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
           ))}
         </div>
       ) : (
@@ -308,27 +308,27 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick highlights */}
-          <div className="rounded-2xl border border-accent/40 bg-card p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#FFEDD5] bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 text-primary" />
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">Daily Highlights</h2>
+              <Lightbulb className="h-4 w-4 text-[#FF6A00]" />
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900">Daily Highlights</h2>
             </div>
             {insights.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted-foreground">
+              <p className="mt-4 rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-4 py-6 text-center text-sm text-zinc-500">
                 Everything looks on track right now.
               </p>
             ) : (
               <div className="mt-4 grid gap-3 md:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4">
                 {insights.map((insight) => (
-                  <div key={insight.id} className="rounded-xl border border-accent/40 bg-secondary p-4">
+                  <div key={insight.id} className="rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-4">
                     <div className="flex items-start gap-3">
                       <span
                         className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                           insight.severity === 'high'
-                            ? 'bg-destructive/15 text-destructive'
-                              : insight.severity === 'medium'
-                                ? 'bg-amber-100 text-amber-900'
-                                : 'bg-card text-primary ring-1 ring-accent/40'
+                            ? 'bg-red-100 text-red-700'
+                            : insight.severity === 'medium'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-white text-[#FF6A00] ring-1 ring-[#FED7AA]'
                         }`}
                       >
                         {insight.severity === 'high' ? (
@@ -340,8 +340,8 @@ export default function DashboardPage() {
                         )}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-foreground">{insight.title}</p>
-                        <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{insight.detail}</p>
+                        <p className="text-sm font-bold text-zinc-900">{insight.title}</p>
+                        <p className="mt-0.5 text-xs leading-5 text-zinc-600">{insight.detail}</p>
                       </div>
                     </div>
                   </div>
@@ -363,17 +363,17 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-              <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                <h2 className="text-sm font-bold text-foreground">Recent Sales</h2>
-                <Link href="/sales" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-sm font-bold text-zinc-900">Recent Sales</h2>
+                <Link href="/sales" className="inline-flex items-center gap-1 text-xs font-bold text-[#FF6A00] hover:text-[#C2410C]">
                   View all <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-sm">
                   <thead>
-                    <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                       <th className="px-5 py-3">Date & Time</th>
                       <th className="px-5 py-3">Department</th>
                       <th className="px-5 py-3">Status</th>
@@ -383,42 +383,42 @@ export default function DashboardPage() {
                   </thead>
                   <tbody>
                     {data.recent.map((o) => (
-                      <tr key={o.id} className="border-b border-border last:border-0 hover:bg-secondary/50">
-                        <td className="px-5 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(num(o.timestamp_ms) || o.created_at)}</td>
-                        <td className="px-5 py-3"><span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">{o.type}</span></td>
+                      <tr key={o.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                        <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(o.timestamp_ms) || o.created_at)}</td>
+                        <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{o.type}</span></td>
                         <td className="px-5 py-3"><StatusBadge status={o.status} /></td>
-                        <td className="px-5 py-3 text-right font-semibold tabular-nums text-foreground">{fmtKES(num(o.total))}</td>
+                        <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(o.total))}</td>
                         <td className="px-5 py-3 text-right">
                           <button
                             type="button"
                             onClick={() => openReceipt(o)}
                             aria-label={`View receipt for order #${o.id.slice(0, 8).toUpperCase()}`}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-accent/40 bg-card px-2.5 text-[11px] font-bold text-primary transition hover:bg-accent/20"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-[11px] font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
                           >
-                            <Printer className="h-3 w-3 text-primary" /> Receipt
+                            <Printer className="h-3 w-3 text-[#FF6A00]" /> Receipt
                           </button>
                         </td>
                       </tr>
                     ))}
                     {data.recent.length === 0 && (
-                      <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-muted-foreground">No sales for this period yet.</td></tr>
+                      <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-zinc-500">No sales for this period yet.</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-              <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                <h2 className="text-sm font-bold text-foreground">Low Stock Watchlist</h2>
-                <Link href="/inventory" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-sm font-bold text-zinc-900">Low Stock Watchlist</h2>
+                <Link href="/inventory" className="inline-flex items-center gap-1 text-xs font-bold text-[#FF6A00] hover:text-[#C2410C]">
                   Open inventory <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[440px] text-sm">
                   <thead>
-                    <tr className="border-b border-border bg-background text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                       <th className="px-5 py-3">Item</th>
                       <th className="px-5 py-3">Area</th>
                       <th className="px-5 py-3 text-right">In Stock</th>
@@ -427,15 +427,15 @@ export default function DashboardPage() {
                   </thead>
                   <tbody>
                     {data.lowStock.slice(0, 8).map((p) => (
-                      <tr key={p.id} className="border-b border-border last:border-0 hover:bg-secondary/50">
-                        <td className="px-5 py-3 font-medium text-foreground">{p.name}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{p.unit || '—'}</td>
-                        <td className="px-5 py-3 text-right font-bold tabular-nums text-primary">{num(p.stock_level)}</td>
-                        <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">{num(p.min_stock)}</td>
+                      <tr key={p.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                        <td className="px-5 py-3 font-medium text-zinc-800">{p.name}</td>
+                        <td className="px-5 py-3 text-zinc-500">{p.unit || '—'}</td>
+                        <td className="px-5 py-3 text-right font-bold tabular-nums text-[#C2410C]">{num(p.stock_level)}</td>
+                        <td className="px-5 py-3 text-right tabular-nums text-zinc-500">{num(p.min_stock)}</td>
                       </tr>
                     ))}
                     {data.lowStock.length === 0 && (
-                      <tr><td colSpan={4} className="px-5 py-10 text-center text-sm text-muted-foreground">All tracked items are well stocked.</td></tr>
+                      <tr><td colSpan={4} className="px-5 py-10 text-center text-sm text-zinc-500">All tracked items are well stocked.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -472,19 +472,19 @@ function DepartmentCard({
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-accent/40 bg-secondary p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-primary/5"
+      className="group rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF6A00] text-white shadow-sm shadow-orange-200">
             <Icon className="h-5 w-5" />
           </div>
-          <span className="text-sm font-bold text-foreground">{label}</span>
+          <span className="text-sm font-bold text-zinc-900">{label}</span>
         </div>
-        <ArrowRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
+        <ArrowRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-[#FF6A00]" />
       </div>
-      <p className="mt-4 text-2xl font-bold tabular-nums text-foreground">{fmtKES(total)}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{periodLabel}: <span className="font-bold tabular-nums text-primary">{salesCount} paid sale{salesCount === 1 ? '' : 's'}</span></p>
+      <p className="mt-4 text-2xl font-bold tabular-nums text-zinc-900">{fmtKES(total)}</p>
+      <p className="mt-1 text-xs text-zinc-600">{periodLabel}: <span className="font-bold tabular-nums text-[#FF6A00]">{salesCount} paid sale{salesCount === 1 ? '' : 's'}</span></p>
     </Link>
   );
 }
@@ -492,13 +492,13 @@ function DepartmentCard({
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     PAID: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    PENDING: 'bg-accent/20 text-primary border-accent/40',
-    CANCELLED: 'bg-muted text-muted-foreground border-border',
-    VOIDED: 'bg-destructive/10 text-destructive border-destructive/20',
-    REFUNDED: 'bg-destructive/10 text-destructive border-destructive/20',
+    PENDING: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]',
+    CANCELLED: 'bg-zinc-100 text-zinc-600 border-zinc-200',
+    VOIDED: 'bg-red-50 text-red-700 border-red-200',
+    REFUNDED: 'bg-red-50 text-red-700 border-red-200',
   };
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${styles[status] || 'border-border bg-muted text-muted-foreground'}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${styles[status] || 'border-zinc-200 bg-zinc-100 text-zinc-600'}`}>
       {status}
     </span>
   );

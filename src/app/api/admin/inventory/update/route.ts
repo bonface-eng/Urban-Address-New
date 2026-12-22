@@ -65,6 +65,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: MESSAGES.saveFailed }, { status: 500 });
     }
 
+    // Keep the stock movement history aligned when an admin edits the quantity directly.
+    const previousStock = Number(before.stock_level ?? 0);
+    const savedStock = Number(updated.stock_level ?? previousStock);
+    if (next.unit !== 'CARWASH' && next.stock_level !== undefined && savedStock !== previousStock) {
+      const movement = {
+        product_id: next.id,
+        old_stock: previousStock,
+        new_stock: savedStock,
+        delta: savedStock - previousStock,
+        reason: 'Quantity set via Edit Product',
+        changed_by: caller.email,
+      };
+      const { error: movementErr } = await supabase.from('inventory_stock_change').insert(movement);
+      if (movementErr) {
+        console.warn('[INVENTORY_EDIT_STOCK_HISTORY_WARN]', movementErr.message);
+        const { error: fallbackErr } = await supabase.from('inventory_stock_change').insert({
+          product_id: next.id,
+          old_stock: previousStock,
+          new_stock: savedStock,
+          changed_by: caller.email,
+        });
+        if (fallbackErr) console.warn('[INVENTORY_EDIT_STOCK_HISTORY_FALLBACK_WARN]', fallbackErr.message);
+      }
+    }
+
     // Delete old storage image ONLY AFTER product row update succeeds.
     if (before.image_url && before.image_url !== next.image_url) {
       const oldPath = extractStoragePathFromPublicUrl(before.image_url, STORAGE_BUCKET);

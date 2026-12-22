@@ -17,7 +17,6 @@ import {
   LayoutDashboard,
   Lightbulb,
   Package,
-  Printer,
   RefreshCcw,
   ShoppingCart,
   Store,
@@ -25,7 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { fmtDate, fmtKES, num } from '@/lib/utils';
+import { fmtKES, num } from '@/lib/utils';
 import { friendlyError } from '@/lib/messages';
 import { useRealtimeTable } from '@/lib/use-realtime-table';
 import {
@@ -36,9 +35,7 @@ import {
 } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
-import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
-import type { ReceiptData } from '@/lib/receipt-utils';
-import { ReceiptDialog } from '@/components/pos/receipt-dialog';
+import type { StoredOrderLike } from '@/lib/receipt-builder';
 import { DarkStatCard, LightStatCard, PageHeader } from '@/components/ui/page-header';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
@@ -98,19 +95,8 @@ export default function DashboardPage() {
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
-  const [receiptOpen, setReceiptOpen] = useState(false);
 
   const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
-
-  function openReceipt(order: OrderRow) {
-    try {
-      setActiveReceipt(buildReceiptFromOrder(order, { isReprint: order.status === 'PAID' }));
-      setReceiptOpen(true);
-    } catch (err) {
-      setError(friendlyError(err, "We couldn't load this receipt. Please try again.", 'DASHBOARD_RECEIPT'));
-    }
-  }
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -326,7 +312,6 @@ export default function DashboardPage() {
       stockProductsCount: stockProducts.length,
       stockRetailValue,
       postedCommission,
-      recent: periodOrders.slice(0, 8),
       paidCount: paid.length,
       topUnit,
       trendBuckets,
@@ -560,11 +545,6 @@ export default function DashboardPage() {
         </>
       )}
 
-      <ReceiptDialog
-        data={activeReceipt}
-        open={receiptOpen}
-        onClose={() => setReceiptOpen(false)}
-      />
     </div>
   );
 }
@@ -672,20 +652,5 @@ function DepartmentCard({
       <p className="mt-4 text-2xl font-bold tabular-nums text-zinc-900">{fmtKES(total)}</p>
       <p className="mt-1 text-xs text-zinc-600">{periodLabel}: <span className="font-bold tabular-nums text-[#FF6A00]">{salesCount} paid sale{salesCount === 1 ? '' : 's'}</span></p>
     </Link>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    PAID: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    PENDING: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]',
-    CANCELLED: 'bg-zinc-100 text-zinc-600 border-zinc-200',
-    VOIDED: 'bg-red-50 text-red-700 border-red-200',
-    REFUNDED: 'bg-red-50 text-red-700 border-red-200',
-  };
-  return (
-    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${styles[status] || 'border-zinc-200 bg-zinc-100 text-zinc-600'}`}>
-      {status}
-    </span>
   );
 }

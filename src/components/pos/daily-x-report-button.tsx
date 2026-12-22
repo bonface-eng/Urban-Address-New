@@ -44,7 +44,7 @@ export function DailyXReportButton() {
 
   return (
     <>
-      <div className="fixed bottom-5 right-5 z-40 print:hidden">
+      <div className="relative print:hidden">
         <button type="button" onClick={generate} disabled={loading}
           className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-xl transition hover:bg-[#C2410C] disabled:opacity-60">
           {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}

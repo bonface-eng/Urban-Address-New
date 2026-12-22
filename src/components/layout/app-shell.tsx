@@ -86,7 +86,7 @@ export function AppShell({
   }, [liveSubject, role, isSuperAdmin, assignedUnits, initialPermissions]);
 
   // Subscribe to own profile row for live role / status updates
-  const { status: realtimeStatus } = useRealtimeTable<{
+  useRealtimeTable<{
     id: string;
     role: string | null;
     is_super_admin: boolean | null;

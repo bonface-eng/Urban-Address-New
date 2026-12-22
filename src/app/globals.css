@@ -196,3 +196,31 @@ body:has(.auth-page) {
   .auth-description { display: none; }
   .auth-divider { margin: .35rem 0 .25rem; font-size: .62rem; }
 }
+
+
+/* Signup is intentionally the only authentication page with document scrolling. */
+html:has(.signup-auth-page),
+body:has(.signup-auth-page) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.signup-auth-page {
+  height: auto;
+  min-height: 100dvh;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: visible;
+  padding: clamp(1rem, 3vh, 2rem) clamp(.75rem, 3vw, 2rem);
+}
+.signup-auth-card {
+  max-height: none;
+  height: auto;
+  overflow: visible;
+  margin: auto;
+}
+@media (max-width: 480px) {
+  .signup-auth-page { padding: .75rem; }
+  .signup-auth-card { margin-block: .25rem; }
+}

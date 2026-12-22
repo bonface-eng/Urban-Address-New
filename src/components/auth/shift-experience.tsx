@@ -73,12 +73,12 @@ export function ShiftExperience({ profile }: { profile: StaffProfile }) {
   }
 
   return (
-    <main className="relative flex h-[100dvh] w-full overflow-hidden bg-[#101311] text-white">
+    <main className="shift-auth-page relative flex min-h-[100dvh] w-full overflow-x-hidden bg-[#101311] text-white">
       <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/assets/landing/hero3.png')" }} aria-hidden="true" />
       <div className="absolute inset-0 bg-[#080b0a]/70" aria-hidden="true" />
       <div className="absolute inset-0 bg-gradient-to-br from-black/45 via-transparent to-black/70" aria-hidden="true" />
 
-      <div className="relative z-10 flex h-full min-h-0 w-full flex-col px-4 py-3 sm:px-8 sm:py-4 lg:px-14">
+      <div className="shift-auth-content relative z-10 flex min-h-[100dvh] w-full flex-col px-4 py-3 sm:px-8 sm:py-4 lg:px-14">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-black/35 p-2.5 backdrop-blur-xl">
             <Image src="/assets/logo.png" alt="Urban Auto Express" width={188} height={64} priority className="h-10 w-auto rounded-md object-contain" />

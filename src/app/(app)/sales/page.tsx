@@ -125,7 +125,7 @@ export default function SalesPage() {
         dark
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <DailyXReportButton />
+            <DailyXReportButton period={period} station={station} />
             <button
             type="button"
             onClick={loadSales}

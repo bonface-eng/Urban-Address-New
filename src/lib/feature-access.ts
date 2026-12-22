@@ -58,10 +58,11 @@ export const ROLE_DEFAULTS: Record<string, Partial<Record<string, AccessLevel>>>
   },
   CASHIER: {
     dashboard: V, settings: V, pos: M, kds: V, sales_history: V, petty_cash_finance: V,
+    'carwash.commissions': V,
   },
   CASHIER_CARWASH: {
-    'carwash.attendant_performance': M,
-    'carwash.commissions': M, 'carwash.commission_rates': M, 'carwash.commission_payouts': M,
+    'carwash.attendant_performance': V,
+    'carwash.commissions': V,
     'carwash.queue': 'none', 'carwash.services': 'none', petty_cash_finance: 'none',
   },
   STOREKEEPER: {
@@ -167,6 +168,10 @@ export function resolveFeatureAccess(
     ? { ...ROLE_DEFAULTS, ...maps.defaults }
     : ROLE_DEFAULTS;
   const roleKey = effectiveRoleKey(role, subject.assignedUnits);
+  if (featureKey === 'carwash.commissions' && role === 'CASHIER') {
+    const units = (subject.assignedUnits || []).map((unit) => String(unit).trim().toUpperCase());
+    if (!units.includes('STORE') && !units.includes('CARWASH')) return 'none';
+  }
   const byRoleKey = defaults[roleKey]?.[featureKey];
   if (byRoleKey) return byRoleKey;
   if (roleKey !== role) {

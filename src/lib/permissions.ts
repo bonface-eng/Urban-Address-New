@@ -123,10 +123,10 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<AppRole, Record<FeatureKey, boolea
   ]),
   CASHIER: makeSet([
     'dashboard', 'pos_lounge', 'pos_store', 'pos_carwash', 'kds',
-    'sales_history', 'settings', 'filters', 'receipts', 'held_bills_clear',
+    'sales_history', 'commissions_own', 'settings', 'filters', 'receipts', 'held_bills_clear',
   ]),
   CASHIER_CARWASH: makeSet([
-    'dashboard', 'pos_carwash', 'sales_history', 'commissions_all', 'commissions_own',
+    'dashboard', 'pos_carwash', 'sales_history', 'commissions_own',
     'settings', 'filters', 'receipts', 'held_bills_clear',
   ]),
   STOREKEEPER: makeSet([
@@ -221,6 +221,13 @@ export function canAccess(
       if (feature === 'pos_carwash' && !units.includes('CARWASH')) return false;
       if (feature === 'kds' && !units.includes('LOUNGE') && !units.includes('KITCHEN')) return false;
     }
+  }
+
+  // Store and Car Wash cashiers can view only their own commissions.
+  // Do not expose the Car Wash commission workspace to Lounge-only cashiers.
+  if (feature === 'commissions_own' && effective === 'CASHIER') {
+    const units = (subject.assignedUnits || []).map((u) => String(u).trim().toUpperCase());
+    if (!units.includes('STORE') && !units.includes('CARWASH')) return false;
   }
 
   // Optional DB overrides from role_permissions (never disables admin access).

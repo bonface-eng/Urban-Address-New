@@ -43,7 +43,12 @@ const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
 const PAGE_SIZE = 30;
 
 function isService(item: InventoryItem) {
-  return (item.unit || '').toUpperCase() === 'CARWASH';
+  return (item.unit || '').trim().toUpperCase() === 'CARWASH';
+}
+
+function canAddStock(item: InventoryItem) {
+  const unit = (item.unit || '').trim().toUpperCase();
+  return unit === 'STORE' || unit === 'LOUNGE';
 }
 
 function costMissing(item: InventoryItem) {
@@ -173,7 +178,8 @@ export default function InventoryPage() {
     if (tab === 'SERVICES') {
       const avg = active.length > 0 ? active.reduce((s, i) => s + num(i.price), 0) / active.length : 0;
       const categories = new Set(active.map((i) => (i.category || 'General').trim())).size;
-      return { isServices: true as const, count: active.length, archived: scoped.length - active.length, avg, categories };
+      // Car Wash services are not stock-held products. Keep stock inventory totals at zero.
+      return { isServices: true as const, count: 0, archived: scoped.length - active.length, avg, categories };
     }
     const low = active.filter((i) => i.track_stock !== false && num(i.stock_level) <= num(i.min_stock)).length;
     const stockTracked = active.filter((i) => i.track_stock !== false && !isService(i));
@@ -183,7 +189,7 @@ export default function InventoryPage() {
   }, [scoped, tab]);
 
   async function submitStockChange(item: InventoryItem, delta: number, reason: string): Promise<boolean> {
-    if (!isAdmin || adjustingId) return false;
+    if (!isAdmin || adjustingId || (delta > 0 && !canAddStock(item))) return false;
     setError(null);
     setNotice(null);
     setAdjustError(null);
@@ -348,10 +354,10 @@ export default function InventoryPage() {
 
       {stats.isServices ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <DarkStatCard icon={Wrench} label="Active Services" value={String(stats.count)} accent />
-          <LightStatCard icon={Wrench} label="Archived Services" value={String(stats.archived)} />
-          <LightStatCard icon={Wrench} label="Average Price" value={fmtKES(stats.avg)} />
-          <LightStatCard icon={Wrench} label="Categories" value={String(stats.categories)} />
+          <DarkStatCard icon={Package} label="Active Products" value="0" />
+          <LightStatCard icon={AlertTriangle} label="Low Stock" value="0" />
+          <DarkStatCard icon={Package} label="Retail Value" value={fmtKES(0)} accent />
+          <LightStatCard icon={Package} label="Cost Value" value={fmtKES(0)} />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -482,9 +488,9 @@ export default function InventoryPage() {
                               )}
                               <button
                                 type="button"
-                                disabled={!isAdmin}
+                                disabled={!isAdmin || !canAddStock(p)}
                                 onClick={() => {
-                                  if (!isAdmin) return;
+                                  if (!isAdmin || !canAddStock(p)) return;
                                   setAdjustError(null);
                                   setAdjustModal({ item: p, direction: 'ADD', qty: 1 });
                                 }}
@@ -495,7 +501,7 @@ export default function InventoryPage() {
                               >
                                 {stock}
                               </button>
-                              {isAdmin && (
+                              {isAdmin && canAddStock(p) && (
                                 <button
                                   type="button"
                                   disabled={adjustingId === p.id}

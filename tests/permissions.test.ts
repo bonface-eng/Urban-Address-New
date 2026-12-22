@@ -48,6 +48,9 @@ test('CASHIER is least-privilege and scoped to assigned stations', () => {
   assert.equal(canAccess(loungeCashier, 'pos_carwash'), false);
   assert.equal(canAccess(loungeCashier, 'receipts'), true);
   assert.equal(canAccess(loungeCashier, 'sales_history'), true);
+  assert.equal(canAccess(loungeCashier, 'commissions_own'), true);
+  assert.equal(canAccess(loungeCashier, 'commissions_all'), false);
+  assert.equal(canAccessRoute(loungeCashier, '/commissions'), true);
   // Restricted admin/finance/inventory controls MUST be denied
   assert.equal(canAccess(loungeCashier, 'inventory_edit'), false);
   assert.equal(canAccess(loungeCashier, 'stock_adjust'), false);
@@ -65,7 +68,9 @@ test('CASHIER_CARWASH accesses carwash POS and commissions only', () => {
   const cwCashier = { role: 'CASHIER', assignedUnits: ['CARWASH'], status: 'active' };
   assert.equal(canAccess(cwCashier, 'pos_carwash'), true);
   assert.equal(canAccess(cwCashier, 'pos_lounge'), false);
-  assert.equal(canAccess(cwCashier, 'commissions_all'), true);
+  assert.equal(canAccess(cwCashier, 'commissions_all'), false);
+  assert.equal(canAccess(cwCashier, 'commissions_own'), true);
+  assert.equal(canAccessRoute(cwCashier, '/commissions'), true);
   assert.equal(canAccess(cwCashier, 'finance'), false);
   assert.equal(canAccess(cwCashier, 'kds'), false);
 });

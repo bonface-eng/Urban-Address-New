@@ -163,7 +163,7 @@ export default function StorePOS() {
     void reconcileHistory();
   }, [loadProducts, fetchHeldBills, reconcileHistory]);
 
-  useRealtimeTable({ table: 'inventory', filter: 'unit=eq.STORE', onChange: loadProducts, onRefetch: loadProducts });
+  useRealtimeTable({ table: 'inventory', onChange: loadProducts, onRefetch: loadProducts });
   useRealtimeTable<HeldBill>({
     table: 'orders',
     filter: 'type=eq.STORE',

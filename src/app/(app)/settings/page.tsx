@@ -244,59 +244,59 @@ export default function ProfileSettingsPage() {
 
       {loading ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-2xl border border-border bg-card" />
-          <div className="h-72 animate-pulse rounded-2xl border border-border bg-card" />
+          <div className="h-72 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
+          <div className="h-72 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
         </div>
       ) : (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           {/* Left column: editable profile + protected assignments */}
           <div className="space-y-6">
-            <form onSubmit={saveProfile} className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-              <div className="flex items-center gap-3 border-b border-border pb-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/40 bg-accent/20 text-lg font-bold text-primary">
+            <form onSubmit={saveProfile} className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FED7AA] bg-[#FFF7ED] text-lg font-bold text-[#FF6A00]">
                   {(profile?.display_name || profile?.email || 'U').slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-base font-bold text-foreground">Personal Details</h2>
-                  <p className="truncate text-xs text-muted-foreground">{profile?.email}</p>
+                  <h2 className="text-base font-bold text-zinc-900">Personal Details</h2>
+                  <p className="truncate text-xs text-zinc-500">{profile?.email}</p>
                 </div>
               </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="block text-xs font-semibold text-muted-foreground sm:col-span-2">
+                <label className="block text-xs font-semibold text-zinc-700 sm:col-span-2">
                   Full Name
                   <input
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   Phone Number
                   <input
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="0712345678"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   M-Pesa Number
                   <input
                     value={mpesaNumber}
                     onChange={(e) => setMpesaNumber(e.target.value)}
                     placeholder="2547..."
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-muted-foreground sm:col-span-2">
+                <label className="block text-xs font-semibold text-zinc-700 sm:col-span-2">
                   Address
                   <input
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Town / Estate"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
                   />
                 </label>
               </div>
@@ -304,7 +304,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90 disabled:opacity-50"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF6A00] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
                 {savingProfile ? 'Saving…' : 'Save Profile'}
@@ -312,36 +312,36 @@ export default function ProfileSettingsPage() {
             </form>
 
             {/* Protected Assignments Card */}
-            <div className="rounded-2xl border border-accent/40 bg-secondary p-6 text-foreground shadow-sm">
-              <div className="flex items-center gap-2 border-b border-accent/40 pb-3">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">Protected Account Assignments</h2>
+            <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-6 text-zinc-900 shadow-sm">
+              <div className="flex items-center gap-2 border-b border-[#FFEDD5] pb-3">
+                <ShieldCheck className="h-4 w-4 text-[#FF6A00]" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900">Protected Account Assignments</h2>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-zinc-600">
                 Role, department, and branch assignments are protected and can only be modified by an authorised administrator via the Access Matrix.
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-accent/40 bg-card p-3.5 shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Assigned Role</p>
-                  <p className="mt-1 text-sm font-bold text-primary">{profile?.role || '—'}</p>
+                <div className="rounded-xl border border-[#FFEDD5] bg-white p-3.5 shadow-sm">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Assigned Role</p>
+                  <p className="mt-1 text-sm font-bold text-[#FF6A00]">{profile?.role || '—'}</p>
                 </div>
-                <div className="rounded-xl border border-accent/40 bg-card p-3.5 shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Account Status</p>
+                <div className="rounded-xl border border-[#FFEDD5] bg-white p-3.5 shadow-sm">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Account Status</p>
                   <p className="mt-1 text-sm font-bold capitalize text-emerald-700">
                     {profile?.status || 'active'} · {profile?.approval_status || 'legacy'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-accent/40 bg-card p-3.5 shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Departments</p>
-                  <p className="mt-1 text-sm font-bold text-foreground">
+                <div className="rounded-xl border border-[#FFEDD5] bg-white p-3.5 shadow-sm">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Departments</p>
+                  <p className="mt-1 text-sm font-bold text-zinc-900">
                     {profile?.assigned_units?.length ? profile.assigned_units.join(', ') : 'None assigned'}
                   </p>
                 </div>
-                <div className="rounded-xl border border-accent/40 bg-card p-3.5 shadow-sm">
-                  <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    <Building2 className="h-3 w-3 text-primary" /> Assigned Branch
+                <div className="rounded-xl border border-[#FFEDD5] bg-white p-3.5 shadow-sm">
+                  <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                    <Building2 className="h-3 w-3 text-[#FF6A00]" /> Assigned Branch
                   </p>
-                  <p className="mt-1 text-sm font-bold text-foreground">{branchName}</p>
+                  <p className="mt-1 text-sm font-bold text-zinc-900">{branchName}</p>
                 </div>
               </div>
             </div>
@@ -349,22 +349,22 @@ export default function ProfileSettingsPage() {
 
           {/* Right column: PIN management + Password */}
           <div className="space-y-6">
-            <form onSubmit={savePin} className="rounded-2xl border border-accent/40 bg-secondary p-6 text-foreground shadow-sm">
-              <div className="flex items-center justify-between border-b border-accent/40 pb-3">
+            <form onSubmit={savePin} className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-6 text-zinc-900 shadow-sm">
+              <div className="flex items-center justify-between border-b border-[#FFEDD5] pb-3">
                 <div className="flex items-center gap-2">
-                  <KeyRound className="h-4 w-4 text-primary" />
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">Quick Staff PIN</h2>
+                  <KeyRound className="h-4 w-4 text-[#FF6A00]" />
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900">Quick Staff PIN</h2>
                 </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${profile?.has_pin ? 'bg-emerald-100 text-emerald-700' : 'bg-card text-muted-foreground ring-1 ring-zinc-200'}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${profile?.has_pin ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-zinc-500 ring-1 ring-zinc-200'}`}>
                   {profile?.has_pin ? 'Configured' : 'Not Set'}
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              <p className="mt-2 text-xs leading-5 text-zinc-600">
                 Set a 4 to 6 digit numeric PIN for quick sign-in alongside your email and password. Your PIN is securely protected and never stored as plain text.
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   New PIN
                   <input
                     type="password"
@@ -373,10 +373,10 @@ export default function ProfileSettingsPage() {
                     value={pin}
                     onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="4–6 digits"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-center font-mono text-base tracking-[0.4em] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-center font-mono text-base tracking-[0.4em] text-zinc-900 outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   Confirm PIN
                   <input
                     type="password"
@@ -385,7 +385,7 @@ export default function ProfileSettingsPage() {
                     value={confirmPin}
                     onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="Re-enter PIN"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border bg-card px-3 text-center font-mono text-base tracking-[0.4em] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-center font-mono text-base tracking-[0.4em] text-zinc-900 outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
                   />
                 </label>
               </div>
@@ -394,7 +394,7 @@ export default function ProfileSettingsPage() {
                 <button
                   type="submit"
                   disabled={savingPin || !pin || !confirmPin}
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-50"
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50"
                 >
                   <KeyRound className="h-4 w-4" />
                   {savingPin ? 'Saving…' : profile?.has_pin ? 'Update PIN' : 'Set Staff PIN'}
@@ -404,7 +404,7 @@ export default function ProfileSettingsPage() {
                     type="button"
                     disabled={savingPin}
                     onClick={clearPin}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-card px-4 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
                   >
                     <Trash2 className="h-4 w-4" /> Remove
                   </button>
@@ -412,13 +412,13 @@ export default function ProfileSettingsPage() {
               </div>
             </form>
 
-            <form onSubmit={changePassword} className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-              <div className="flex items-center gap-2 border-b border-border pb-3">
-                <Lock className="h-4 w-4 text-primary" />
-                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">Change Password</h2>
+            <form onSubmit={changePassword} className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                <Lock className="h-4 w-4 text-[#FF6A00]" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900">Change Password</h2>
               </div>
               <div className="mt-4 space-y-3">
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   New Password
                   <input
                     type="password"
@@ -426,10 +426,10 @@ export default function ProfileSettingsPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-muted-foreground">
+                <label className="block text-xs font-semibold text-zinc-700">
                   Confirm New Password
                   <input
                     type="password"
@@ -437,14 +437,14 @@ export default function ProfileSettingsPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
                   />
                 </label>
               </div>
               <button
                 type="submit"
                 disabled={savingPassword || !newPassword || !confirmPassword}
-                className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-accent/40 bg-accent/20 px-5 text-xs font-bold uppercase tracking-wider text-primary hover:bg-primary/90 hover:text-primary-foreground disabled:opacity-50"
+                className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FF6A00] hover:text-white disabled:opacity-50"
               >
                 <Lock className="h-4 w-4" />
                 {savingPassword ? 'Updating…' : 'Update Password'}

@@ -246,7 +246,7 @@ export default function KitchenBoardPage() {
             type="button"
             onClick={loadOrders}
             disabled={loading}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-primary/90 disabled:opacity-60"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#EA580C] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -265,13 +265,13 @@ export default function KitchenBoardPage() {
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setTab('active')}
             className={`min-h-[40px] rounded-xl px-4 text-xs font-bold uppercase tracking-wider transition ${
-              tab === 'active' ? 'bg-primary text-white shadow-sm shadow-primary/30' : 'bg-accent/20 text-primary hover:bg-accent/40'
+              tab === 'active' ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
             }`}
           >
             Active Tickets ({activeOrders.length})
@@ -280,7 +280,7 @@ export default function KitchenBoardPage() {
             type="button"
             onClick={() => setTab('completed')}
             className={`min-h-[40px] rounded-xl px-4 text-xs font-bold uppercase tracking-wider transition ${
-              tab === 'completed' ? 'bg-primary text-white shadow-sm shadow-primary/30' : 'bg-accent/20 text-primary hover:bg-accent/40'
+              tab === 'completed' ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
             }`}
           >
             Completed ({completedOrders.length})
@@ -292,7 +292,7 @@ export default function KitchenBoardPage() {
                 type="button"
                 onClick={() => setPrepFilter(f)}
                 className={`min-h-[40px] rounded-full px-3.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                  prepFilter === f ? 'bg-primary text-white' : 'border border-border bg-card text-muted-foreground hover:border-border'
+                  prepFilter === f ? 'bg-[#FF6A00] text-white' : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400'
                 }`}
               >
                 {f}
@@ -301,12 +301,12 @@ export default function KitchenBoardPage() {
         </div>
 
         <div className="relative w-full lg:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order, table, item..."
-            className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/50/20"
+            className="h-10 w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20"
           />
         </div>
       </div>
@@ -314,15 +314,15 @@ export default function KitchenBoardPage() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-44 animate-pulse rounded-2xl border border-border bg-card" />
+            <div key={i} className="h-44 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
           ))}
         </div>
       ) : tab === 'active' ? (
         activeOrders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
-            <ChefHat className="mx-auto h-10 w-10 text-muted-foreground" />
-            <p className="mt-3 text-sm font-bold text-muted-foreground">{MESSAGES.emptyKitchen}</p>
-            <p className="mt-1 text-xs text-muted-foreground">New lounge food orders sent to the kitchen will appear here.</p>
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
+            <ChefHat className="mx-auto h-10 w-10 text-zinc-300" />
+            <p className="mt-3 text-sm font-bold text-zinc-700">{MESSAGES.emptyKitchen}</p>
+            <p className="mt-1 text-xs text-zinc-500">New lounge food orders sent to the kitchen will appear here.</p>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
@@ -335,18 +335,18 @@ export default function KitchenBoardPage() {
               return (
                 <article
                   key={order.id}
-                  className={`flex flex-col rounded-2xl border bg-card p-5 shadow-sm transition ${
+                  className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition ${
                     isReady
                       ? 'border-emerald-400 ring-1 ring-emerald-200'
                       : isPreparing
                         ? 'border-[#FF6A00] ring-1 ring-orange-200'
-                        : 'border-border'
+                        : 'border-zinc-200'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-lg border border-accent/40 bg-accent/20 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+                        <span className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 font-mono text-xs font-bold text-[#C2410C]">
                           {order.table_number ? `Table ${order.table_number}` : `#${order.id.slice(0, 6).toUpperCase()}`}
                         </span>
                         <span
@@ -354,23 +354,23 @@ export default function KitchenBoardPage() {
                             isReady
                               ? 'bg-emerald-100 text-emerald-800'
                               : isPreparing
-                                ? 'bg-orange-100 text-primary'
-                                : 'bg-muted text-muted-foreground'
+                                ? 'bg-orange-100 text-[#FF6A00]'
+                                : 'bg-zinc-100 text-zinc-700'
                           }`}
                         >
                           {status}
                         </span>
                       </div>
-                      <p className="mt-2 text-xs text-muted-foreground">
+                      <p className="mt-2 text-xs text-zinc-500">
                         Order #{order.id.slice(0, 8).toUpperCase()} · {new Date(getOrderTime(order)).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                       {order.cashier_name && (
-                        <p className="text-[11px] text-muted-foreground">Staff: {order.cashier_name}</p>
+                        <p className="text-[11px] text-zinc-400">Staff: {order.cashier_name}</p>
                       )}
                     </div>
                     <div className="text-right">
-                      <p className="inline-flex items-center gap-1 font-mono text-xs font-bold text-foreground">
-                        <Clock className="h-3.5 w-3.5 text-primary" />
+                      <p className="inline-flex items-center gap-1 font-mono text-xs font-bold text-zinc-900">
+                        <Clock className="h-3.5 w-3.5 text-[#FF6A00]" />
                         {waitLabel(order)}
                       </p>
                       <p className={`mt-1 text-[10px] font-bold uppercase ${order.status === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}`}>
@@ -379,12 +379,12 @@ export default function KitchenBoardPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex-1 space-y-2 border-y border-border py-3">
+                  <div className="mt-4 flex-1 space-y-2 border-y border-zinc-100 py-3">
                     {displayItems.map((it, idx) => (
                       <div key={idx} className="flex items-start justify-between gap-2 text-sm">
                         <div className="min-w-0">
-                          <span className="font-bold text-primary">{num(it.quantity, 1)}×</span>{' '}
-                          <span className="font-medium text-foreground">{it.name || 'Item'}</span>
+                          <span className="font-bold text-[#FF6A00]">{num(it.quantity, 1)}×</span>{' '}
+                          <span className="font-medium text-zinc-900">{it.name || 'Item'}</span>
                           {it.notes && <p className="text-xs italic text-red-600">Note: {it.notes}</p>}
                         </div>
                       </div>
@@ -397,7 +397,7 @@ export default function KitchenBoardPage() {
                         type="button"
                         disabled={updatingId === order.id}
                         onClick={() => updateStatus(order.id, 'PREPARING')}
-                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-primary/90 disabled:opacity-50"
+                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF6A00] px-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C] disabled:opacity-50"
                       >
                         <Play className="h-3.5 w-3.5" /> Start Prep
                       </button>
@@ -417,7 +417,7 @@ export default function KitchenBoardPage() {
                         type="button"
                         disabled={updatingId === order.id}
                         onClick={() => updateStatus(order.id, 'SERVED')}
-                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-primary/30 hover:bg-primary/90 disabled:opacity-50"
+                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF6A00] px-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C] disabled:opacity-50"
                       >
                         <CheckCheck className="h-3.5 w-3.5" /> Mark Served
                       </button>
@@ -429,11 +429,11 @@ export default function KitchenBoardPage() {
           </div>
         )
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-zinc-100 bg-zinc-50 text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                   <th className="px-5 py-3">Order</th>
                   <th className="px-5 py-3">Table</th>
                   <th className="px-5 py-3">Items</th>
@@ -444,20 +444,20 @@ export default function KitchenBoardPage() {
               <tbody>
                 {completedOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-muted-foreground">
+                    <td colSpan={5} className="px-5 py-10 text-center text-zinc-500">
                       No completed kitchen orders found.
                     </td>
                   </tr>
                 ) : (
                   completedOrders.map((o) => (
-                    <tr key={o.id} className="border-b border-border last:border-0">
-                      <td className="px-5 py-3 font-mono text-xs text-muted-foreground">#{o.id.slice(0, 8).toUpperCase()}</td>
-                      <td className="px-5 py-3 font-medium text-foreground">{o.table_number || '—'}</td>
-                      <td className="px-5 py-3 text-muted-foreground">
+                    <tr key={o.id} className="border-b border-zinc-100 last:border-0">
+                      <td className="px-5 py-3 font-mono text-xs text-zinc-600">#{o.id.slice(0, 8).toUpperCase()}</td>
+                      <td className="px-5 py-3 font-medium text-zinc-900">{o.table_number || '—'}</td>
+                      <td className="px-5 py-3 text-zinc-600">
                         {(Array.isArray(o.items) ? o.items : []).map((i) => `${num(i.quantity, 1)}× ${i.name}`).join(', ') || '—'}
                       </td>
-                      <td className="px-5 py-3 text-muted-foreground">{o.cashier_name || '—'}</td>
-                      <td className="px-5 py-3 text-muted-foreground">
+                      <td className="px-5 py-3 text-zinc-600">{o.cashier_name || '—'}</td>
+                      <td className="px-5 py-3 text-zinc-500">
                         {o.served_at ? new Date(num(o.served_at)).toLocaleString('en-KE') : '—'}
                       </td>
                     </tr>

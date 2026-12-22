@@ -223,6 +223,13 @@ export function canAccess(
     }
   }
 
+  // Store and Car Wash cashiers can view only their own commissions.
+  // Do not expose the Car Wash commission workspace to Lounge-only cashiers.
+  if (feature === 'commissions_own' && effective === 'CASHIER') {
+    const units = (subject.assignedUnits || []).map((u) => String(u).trim().toUpperCase());
+    if (!units.includes('STORE') && !units.includes('CARWASH')) return false;
+  }
+
   // Optional DB overrides from role_permissions (never disables admin access).
   const dbVal = dbRoleMatrix?.[effective]?.[feature];
   if (typeof dbVal === 'boolean') return dbVal;

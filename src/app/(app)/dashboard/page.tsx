@@ -510,7 +510,7 @@ export default function DashboardPage() {
 
           {isAdmin && <div className="grid gap-4 lg:grid-cols-3">
             <LightStatCard icon={Users} label="Team Members" value={String(staff.length)} sub={station === 'ALL' ? 'Active & pending staff accounts' : `Assigned to ${station}`} />
-            <DarkStatCard icon={Banknote} label="Posted Commissions" value={fmtKES(data.postedCommission)} sub={`Car wash · ${filterSummary}`} />
+            <DarkStatCard icon={Banknote} label="Posted Attendant Commissions" value={fmtKES(data.postedCommission)} sub={`Car wash · ${filterSummary}`} />
             <LightStatCard icon={AlertTriangle} label="Low Stock Items" value={String(data.lowStock.length)} sub="At or below minimum level" accent={data.lowStock.length > 0} />
           </div>}
 

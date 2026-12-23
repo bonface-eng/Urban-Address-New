@@ -253,7 +253,7 @@ export default function ProfileSettingsPage() {
           <div className="space-y-6">
             <form onSubmit={saveProfile} className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FED7AA] bg-[#FFF7ED] text-lg font-bold text-[#FF6A00]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FED7AA] bg-[#FFFCF7] text-lg font-bold text-[#FF6A00]">
                   {(profile?.display_name || profile?.email || 'U').slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -312,7 +312,7 @@ export default function ProfileSettingsPage() {
             </form>
 
             {/* Protected Assignments Card */}
-            <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-6 text-zinc-900 shadow-sm">
+            <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFFCF7] p-6 text-zinc-900 shadow-sm">
               <div className="flex items-center gap-2 border-b border-[#FFEDD5] pb-3">
                 <ShieldCheck className="h-4 w-4 text-[#FF6A00]" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900">Protected Account Assignments</h2>
@@ -349,7 +349,7 @@ export default function ProfileSettingsPage() {
 
           {/* Right column: PIN management + Password */}
           <div className="space-y-6">
-            <form onSubmit={savePin} className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-6 text-zinc-900 shadow-sm">
+            <form onSubmit={savePin} className="rounded-2xl border border-[#FFEDD5] bg-[#FFFCF7] p-6 text-zinc-900 shadow-sm">
               <div className="flex items-center justify-between border-b border-[#FFEDD5] pb-3">
                 <div className="flex items-center gap-2">
                   <KeyRound className="h-4 w-4 text-[#FF6A00]" />
@@ -444,7 +444,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="submit"
                 disabled={savingPassword || !newPassword || !confirmPassword}
-                className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FF6A00] hover:text-white disabled:opacity-50"
+                className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FF6A00] hover:text-white disabled:opacity-50"
               >
                 <Lock className="h-4 w-4" />
                 {savingPassword ? 'Updating…' : 'Update Password'}

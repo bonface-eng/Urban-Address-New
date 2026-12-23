@@ -547,7 +547,7 @@ export default function AttendantCommissionsPage() {
       </div>
 
       {isAdmin && (
-        {/* Collapsible Attendant Commission Rules Calculator */}
+        <>
         <section className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
           <button
             type="button"
@@ -677,7 +677,7 @@ export default function AttendantCommissionsPage() {
             </div>
           )}
         </section>
-  
+        </>
       )}
 
       <PayslipDialog

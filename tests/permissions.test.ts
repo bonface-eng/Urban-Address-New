@@ -33,9 +33,9 @@ test('deny by default: null, unknown, CLIENT, pending, rejected, and suspended a
   assert.equal(isAccountActive({ role: 'ADMIN', disabled: false, status: 'active' }), true);
 });
 
-test('SUPER_ADMIN and ADMIN always keep full access (even if DB role_permissions tries to turn one off)', () => {
+test('SUPER_ADMIN, ADMIN and MANAGER always keep full access (even if DB role_permissions tries to turn one off)', () => {
   const hostileMatrix = { ADMIN: { settings_admin: false, staff_manage: false } };
-  for (const role of ['SUPER_ADMIN', 'ADMIN'] as const) {
+  for (const role of ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] as const) {
     for (const feature of FEATURE_KEYS) {
       assert.equal(canAccess({ role, status: 'active' }, feature, hostileMatrix), true);
     }
@@ -108,11 +108,26 @@ test('every declared role resolves cleanly and has at least one allowed route', 
   }
 });
 
-test('only active ADMIN and SUPER_ADMIN profiles qualify for full dashboard period access', () => {
+test('active ADMIN, SUPER_ADMIN and MANAGER profiles qualify for full dashboard period access', () => {
   assert.equal(isFullAdmin({ role: 'ADMIN', status: 'active' }), true);
   assert.equal(isFullAdmin({ role: 'SUPER_ADMIN', status: 'active' }), true);
   assert.equal(isFullAdmin({ role: 'CASHIER', status: 'active' }), false);
-  assert.equal(isFullAdmin({ role: 'MANAGER', status: 'active' }), false);
+  assert.equal(isFullAdmin({ role: 'MANAGER', status: 'active' }), true);
   assert.equal(isFullAdmin({ role: 'ADMIN', approvalStatus: 'pending' }), false);
   assert.equal(isFullAdmin({ role: 'ADMIN', disabled: true }), false);
+});
+
+
+test('MANAGER has the same feature and route access as ADMIN, but blocked manager accounts remain denied', () => {
+  const admin = { role: 'ADMIN', status: 'active' };
+  const manager = { role: 'MANAGER', status: 'active' };
+  for (const feature of FEATURE_KEYS) {
+    assert.equal(canAccess(manager, feature), canAccess(admin, feature), `Manager mismatch for ${feature}`);
+  }
+  for (const route of ['/dashboard', '/sales', '/reports', '/finance', '/payroll', '/inventory', '/commissions', '/staff', '/access-matrix', '/roles', '/branches', '/settings']) {
+    assert.equal(canAccessRoute(manager, route), canAccessRoute(admin, route), `Manager route mismatch for ${route}`);
+  }
+  assert.equal(canAccess({ role: 'MANAGER', status: 'suspended' }, 'settings_admin'), false);
+  assert.equal(canAccess({ role: 'MANAGER', approvalStatus: 'pending' }, 'settings_admin'), false);
+  assert.equal(canAccess({ role: 'MANAGER', disabled: true }, 'settings_admin'), false);
 });

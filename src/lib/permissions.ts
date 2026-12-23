@@ -108,13 +108,7 @@ function makeSet(keys: readonly FeatureKey[]): Record<FeatureKey, boolean> {
 export const DEFAULT_ROLE_PERMISSIONS: Record<AppRole, Record<FeatureKey, boolean>> = {
   SUPER_ADMIN: makeSet(ALL_FEATURES),
   ADMIN: makeSet(ALL_FEATURES),
-  MANAGER: makeSet([
-    'dashboard', 'pos_carwash', 'pos_lounge', 'pos_store', 'kds',
-    'sales_history', 'inventory_view', 'inventory_edit', 'stock_adjust',
-    'reports', 'finance', 'payroll', 'commissions_all', 'commissions_own',
-    'staff_view', 'staff_manage', 'branches_view', 'settings', 'filters', 'receipts',
-    'held_bills_clear',
-  ]),
+  MANAGER: makeSet(ALL_FEATURES),
   SUPERVISOR: makeSet([
     'dashboard', 'pos_carwash', 'pos_lounge', 'pos_store', 'kds',
     'sales_history', 'inventory_view', 'inventory_edit', 'stock_adjust',
@@ -190,7 +184,7 @@ export function isFullAdmin(subject: PermissionSubject): boolean {
   if (!isAccountActive(subject)) return false;
   if (subject.isSuperAdmin) return true;
   const r = normalizeRole(subject.role);
-  return r === 'SUPER_ADMIN' || r === 'ADMIN';
+  return r === 'SUPER_ADMIN' || r === 'ADMIN' || r === 'MANAGER';
 }
 
 export type RolePermissionsTable = Partial<Record<string, Partial<Record<FeatureKey, boolean>>>>;
@@ -198,7 +192,7 @@ export type RolePermissionsTable = Partial<Record<string, Partial<Record<Feature
 /**
  * Checks whether `subject` is allowed to use `feature`.
  * Deny by default: unknown roles, CLIENTs, pending/rejected/suspended accounts always return false.
- * Admins always retain full access (no lock-out).
+ * ADMIN, SUPER_ADMIN and MANAGER retain full application feature access (no lock-out).
  * Cashiers with explicit assigned_units are further scoped to those POS stations.
  */
 export function canAccess(

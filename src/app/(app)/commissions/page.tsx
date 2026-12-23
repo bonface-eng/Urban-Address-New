@@ -34,6 +34,7 @@ import {
   stationToSlug,
 } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { PayslipDialog } from '@/components/commissions/payslip-dialog';
 import { friendlyError, MESSAGES } from '@/lib/messages';
@@ -63,8 +64,9 @@ const DEFAULT_LINES: CalcLine[] = [
 ];
 
 export default function AttendantCommissionsPage() {
+  const { isAdmin, resolved: roleResolved } = useAdminPeriodAccess();
   const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
-    defaultPeriod: 'THIS_MONTH',
+    defaultPeriod: 'TODAY',
     defaultStation: 'ALL',
   });
   const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
@@ -118,12 +120,16 @@ export default function AttendantCommissionsPage() {
   }, [period, station]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !roleResolved) return;
+    if (!isAdmin && period !== 'TODAY') {
+      setPeriod('TODAY');
+      return;
+    }
     loadSummary();
-  }, [loadSummary, hydrated]);
+  }, [loadSummary, hydrated, roleResolved, isAdmin, period, setPeriod]);
 
-  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated, onChange: loadSummary, onRefetch: loadSummary });
-  useRealtimeTable({ table: 'carwash_jobs', enabled: hydrated, onChange: loadSummary, onRefetch: loadSummary });
+  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated && roleResolved && (isAdmin || period === 'TODAY'), onChange: loadSummary, onRefetch: loadSummary });
+  useRealtimeTable({ table: 'carwash_jobs', enabled: hydrated && roleResolved && (isAdmin || period === 'TODAY'), onChange: loadSummary, onRefetch: loadSummary });
 
   const filteredRows = useMemo(() => {
     const list = data?.rows || [];
@@ -218,8 +224,8 @@ export default function AttendantCommissionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={`Car Wash · Commissions · ${filterSummary}`}
-        title="Staff Commissions"
+        eyebrow={`Car Wash · Attendant Commissions · ${filterSummary}`}
+        title="Attendant Commissions"
         description={
           data?.scope === 'SELF'
             ? `Your personal earnings and job breakdown for ${filterSummary} (Africa/Nairobi time).`

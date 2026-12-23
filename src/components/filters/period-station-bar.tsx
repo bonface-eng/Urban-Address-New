@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import {
   PERIOD_OPTIONS,
   STATION_OPTIONS,
@@ -22,7 +24,7 @@ interface PeriodStationBarProps {
 
 export function PeriodStationBar({
   period,
-  periodOptions = PERIOD_OPTIONS,
+  periodOptions,
   onPeriodChange,
   station = 'ALL',
   onStationChange,
@@ -30,6 +32,13 @@ export function PeriodStationBar({
   accent = 'orange',
   compact = false,
 }: PeriodStationBarProps) {
+  const { isAdmin, resolved } = useAdminPeriodAccess();
+  const visiblePeriodOptions = periodOptions ?? (isAdmin ? PERIOD_OPTIONS : PERIOD_OPTIONS.filter((option) => option.value === 'TODAY'));
+
+  useEffect(() => {
+    if (resolved && !isAdmin && period !== 'TODAY') onPeriodChange('TODAY');
+  }, [resolved, isAdmin, period, onPeriodChange]);
+
   const activeClass =
     accent === 'charcoal'
       ? 'bg-zinc-900 text-white shadow-sm'

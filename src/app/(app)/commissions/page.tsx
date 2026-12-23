@@ -546,136 +546,139 @@ export default function AttendantCommissionsPage() {
         </div>
       </div>
 
-      {/* Collapsible Attendant Commission Rules Calculator */}
-      <section className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
-        <button
-          type="button"
-          onClick={() => setShowCalc((v) => !v)}
-          aria-expanded={showCalc}
-          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#FFF9F2]"
-        >
-          <div className="flex items-center gap-2.5">
-            <Calculator className="h-4 w-4 text-[#FF6A00]" />
-            <div>
-              <p className="text-sm font-bold text-zinc-900">Attendant Commission Rule Calculator</p>
-              <p className="text-xs text-zinc-500">Preview proportional commission payouts and unique line keys without changing records.</p>
-            </div>
-          </div>
-          {showCalc ? <ChevronUp className="h-4 w-4 text-zinc-500" /> : <ChevronDown className="h-4 w-4 text-zinc-500" />}
-        </button>
-
-        {showCalc && (
-          <div className="border-t border-zinc-100 p-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="grid flex-1 gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-semibold text-zinc-700">
-                  Order Reference
-                  <input
-                    value={ticketId}
-                    onChange={(e) => setTicketId(e.target.value)}
-                    placeholder="e.g. ORD-2026-001"
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
-                  />
-                </label>
-                <label className="block text-xs font-semibold text-zinc-700">
-                  Amount Paid (KES — blank uses full total)
-                  <input
-                    type="number"
-                    min={0}
-                    value={amountPaid}
-                    onChange={(e) => setAmountPaid(e.target.value)}
-                    placeholder={String(grossTotal)}
-                    className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
-                  />
-                </label>
+      {isAdmin && (
+        {/* Collapsible Attendant Commission Rules Calculator */}
+        <section className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+          <button
+            type="button"
+            onClick={() => setShowCalc((v) => !v)}
+            aria-expanded={showCalc}
+            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#FFF9F2]"
+          >
+            <div className="flex items-center gap-2.5">
+              <Calculator className="h-4 w-4 text-[#FF6A00]" />
+              <div>
+                <p className="text-sm font-bold text-zinc-900">Attendant Commission Rule Calculator</p>
+                <p className="text-xs text-zinc-500">Preview proportional commission payouts and unique line keys without changing records.</p>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setLines((prev) => [
-                    ...prev,
-                    { id: `svc-${Date.now()}`, serviceName: '', price: 0, quantity: 1, ratePercent: 30 },
-                  ])
-                }
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Service Line
-              </button>
             </div>
-
-            <div className="mt-4 space-y-3">
-              {lines.map((line, idx) => {
-                const calc = calculation.lines[idx];
-                return (
-                  <div key={line.id} className="grid gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-3 lg:grid-cols-[1.6fr_110px_80px_90px_140px_44px] lg:items-end">
-                    <label className="block text-[11px] font-semibold text-zinc-600">
-                      Service Name
-                      <input
-                        value={line.serviceName}
-                        onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, serviceName: e.target.value } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
-                      />
-                    </label>
-                    <label className="block text-[11px] font-semibold text-zinc-600">
-                      Price (KES)
-                      <input
-                        type="number"
-                        min={0}
-                        value={line.price}
-                        onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, price: num(e.target.value) } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
-                      />
-                    </label>
-                    <label className="block text-[11px] font-semibold text-zinc-600">
-                      Qty
-                      <input
-                        type="number"
-                        min={1}
-                        value={line.quantity}
-                        onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, quantity: Math.max(1, num(e.target.value, 1)) } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
-                      />
-                    </label>
-                    <label className="block text-[11px] font-semibold text-zinc-600">
-                      Rate (%)
-                      <input
-                        type="number"
-                        min={0}
-                        max={100}
-                        value={line.ratePercent}
-                        onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, ratePercent: Math.min(100, Math.max(0, num(e.target.value))) } : l)))}
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
-                      />
-                    </label>
-                    <div className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">Commission</p>
-                      <p className="font-mono text-sm font-bold text-[#FF6A00]">{fmtKES(calc?.commissionAmount || 0)}</p>
+            {showCalc ? <ChevronUp className="h-4 w-4 text-zinc-500" /> : <ChevronDown className="h-4 w-4 text-zinc-500" />}
+          </button>
+  
+          {showCalc && (
+            <div className="border-t border-zinc-100 p-5">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="grid flex-1 gap-3 sm:grid-cols-2">
+                  <label className="block text-xs font-semibold text-zinc-700">
+                    Order Reference
+                    <input
+                      value={ticketId}
+                      onChange={(e) => setTicketId(e.target.value)}
+                      placeholder="e.g. ORD-2026-001"
+                      className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold text-zinc-700">
+                    Amount Paid (KES — blank uses full total)
+                    <input
+                      type="number"
+                      min={0}
+                      value={amountPaid}
+                      onChange={(e) => setAmountPaid(e.target.value)}
+                      placeholder={String(grossTotal)}
+                      className="mt-1 h-11 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-[#FF6A00]"
+                    />
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLines((prev) => [
+                      ...prev,
+                      { id: `svc-${Date.now()}`, serviceName: '', price: 0, quantity: 1, ratePercent: 30 },
+                    ])
+                  }
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Service Line
+                </button>
+              </div>
+  
+              <div className="mt-4 space-y-3">
+                {lines.map((line, idx) => {
+                  const calc = calculation.lines[idx];
+                  return (
+                    <div key={line.id} className="grid gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-3 lg:grid-cols-[1.6fr_110px_80px_90px_140px_44px] lg:items-end">
+                      <label className="block text-[11px] font-semibold text-zinc-600">
+                        Service Name
+                        <input
+                          value={line.serviceName}
+                          onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, serviceName: e.target.value } : l)))}
+                          className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
+                        />
+                      </label>
+                      <label className="block text-[11px] font-semibold text-zinc-600">
+                        Price (KES)
+                        <input
+                          type="number"
+                          min={0}
+                          value={line.price}
+                          onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, price: num(e.target.value) } : l)))}
+                          className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
+                        />
+                      </label>
+                      <label className="block text-[11px] font-semibold text-zinc-600">
+                        Qty
+                        <input
+                          type="number"
+                          min={1}
+                          value={line.quantity}
+                          onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, quantity: Math.max(1, num(e.target.value, 1)) } : l)))}
+                          className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
+                        />
+                      </label>
+                      <label className="block text-[11px] font-semibold text-zinc-600">
+                        Rate (%)
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={line.ratePercent}
+                          onChange={(e) => setLines((prev) => prev.map((l) => (l.id === line.id ? { ...l, ratePercent: Math.min(100, Math.max(0, num(e.target.value))) } : l)))}
+                          className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
+                        />
+                      </label>
+                      <div className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">Commission</p>
+                        <p className="font-mono text-sm font-bold text-[#FF6A00]">{fmtKES(calc?.commissionAmount || 0)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLines((prev) => (prev.length > 1 ? prev.filter((l) => l.id !== line.id) : prev))}
+                        aria-label="Remove line"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 hover:border-red-300 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                      {ticketId.trim() && (
+                        <p className="text-[11px] text-zinc-500 lg:col-span-6">
+                          Line key: <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-[10px] text-zinc-800">{buildCommissionEventKey(ticketId, line.id, 'EARNED')}</code> · Eligible base: <strong>{fmtKES(calc?.baseAmount || 0)}</strong>
+                        </p>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setLines((prev) => (prev.length > 1 ? prev.filter((l) => l.id !== line.id) : prev))}
-                      aria-label="Remove line"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 hover:border-red-300 hover:text-red-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                    {ticketId.trim() && (
-                      <p className="text-[11px] text-zinc-500 lg:col-span-6">
-                        Line key: <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-[10px] text-zinc-800">{buildCommissionEventKey(ticketId, line.id, 'EARNED')}</code> · Eligible base: <strong>{fmtKES(calc?.baseAmount || 0)}</strong>
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+  
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] px-4 py-3 text-xs">
+                <span className="text-zinc-600">Simulated Gross: <strong className="text-zinc-900">{fmtKES(grossTotal)}</strong> · Paid Base: <strong className="text-zinc-900">{fmtKES(Math.min(effectivePaid, grossTotal))}</strong></span>
+                <span className="font-bold text-[#FF6A00]">Total Commission: {fmtKES(calculation.total)}</span>
+              </div>
             </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] px-4 py-3 text-xs">
-              <span className="text-zinc-600">Simulated Gross: <strong className="text-zinc-900">{fmtKES(grossTotal)}</strong> · Paid Base: <strong className="text-zinc-900">{fmtKES(Math.min(effectivePaid, grossTotal))}</strong></span>
-              <span className="font-bold text-[#FF6A00]">Total Commission: {fmtKES(calculation.total)}</span>
-            </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+  
+      )}
 
       <PayslipDialog
         open={payslipOpen}

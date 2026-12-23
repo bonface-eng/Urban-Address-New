@@ -109,14 +109,6 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<AppRole, Record<FeatureKey, boolea
   SUPER_ADMIN: makeSet(ALL_FEATURES),
   ADMIN: makeSet(ALL_FEATURES),
   MANAGER: makeSet(ALL_FEATURES),
-  /* Previous granular manager permissions retained in git history; managers now match ADMIN feature access. */
-  /* MANAGER: makeSet([
-    'dashboard', 'pos_carwash', 'pos_lounge', 'pos_store', 'kds',
-    'sales_history', 'inventory_view', 'inventory_edit', 'stock_adjust',
-    'reports', 'finance', 'payroll', 'commissions_all', 'commissions_own',
-    'staff_view', 'staff_manage', 'branches_view', 'settings', 'filters', 'receipts',
-    'held_bills_clear',
-  ]), */
   SUPERVISOR: makeSet([
     'dashboard', 'pos_carwash', 'pos_lounge', 'pos_store', 'kds',
     'sales_history', 'inventory_view', 'inventory_edit', 'stock_adjust',

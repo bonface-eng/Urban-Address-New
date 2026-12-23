@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: MESSAGES.permissionDenied }, { status: 403 });
     }
 
-    // The server is authoritative: only active ADMIN / SUPER_ADMIN accounts may query historical periods.
+    // The server is authoritative: only active ADMIN / SUPER_ADMIN / MANAGER accounts may query historical periods.
     const requestedPeriod = parsePeriodParam(request.nextUrl.searchParams.get('period'), 'TODAY');
     const period = isFullAdmin(verified.subject) ? requestedPeriod : 'TODAY';
     const station = parseStationParam(request.nextUrl.searchParams.get('station'), 'ALL');

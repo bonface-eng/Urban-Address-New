@@ -51,10 +51,11 @@ export function usePeriodStationParams(options: Options = {}) {
 
   const setPeriod = useCallback(
     (nextPeriod: PeriodFilter) => {
-      setPeriodState(nextPeriod);
-      replaceUrl({ period: nextPeriod });
+      const allowedPeriod = isAdmin ? nextPeriod : 'TODAY';
+      setPeriodState(allowedPeriod);
+      replaceUrl({ period: allowedPeriod });
     },
-    [replaceUrl],
+    [replaceUrl, isAdmin],
   );
 
   const setStation = useCallback(

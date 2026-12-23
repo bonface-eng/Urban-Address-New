@@ -301,7 +301,7 @@ export function AppShell({
                     expanded ? 'gap-2.5 px-2.5' : 'justify-center px-0',
                     active
                       ? 'border-[#FF6A00] bg-[#FFF7ED] font-semibold text-[#C2410C]'
-                      : 'border-transparent text-zinc-600 hover:bg-[#FAF9F7] hover:text-zinc-900',
+                      : 'border-transparent text-zinc-600 hover:bg-[#FFFCF7] hover:text-zinc-900',
                   )}
                 >
                   <Icon
@@ -332,7 +332,7 @@ export function AppShell({
 
   return (
     <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
-      <div className="flex min-h-[100dvh] bg-[#FAF9F7]">
+      <div className="flex min-h-[100dvh] bg-[#FFFCF7]">
         {/* Backdrop is limited to compact screens; desktop navigation occupies its own column. */}
         {pinnedExpanded && (
           <div
@@ -443,7 +443,7 @@ export function AppShell({
                     onKeyDown={onMenuKeyDown}
                     className="absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-4.5rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10"
                   >
-                    <div className="border-b border-[#FFEDD5] bg-[#FFF9F2] p-3.5">
+                    <div className="border-b border-[#FFEDD5] bg-[#FFFCF7] p-3.5">
                       <div className="flex items-start gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white">
                           {initials}
@@ -516,7 +516,7 @@ export function AppShell({
             </div>
           </main>
 
-          <footer className="border-t-[3px] border-[#FF6A00] bg-[#F8F6F2] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
+          <footer className="border-t-[3px] border-[#FF6A00] bg-[#FFFCF7] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
             <span className="font-semibold text-zinc-800">Urban Auto Express</span> · Business Operations Platform
           </footer>
         </div>

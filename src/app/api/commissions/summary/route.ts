@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { canAccess } from '@/lib/permissions';
+import { canAccess, isFullAdmin } from '@/lib/permissions';
 import { getServerVerifiedUser } from '@/lib/server-permissions';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getPeriodBounds, parsePeriodParam, parseStationParam } from '@/lib/period-filters';
@@ -39,7 +39,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: MESSAGES.permissionDenied }, { status: 403 });
     }
 
-    const period = parsePeriodParam(request.nextUrl.searchParams.get('period'), 'THIS_MONTH');
+    // The server is authoritative: only active ADMIN / SUPER_ADMIN accounts may query historical periods.
+    const requestedPeriod = parsePeriodParam(request.nextUrl.searchParams.get('period'), 'TODAY');
+    const period = isFullAdmin(verified.subject) ? requestedPeriod : 'TODAY';
     const station = parseStationParam(request.nextUrl.searchParams.get('station'), 'ALL');
     const bounds = getPeriodBounds(period);
 

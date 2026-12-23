@@ -96,6 +96,7 @@ export default function DashboardPage() {
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [assignedUnits, setAssignedUnits] = useState<string[]>([]);
   const [roleResolved, setRoleResolved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +121,11 @@ export default function DashboardPage() {
         .limit(2000);
       if (fetchStartMs !== null) ordersQuery = ordersQuery.gte('timestamp_ms', fetchStartMs);
       if (bounds.endMs !== null) ordersQuery = ordersQuery.lte('timestamp_ms', bounds.endMs);
-      if (station !== 'ALL') ordersQuery = ordersQuery.eq('type', station);
+      if (isAdmin && station !== 'ALL') ordersQuery = ordersQuery.eq('type', station);
+      if (!isAdmin) {
+        const permittedUnits = assignedUnits.map((unit) => unit.trim().toUpperCase()).filter(Boolean);
+        ordersQuery = permittedUnits.length > 0 ? ordersQuery.in('type', permittedUnits) : ordersQuery.eq('type', '__NO_ASSIGNED_STATION__');
+      }
 
       let invQuery = supabase
         .from('inventory')
@@ -138,23 +143,21 @@ export default function DashboardPage() {
 
       const [ordersRes, invRes, staffRes, commRes] = await Promise.all([
         ordersQuery,
-        invQuery,
-        supabase
-          .from('profiles')
-          .select('id,role,account_type,assigned_units')
-          .neq('account_type', 'CLIENT')
-          .limit(500),
-        commQuery,
+        isAdmin ? invQuery : Promise.resolve(null),
+        isAdmin
+          ? supabase.from('profiles').select('id,role,account_type,assigned_units').neq('account_type', 'CLIENT').limit(500)
+          : Promise.resolve(null),
+        isAdmin ? commQuery : Promise.resolve(null),
       ]);
       if (ordersRes.error) throw ordersRes.error;
-      if (invRes.error) throw invRes.error;
-      if (staffRes.error) throw staffRes.error;
+      if (isAdmin && invRes?.error) throw invRes.error;
+      if (isAdmin && staffRes?.error) throw staffRes.error;
       setOrders((ordersRes.data || []) as OrderRow[]);
-      setInventory((invRes.data || []) as InventoryRow[]);
-      const rawStaff = (staffRes.data || []) as Array<StaffRow & { assigned_units?: string[] | null }>;
-      setStaff(station === 'ALL' ? rawStaff : rawStaff.filter((s) => matchesStation(s.assigned_units, station)));
-      setCommissions((commRes.data || []) as CommissionRow[]);
-      if (commRes.error) {
+      setInventory(isAdmin ? ((invRes?.data || []) as InventoryRow[]) : []);
+      const rawStaff = (staffRes?.data || []) as Array<StaffRow & { assigned_units?: string[] | null }>;
+      setStaff(isAdmin ? (station === 'ALL' ? rawStaff : rawStaff.filter((s) => matchesStation(s.assigned_units, station))) : []);
+      setCommissions((commRes?.data || []) as CommissionRow[]);
+      if (commRes?.error) {
         console.warn('[DASHBOARD_COMMISSION_WARNING]', commRes.error.message);
       }
     } catch (err) {
@@ -162,7 +165,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase, period, station]);
+  }, [supabase, period, station, isAdmin, assignedUnits]);
 
   // Resolve the signed-in user's authoritative profile before enabling any period selection.
   // Only ADMIN / SUPER_ADMIN profiles may use historical dashboard periods.
@@ -174,17 +177,19 @@ export default function DashboardPage() {
         if (authError || !user) return;
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('role,is_super_admin,status,approval_status,disabled')
+          .select('role,is_super_admin,status,approval_status,disabled,assigned_units')
           .eq('id', user.id)
           .maybeSingle();
         if (profileError || !profile || !active) return;
-        setIsAdmin(isFullAdmin({
+        const fullAdmin = isFullAdmin({
           role: profile.role,
           isSuperAdmin: Boolean(profile.is_super_admin),
           status: profile.status,
           approvalStatus: profile.approval_status,
           disabled: Boolean(profile.disabled),
-        }));
+        });
+        setIsAdmin(fullAdmin);
+        setAssignedUnits(Array.isArray(profile.assigned_units) ? profile.assigned_units : []);
       } catch (accessError) {
         console.warn('[DASHBOARD_PERIOD_ACCESS]', accessError);
       } finally {
@@ -421,8 +426,9 @@ export default function DashboardPage() {
         period={isAdmin ? period : 'TODAY'}
         periodOptions={isAdmin ? PERIOD_OPTIONS : PERIOD_OPTIONS.filter((option) => option.value === 'TODAY')}
         station={station}
+        showStation={isAdmin}
         onPeriodChange={isAdmin ? setPeriod : () => undefined}
-        onStationChange={setStation}
+        onStationChange={isAdmin ? setStation : undefined}
       />
 
       {error && (
@@ -440,15 +446,15 @@ export default function DashboardPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-4">
+          <div className={`grid gap-4 sm:grid-cols-2 ${isAdmin ? 'xl:grid-cols-4 3xl:grid-cols-4' : 'xl:grid-cols-2'}`}>
             <DarkStatCard icon={Clock} label="Paid Sales" value={fmtKES(data.totalSales)} sub={`${filterSummary} · ${data.paidCount} paid`} accent />
-            <LightStatCard icon={Banknote} label="Average Sale" value={fmtKES(data.averageSale)} sub="Per paid transaction" />
             <DarkStatCard icon={ShoppingCart} label="Completed Orders" value={String(data.paidCount)} sub={filterSummary} />
-            <LightStatCard icon={Package} label="Stock Retail Value" value={fmtKES(data.stockRetailValue)} sub={`${data.stockProductsCount} active products`} />
+            {isAdmin && <LightStatCard icon={Banknote} label="Average Sale" value={fmtKES(data.averageSale)} sub="Per paid transaction" />}
+            {isAdmin && <LightStatCard icon={Package} label="Stock Retail Value" value={fmtKES(data.stockRetailValue)} sub={`${data.stockProductsCount} active products`} />}
           </div>
 
-          {/* Quick highlights */}
-          <div className="rounded-2xl border border-[#FFEDD5] bg-white p-5 shadow-sm">
+          {/* Management insights can reveal cross-period and cross-department business performance. */}
+          {isAdmin && <div className="rounded-2xl border border-[#FFEDD5] bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <Lightbulb className="h-4 w-4 text-[#FF6A00]" />
               <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900">Daily Highlights</h2>
@@ -488,21 +494,21 @@ export default function DashboardPage() {
                 ))}
               </div>
             )}
-          </div>
+          </div>}
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          {isAdmin && <div className="grid gap-4 lg:grid-cols-3">
             <DepartmentCard icon={Coffee} label="Lounge" total={data.byType('LOUNGE')} salesCount={data.countByType('LOUNGE')} periodLabel={filterSummary} href="/pos/lounge" />
             <DepartmentCard icon={Car} label="Car Wash" total={data.byType('CARWASH')} salesCount={data.countByType('CARWASH')} periodLabel={filterSummary} href="/pos/carwash" />
             <DepartmentCard icon={Store} label="Retail Shop" total={data.byType('STORE')} salesCount={data.countByType('STORE')} periodLabel={filterSummary} href="/pos/store" />
-          </div>
+          </div>}
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          {isAdmin && <div className="grid gap-4 lg:grid-cols-3">
             <LightStatCard icon={Users} label="Team Members" value={String(staff.length)} sub={station === 'ALL' ? 'Active & pending staff accounts' : `Assigned to ${station}`} />
             <DarkStatCard icon={Banknote} label="Posted Commissions" value={fmtKES(data.postedCommission)} sub={`Car wash · ${filterSummary}`} />
             <LightStatCard icon={AlertTriangle} label="Low Stock Items" value={String(data.lowStock.length)} sub="At or below minimum level" accent={data.lowStock.length > 0} />
-          </div>
+          </div>}
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          {isAdmin && <div className="grid gap-4 xl:grid-cols-3">
             <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">KES</span>}>
               {data.trendBuckets.some((point) => point.sales > 0) ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -562,9 +568,9 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               ) : <ChartEmptyState title="No tracked stock for this area" detail="Car Wash services are not counted as stock-held products." />}
             </ChartPanel>
-          </div>
+          </div>}
 
-          <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+          {isAdmin && <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Activity className="h-5 w-5" /></div>
@@ -582,7 +588,7 @@ export default function DashboardPage() {
               <p className="text-xs text-zinc-500">{data.lowStockCount + data.outOfStockCount} stock alerts across the selected inventory.</p>
               <Link href="/reports" className="inline-flex items-center gap-1 text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Explore business reports <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
-          </section>
+          </section>}
         </>
       )}
 

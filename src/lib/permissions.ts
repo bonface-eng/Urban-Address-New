@@ -223,6 +223,9 @@ export function canAccess(
     }
   }
 
+  // Attendant accounts do not receive the Attendant Commissions workspace.
+  if (feature === 'commissions_own' && effective === 'ATTENDANT') return false;
+
   // Store and Car Wash cashiers can view only their own commissions.
   // Do not expose the Car Wash commission workspace to Lounge-only cashiers.
   if (feature === 'commissions_own' && effective === 'CASHIER') {

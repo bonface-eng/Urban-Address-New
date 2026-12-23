@@ -466,7 +466,7 @@ export default function DashboardPage() {
               <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900">Daily Highlights</h2>
             </div>
             {insights.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-4 py-6 text-center text-sm text-zinc-500">
+              <p className="mt-4 rounded-xl border border-dashed border-zinc-200 bg-[#FFFCF7] px-4 py-6 text-center text-sm text-zinc-500">
                 Everything looks on track right now.
               </p>
             ) : (
@@ -651,7 +651,7 @@ function ChartPanel({
 
 function ChartEmptyState({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-5 text-center">
+    <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-[#FFFCF7] px-5 text-center">
       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-400 ring-1 ring-zinc-200"><Activity className="h-5 w-5" /></div>
       <p className="mt-3 text-sm font-semibold text-zinc-700">{title}</p>
       <p className="mt-1 max-w-xs text-xs leading-5 text-zinc-500">{detail}</p>
@@ -679,7 +679,7 @@ function MonitorMetric({
     orange: 'bg-[#FFFCF7] text-[#C2410C]',
   };
   return (
-    <div className="rounded-xl border border-zinc-100 bg-[#FAF9F7] p-4">
+    <div className="rounded-xl border border-zinc-100 bg-[#FFFCF7] p-4">
       <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">{label}</p><span className={'flex h-8 w-8 items-center justify-center rounded-lg ' + tones[tone]}><Icon className="h-4 w-4" /></span></div>
       <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-zinc-900">{value}</p>
       <p className="mt-1 text-[11px] text-zinc-500">{detail}</p>

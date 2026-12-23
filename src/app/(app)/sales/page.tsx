@@ -195,7 +195,7 @@ export default function SalesPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 <th className="px-5 py-3">Date & Time</th>
                 <th className="px-5 py-3">Reference</th>
                 <th className="px-5 py-3">Department</th>
@@ -213,10 +213,10 @@ export default function SalesPage() {
                 <tr><td colSpan={8} className="px-5 py-10 text-center text-sm text-zinc-500">{MESSAGES.emptySales}</td></tr>
               ) : (
                 visible.map((r) => (
-                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/60">
+                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/60">
                     <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(r.timestamp_ms) || r.created_at)}</td>
                     <td className="px-5 py-3 font-mono text-xs text-zinc-500">{r.id.slice(0, 8).toUpperCase()}</td>
-                    <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{r.type}</span></td>
+                    <td className="px-5 py-3"><span className="rounded-full bg-[#FFFCF7] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{r.type}</span></td>
                     <td className="px-5 py-3"><StatusBadge status={r.status} /></td>
                     <td className="px-5 py-3 text-zinc-600">{r.payment_method || '—'}</td>
                     <td className="px-5 py-3 text-zinc-600">{r.cashier_name || '—'}</td>
@@ -226,7 +226,7 @@ export default function SalesPage() {
                         type="button"
                         onClick={() => openReceipt(r)}
                         aria-label={`View receipt for order #${r.id.slice(0, 8).toUpperCase()}`}
-                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-xs font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-xs font-bold text-[#C2410C] transition hover:bg-[#FFFCF7]"
                       >
                         <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Receipt
                       </button>
@@ -245,7 +245,7 @@ export default function SalesPage() {
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 font-semibold text-zinc-700 hover:bg-[#FFFCF7] disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
@@ -253,7 +253,7 @@ export default function SalesPage() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 font-semibold text-zinc-700 hover:bg-[#FFFCF7] disabled:opacity-40"
             >
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -273,7 +273,7 @@ export default function SalesPage() {
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     PAID: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    PENDING: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]',
+    PENDING: 'bg-[#FFFCF7] text-[#C2410C] border-[#FED7AA]',
     CANCELLED: 'bg-zinc-100 text-zinc-600 border-zinc-200',
     VOIDED: 'bg-red-50 text-red-700 border-red-200',
     REFUNDED: 'bg-red-50 text-red-700 border-red-200',

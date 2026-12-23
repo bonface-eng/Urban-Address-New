@@ -238,7 +238,7 @@ export default function AttendantCommissionsPage() {
             type="button"
             onClick={loadSummary}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7] disabled:opacity-60"
           >
             <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -260,7 +260,7 @@ export default function AttendantCommissionsPage() {
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#C2410C]">
+        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-4 py-3 text-sm text-[#C2410C]">
           {notice}
         </div>
       )}
@@ -326,7 +326,7 @@ export default function AttendantCommissionsPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search staff..."
             aria-label="Search staff"
-            className="h-11 w-full rounded-xl border border-zinc-200 bg-[#FAF9F7] pl-10 pr-3 text-sm font-medium text-zinc-900 outline-none focus:border-[#FF6A00] focus:bg-white focus:ring-2 focus:ring-[#FF6A00]/20"
+            className="h-11 w-full rounded-xl border border-zinc-200 bg-[#FFFCF7] pl-10 pr-3 text-sm font-medium text-zinc-900 outline-none focus:border-[#FF6A00] focus:bg-white focus:ring-2 focus:ring-[#FF6A00]/20"
           />
         </div>
 
@@ -335,7 +335,7 @@ export default function AttendantCommissionsPage() {
             type="button"
             onClick={handlePrintAll}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-[#FFF7ED] hover:text-[#C2410C] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-[#FFFCF7] hover:text-[#C2410C] disabled:opacity-50"
           >
             <Printer className="h-4 w-4 text-[#FF6A00]" /> Print All
           </button>
@@ -343,7 +343,7 @@ export default function AttendantCommissionsPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-[#FFF7ED] hover:text-[#C2410C] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-[#FFFCF7] hover:text-[#C2410C] disabled:opacity-50"
           >
             <Download className="h-4 w-4" /> Export
           </button>
@@ -376,7 +376,7 @@ export default function AttendantCommissionsPage() {
             return (
               <div key={row.attendantId} className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF7ED] text-sm font-black uppercase text-[#FF6A00]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFFCF7] text-sm font-black uppercase text-[#FF6A00]">
                     {row.displayName.charAt(0) || '?'}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -407,7 +407,7 @@ export default function AttendantCommissionsPage() {
                   <button
                     type="button"
                     onClick={() => openSinglePayslip(row)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]"
                   >
                     <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Pay Slip
                   </button>
@@ -434,7 +434,7 @@ export default function AttendantCommissionsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 <th className="px-6 py-4">Staff Member</th>
                 <th className="px-4 py-4 text-right">Commission</th>
                 <th className="px-4 py-4 text-right">Tips</th>
@@ -463,7 +463,7 @@ export default function AttendantCommissionsPage() {
                   const isExpanded = expandedId === row.attendantId;
                   return (
                     <Fragment key={row.attendantId}>
-                      <tr className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                      <tr className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/50">
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3.5">
                             <button
@@ -475,7 +475,7 @@ export default function AttendantCommissionsPage() {
                             >
                               {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                             </button>
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF7ED] text-sm font-black uppercase text-[#FF6A00]">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFFCF7] text-sm font-black uppercase text-[#FF6A00]">
                               {row.displayName.charAt(0) || '?'}
                             </div>
                             <div className="min-w-0">
@@ -503,7 +503,7 @@ export default function AttendantCommissionsPage() {
                             <button
                               type="button"
                               onClick={() => openSinglePayslip(row)}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-[11px] font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-[11px] font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]"
                             >
                               <Printer className="h-3.5 w-3.5 text-[#FF6A00]" /> Pay Slip
                             </button>
@@ -513,7 +513,7 @@ export default function AttendantCommissionsPage() {
                                   href="/staff"
                                   title="Edit staff member in Staff Directory"
                                   aria-label={`Edit ${row.displayName} in Staff Directory`}
-                                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
+                                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFFCF7] hover:text-[#C2410C]"
                                 >
                                   <Edit2 className="h-4 w-4" />
                                 </Link>
@@ -531,7 +531,7 @@ export default function AttendantCommissionsPage() {
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="border-b border-zinc-200 bg-[#FAF9F7]">
+                        <tr className="border-b border-zinc-200 bg-[#FFFCF7]">
                           <td colSpan={6} className="px-6 py-4">
                             <EarningsBreakdown row={row} />
                           </td>
@@ -553,7 +553,7 @@ export default function AttendantCommissionsPage() {
             type="button"
             onClick={() => setShowCalc((v) => !v)}
             aria-expanded={showCalc}
-            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#FFF9F2]"
+            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#FFFCF7]"
           >
             <div className="flex items-center gap-2.5">
               <Calculator className="h-4 w-4 text-[#FF6A00]" />
@@ -608,7 +608,7 @@ export default function AttendantCommissionsPage() {
                 {lines.map((line, idx) => {
                   const calc = calculation.lines[idx];
                   return (
-                    <div key={line.id} className="grid gap-3 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-3 lg:grid-cols-[1.6fr_110px_80px_90px_140px_44px] lg:items-end">
+                    <div key={line.id} className="grid gap-3 rounded-xl border border-zinc-200 bg-[#FFFCF7] p-3 lg:grid-cols-[1.6fr_110px_80px_90px_140px_44px] lg:items-end">
                       <label className="block text-[11px] font-semibold text-zinc-600">
                         Service Name
                         <input
@@ -648,7 +648,7 @@ export default function AttendantCommissionsPage() {
                           className="mt-1 h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm outline-none focus:border-[#FF6A00]"
                         />
                       </label>
-                      <div className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5">
+                      <div className="rounded-lg border border-[#FED7AA] bg-[#FFFCF7] px-3 py-1.5">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">Commission</p>
                         <p className="font-mono text-sm font-bold text-[#FF6A00]">{fmtKES(calc?.commissionAmount || 0)}</p>
                       </div>
@@ -670,7 +670,7 @@ export default function AttendantCommissionsPage() {
                 })}
               </div>
   
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] px-4 py-3 text-xs">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFEDD5] bg-[#FFFCF7] px-4 py-3 text-xs">
                 <span className="text-zinc-600">Simulated Gross: <strong className="text-zinc-900">{fmtKES(grossTotal)}</strong> · Paid Base: <strong className="text-zinc-900">{fmtKES(Math.min(effectivePaid, grossTotal))}</strong></span>
                 <span className="font-bold text-[#FF6A00]">Total Commission: {fmtKES(calculation.total)}</span>
               </div>
@@ -711,7 +711,7 @@ function KpiCard({
           <Icon className={`h-4 w-4 shrink-0 ${accentColor}`} />
           <p className="truncate text-[11px] font-bold uppercase tracking-wider text-zinc-500">{title}</p>
         </div>
-        <span title={tooltip} aria-label={tooltip} className="inline-flex h-6 w-6 shrink-0 cursor-help items-center justify-center rounded-full text-zinc-400 hover:bg-[#FFF7ED] hover:text-[#FF6A00]">
+        <span title={tooltip} aria-label={tooltip} className="inline-flex h-6 w-6 shrink-0 cursor-help items-center justify-center rounded-full text-zinc-400 hover:bg-[#FFFCF7] hover:text-[#FF6A00]">
           <Info className="h-3.5 w-3.5" />
         </span>
       </div>
@@ -770,7 +770,7 @@ function EarningsBreakdown({ row }: { row: AttendantSummaryRow }) {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-zinc-200 bg-[#FFF9F2] font-bold">
+              <tr className="border-t border-zinc-200 bg-[#FFFCF7] font-bold">
                 <td colSpan={6} className="py-2 pr-3 text-right text-[11px] uppercase tracking-wider text-zinc-600">
                   Reconciled Sum (Total Pay {fmtKES(detailCommSum + detailTipSum)})
                 </td>

@@ -163,7 +163,7 @@ export default function StaffPage() {
               type="button"
               onClick={loadStaff}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -194,7 +194,7 @@ export default function StaffPage() {
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#C2410C]">
+        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-4 py-3 text-sm text-[#C2410C]">
           {notice}
         </div>
       )}
@@ -223,7 +223,7 @@ export default function StaffPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 <th className="px-5 py-3">Name</th>
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Role</th>
@@ -240,14 +240,14 @@ export default function StaffPage() {
                 <tr><td colSpan={isAdmin ? 7 : 5} className="px-5 py-10 text-center text-zinc-500">{MESSAGES.emptyStaff}</td></tr>
               ) : (
                 visible.map((r) => (
-                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                  <tr key={r.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/50">
                     <td className="px-5 py-3">
                       <p className="font-semibold text-zinc-900">{r.display_name || 'Team Member'}</p>
                       {r.phone_number && <p className="text-[11px] text-zinc-400">{r.phone_number}</p>}
                     </td>
                     <td className="px-4 py-3 text-zinc-600">{r.email}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
+                      <span className="rounded-full bg-[#FFFCF7] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
                         {r.role}
                       </span>
                     </td>
@@ -261,7 +261,7 @@ export default function StaffPage() {
                       {r.disabled ? (
                         <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">Suspended</span>
                       ) : r.approval_status === 'pending' ? (
-                        <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">Pending</span>
+                        <span className="rounded-full bg-[#FFFCF7] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">Pending</span>
                       ) : r.approval_status === 'rejected' ? (
                         <span className="rounded-full bg-zinc-200 px-2.5 py-0.5 text-[11px] font-bold text-zinc-700">Rejected</span>
                       ) : (
@@ -276,7 +276,7 @@ export default function StaffPage() {
                             onClick={() => { setNotice(null); setEditingMember(r); }}
                             aria-label={`Edit ${r.display_name || r.email}`}
                             title={`Edit ${r.display_name || r.email}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFFCF7] hover:text-[#C2410C]"
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
@@ -308,10 +308,10 @@ export default function StaffPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3 text-xs text-zinc-500">
           <span>Showing {visible.length} of {filtered.length} team members (page {safePage} of {totalPages})</span>
           <div className="flex items-center gap-1.5">
-            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFFCF7] disabled:opacity-40">
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
-            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
+            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFFCF7] disabled:opacity-40">
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -349,7 +349,7 @@ export default function StaffPage() {
                 disabled={deactivateBusy}
                 onClick={() => setDeactivating(null)}
                 aria-label="Close deactivate dialog"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 hover:bg-[#FFF7ED]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 hover:bg-[#FFFCF7]"
               >
                 <X className="h-5 w-5" />
               </button>

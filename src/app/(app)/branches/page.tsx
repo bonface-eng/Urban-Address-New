@@ -317,7 +317,7 @@ export default function BranchesPage() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-bold text-zinc-900">{branch.name}</h3>
-                          <span className="rounded border border-[#FFEDD5] bg-[#FFF7ED] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C2410C]">{branch.code}</span>
+                          <span className="rounded border border-[#FFEDD5] bg-[#FFFCF7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C2410C]">{branch.code}</span>
                           {branch.is_primary && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6A00] px-2.5 py-0.5 text-[10px] font-bold text-white">
                               <Star className="h-3 w-3" /> Primary
@@ -368,7 +368,7 @@ export default function BranchesPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-5 text-zinc-900 shadow-sm">
+        <div className="rounded-2xl border border-[#FFEDD5] bg-[#FFFCF7] p-5 text-zinc-900 shadow-sm">
           {!canEdit ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Lock className="h-8 w-8 text-[#FF6A00]" />
@@ -424,7 +424,7 @@ export default function BranchesPage() {
                   {saving ? 'Saving…' : editingId ? 'Update Branch' : 'Create Branch'}
                 </button>
                 {editingId && (
-                  <button type="button" onClick={resetForm} className="min-h-[42px] rounded-xl border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-[#FFF7ED]">
+                  <button type="button" onClick={resetForm} className="min-h-[42px] rounded-xl border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-[#FFFCF7]">
                     Cancel
                   </button>
                 )}

@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ? MESSAGES.declinedAccount
           : MESSAGES.noAccountAccess;
     return (
-      <div className="min-h-screen bg-[#FAF9F7]">
+      <div className="min-h-screen bg-white">
         <NoAccessView title="No Access Yet" message={message} safeHref={null} />
       </div>
     );

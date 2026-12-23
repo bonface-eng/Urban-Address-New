@@ -22,7 +22,7 @@ export function PageHeader({
       className={cn(
         'rounded-2xl border p-5 shadow-sm transition',
         dark
-          ? 'border-[#FFEDD5] bg-[#FFF9F2] text-zinc-900 border-t-[3px] border-t-[#FF6A00]'
+          ? 'border-[#FFEDD5] bg-[#FFFCF7] text-zinc-900 border-t-[3px] border-t-[#FF6A00]'
           : 'border-zinc-200/80 bg-white text-zinc-900'
       )}
     >
@@ -68,7 +68,7 @@ export function DarkStatCard({
       className={cn(
         'rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5',
         accent
-          ? 'border-[#FED7AA] bg-[#FFF9F2]'
+          ? 'border-[#FED7AA] bg-[#FFFCF7]'
           : 'border-[#FFEDD5] bg-white'
       )}
     >
@@ -80,7 +80,7 @@ export function DarkStatCard({
           </p>
           {sub ? <p className="mt-1 text-xs text-zinc-600">{sub}</p> : null}
         </div>
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#FF6A00] ring-1 ring-[#FFEDD5]')}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFFCF7] text-[#FF6A00] ring-1 ring-[#FFEDD5]')}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -111,7 +111,7 @@ export function LightStatCard({
           </p>
           {sub ? <p className="mt-1 text-xs text-zinc-500">{sub}</p> : null}
         </div>
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-[#FFF7ED] text-[#FF6A00] ring-1 ring-[#FFEDD5]' : 'bg-[#FAF9F7] text-[#FF6A00] ring-1 ring-zinc-200/80')}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent ? 'bg-[#FFFCF7] text-[#FF6A00] ring-1 ring-[#FFEDD5]' : 'bg-[#FFFCF7] text-[#FF6A00] ring-1 ring-zinc-200/80')}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

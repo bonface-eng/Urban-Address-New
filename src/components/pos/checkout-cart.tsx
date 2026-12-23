@@ -298,7 +298,7 @@ export function CheckoutCart({
                   onClick={onSecondary}
                   disabled={!hasItems || !!secondaryDisabled || isBusy}
                   title={secondaryDisabled && secondaryDisabledReason ? secondaryDisabledReason : undefined}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 text-sm font-bold uppercase tracking-[0.08em] text-[#C2410C] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-4 text-sm font-bold uppercase tracking-[0.08em] text-[#C2410C] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {secondaryLoading ? 'Sending...' : secondaryLabel}
                 </button>

@@ -654,13 +654,13 @@ export default function CarwashPOS() {
         dark
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
+            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]">
               <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
             </button>
             <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]">
               <Clock className="h-4 w-4" /> Recall Bill
             </button>
-            <div className="inline-flex rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-1">
+            <div className="inline-flex rounded-xl border border-[#FFEDD5] bg-[#FFFCF7] p-1">
               {(['VEHICLE', 'CARPET'] as const).map((v) => (
                 <button
                   key={v}
@@ -696,7 +696,7 @@ export default function CarwashPOS() {
       )}
 
       {dupPrompt && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#9A3412]">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-4 py-3 text-sm text-[#9A3412]">
           <span>
             An open held bill for <strong>{dupPrompt.plate_number || plateValue}</strong> ({fmtKES(num(dupPrompt.total))}) already exists. Update it or create a new one?
           </span>
@@ -903,7 +903,7 @@ export default function CarwashPOS() {
                       key={chip}
                       type="button"
                       onClick={() => setActiveCategory(chip)}
-                      className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${active ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'}`}
+                      className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${active ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFFCF7] text-[#C2410C] hover:bg-[#FFEDD5]'}`}
                     >
                       {chip} <span className={active ? 'text-zinc-300' : 'text-zinc-400'}>({categoryCounts[chip] || 0})</span>
                     </button>
@@ -914,7 +914,7 @@ export default function CarwashPOS() {
 
             <div className="mt-5">
               {mode === 'VEHICLE' && vehicleKind === 'MOTORBIKE' && (
-                <div className="mb-3 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-2.5 text-xs text-[#C2410C]">
+                <div className="mb-3 rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-4 py-2.5 text-xs text-[#C2410C]">
                   {hasMotorbikeServiceRecord
                     ? 'Showing motorbike service options. Switch to Car or pick a category to view all services.'
                     : 'No motorbike service record is configured yet. Run the approved recovery script to add the standard MOTORBIKE service, or choose another service from the list.'}

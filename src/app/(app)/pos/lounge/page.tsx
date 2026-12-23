@@ -546,7 +546,7 @@ export default function LoungePOS() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
+            <button type="button" onClick={() => setShowReprint(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]">
               <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
             </button>
             <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#EA580C]">
@@ -591,7 +591,7 @@ export default function LoungePOS() {
             <div className="mt-4 -mx-1 overflow-x-auto px-1 pb-1">
               <div className="flex min-w-max gap-2">
                 {categories.map(c => (
-                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'}`}>
+                  <button key={c} type="button" onClick={() => setCategory(c)} className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.06em] transition ${category === c ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFFCF7] text-[#C2410C] hover:bg-[#FFEDD5]'}`}>
                     {c}
                   </button>
                 ))}

@@ -173,7 +173,7 @@ export default function FinancePage() {
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     <th className="px-5 py-3">Method</th>
                     <th className="px-5 py-3 text-right">Amount</th>
                   </tr>
@@ -182,7 +182,7 @@ export default function FinancePage() {
                   {Object.entries(stats.byMethod)
                     .sort((a, b) => b[1] - a[1])
                     .map(([k, v]) => (
-                      <tr key={k} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                      <tr key={k} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/50">
                         <td className="px-5 py-3 font-medium text-zinc-800">{k}</td>
                         <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(v)}</td>
                       </tr>
@@ -200,7 +200,7 @@ export default function FinancePage() {
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     <th className="px-5 py-3">Date</th>
                     <th className="px-5 py-3">Description</th>
                     <th className="px-5 py-3">Status</th>
@@ -209,14 +209,14 @@ export default function FinancePage() {
                 </thead>
                 <tbody>
                   {pettyCash.slice(0, 12).map((e) => (
-                    <tr key={e.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                    <tr key={e.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/50">
                       <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(e.timestamp_ms) || e.created_at)}</td>
                       <td className="px-5 py-3 text-zinc-800">
                         <p className="font-medium">{e.reason || 'Petty cash item'}</p>
                         {e.requester_name && <p className="text-[11px] text-zinc-400">By {e.requester_name}</p>}
                       </td>
                       <td className="px-5 py-3">
-                        <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
+                        <span className="rounded-full bg-[#FFFCF7] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
                           {e.status || 'RECORDED'}
                         </span>
                       </td>

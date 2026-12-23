@@ -528,7 +528,7 @@ export default function StorePOS() {
         dark
         actions={
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setShowHistory(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]">
+            <button type="button" onClick={() => setShowHistory(true)} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]">
               <History className="h-4 w-4 text-[#FF6A00]" /> Reprint ({receiptHistory.length})
             </button>
             <button type="button" onClick={loadHeld} className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF6A00] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm shadow-orange-200 hover:bg-[#EA580C]">
@@ -575,7 +575,7 @@ export default function StorePOS() {
           <div className="p-5">
             {loading ? (
               <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
-                {[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-[#FAF9F7]" />)}
+                {[...Array(6)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-zinc-100 bg-[#FFFCF7]" />)}
               </div>
             ) : (
               <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
@@ -587,7 +587,7 @@ export default function StorePOS() {
                       type="button"
                       onClick={() => !out && addProduct(p)}
                       disabled={out}
-                      className={`rounded-xl border p-4 text-left transition ${out ? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200/80 bg-white hover:border-[#FED7AA] hover:bg-[#FFF9F2]/50 hover:shadow-sm'}`}
+                      className={`rounded-xl border p-4 text-left transition ${out ? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200/80 bg-white hover:border-[#FED7AA] hover:bg-[#FFFCF7]/50 hover:shadow-sm'}`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -603,7 +603,7 @@ export default function StorePOS() {
                   );
                 })}
                 {filtered.length === 0 && (
-                  <div className="col-span-full rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-4 py-10 text-center">
+                  <div className="col-span-full rounded-xl border border-dashed border-zinc-200 bg-[#FFFCF7] px-4 py-10 text-center">
                     <p className="text-sm font-semibold text-zinc-700">{MESSAGES.emptyInventory}</p>
                   </div>
                 )}
@@ -672,7 +672,7 @@ export default function StorePOS() {
                 <h3 className="text-sm font-bold text-zinc-900">Recall Saved Bill</h3>
                 <p className="text-xs text-zinc-500">Pick a saved bill to continue checking it out.</p>
               </div>
-              <button type="button" onClick={() => setShowHeld(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-[#FFF7ED]"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setShowHeld(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-[#FFFCF7]"><X className="h-4 w-4" /></button>
             </div>
             <div className="max-h-[60vh] space-y-2 overflow-y-auto p-4">
               {heldBills.length === 0 ? (
@@ -731,7 +731,7 @@ export default function StorePOS() {
                 <h3 className="text-sm font-bold text-zinc-900">Reprint Recent Receipts</h3>
                 <p className="text-xs text-zinc-500">Reprinting makes a duplicate copy only — no extra sale is created.</p>
               </div>
-              <button type="button" onClick={() => setShowHistory(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-[#FFF7ED]"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setShowHistory(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-[#FFFCF7]"><X className="h-4 w-4" /></button>
             </div>
             <div className="border-b border-zinc-100 px-4 py-2.5">
               <PeriodStationBar

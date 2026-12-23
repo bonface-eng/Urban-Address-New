@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import {
   buildFilterSearchParams,
   parsePeriodParam,
@@ -21,18 +22,25 @@ interface Options {
 export function usePeriodStationParams(options: Options = {}) {
   const defaultPeriod = options.defaultPeriod ?? 'TODAY';
   const defaultStation = options.defaultStation ?? 'ALL';
+  const { isAdmin, resolved: roleResolved } = useAdminPeriodAccess();
 
   const [period, setPeriodState] = useState<PeriodFilter>(defaultPeriod);
   const [station, setStationState] = useState<StationFilter>(defaultStation);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !roleResolved) return;
     const params = new URLSearchParams(window.location.search);
-    setPeriodState(parsePeriodParam(params.get('period'), defaultPeriod));
+    const requestedPeriod = parsePeriodParam(params.get('period'), defaultPeriod);
+    const effectivePeriod = isAdmin ? requestedPeriod : 'TODAY';
+    setPeriodState(effectivePeriod);
+    if (!isAdmin && requestedPeriod !== 'TODAY') {
+      const qs = buildFilterSearchParams(window.location.search, { period: 'TODAY' });
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs}${window.location.hash}`);
+    }
     setStationState(parseStationParam(params.get('station'), defaultStation));
     setHydrated(true);
-  }, [defaultPeriod, defaultStation]);
+  }, [defaultPeriod, defaultStation, isAdmin, roleResolved]);
 
   const replaceUrl = useCallback((next: { period?: PeriodFilter; station?: StationFilter }) => {
     if (typeof window === 'undefined') return;
@@ -43,10 +51,11 @@ export function usePeriodStationParams(options: Options = {}) {
 
   const setPeriod = useCallback(
     (nextPeriod: PeriodFilter) => {
-      setPeriodState(nextPeriod);
-      replaceUrl({ period: nextPeriod });
+      const allowedPeriod = isAdmin ? nextPeriod : 'TODAY';
+      setPeriodState(allowedPeriod);
+      replaceUrl({ period: allowedPeriod });
     },
-    [replaceUrl],
+    [replaceUrl, isAdmin],
   );
 
   const setStation = useCallback(

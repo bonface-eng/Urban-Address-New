@@ -44,7 +44,7 @@ function SlipSheet({
       style={{ width: widthPx }}
     >
       <div className="mb-1 text-center text-[11px] font-bold">
-        -- COMMISSION VOUCHER --
+        -- ATTENDANT COMMISSION VOUCHER --
       </div>
 
       <div className="space-y-0.5 text-center">

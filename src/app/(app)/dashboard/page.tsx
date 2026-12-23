@@ -265,11 +265,11 @@ export default function DashboardPage() {
     const topUnit = Object.entries(unitSales).sort((a, b) => b[1] - a[1])[0];
 
     // Period-aware chart buckets use Africa/Nairobi wall-clock time.
-    const trendBuckets: Array<{ key: string; label: string; sales: number }> = [];
+    const trendBuckets: Array<{ key: string; label: string; sales: number; transactions: number }> = [];
     const trendIndex = new Map<string, number>();
     const addTrendBucket = (key: string, label: string) => {
       trendIndex.set(key, trendBuckets.length);
-      trendBuckets.push({ key, label, sales: 0 });
+      trendBuckets.push({ key, label, sales: 0, transactions: 0 });
     };
     if (period === 'TODAY' || period === 'YESTERDAY') {
       for (let hour = 0; hour < 24; hour += 1) {
@@ -300,7 +300,10 @@ export default function DashboardPage() {
       else if (period === 'THIS_MONTH') key = String(wall.getUTCDate());
       else key = String(wall.getUTCFullYear()) + '-' + String(wall.getUTCMonth() + 1).padStart(2, '0');
       const index = trendIndex.get(key);
-      if (index !== undefined) trendBuckets[index].sales += num(order.total);
+      if (index !== undefined) {
+        trendBuckets[index].sales += num(order.total);
+        trendBuckets[index].transactions += 1;
+      }
     }
 
     const departmentSales = Object.entries(unitSales)
@@ -507,11 +510,11 @@ export default function DashboardPage() {
 
           {isAdmin && <div className="grid gap-4 lg:grid-cols-3">
             <LightStatCard icon={Users} label="Team Members" value={String(staff.length)} sub={station === 'ALL' ? 'Active & pending staff accounts' : `Assigned to ${station}`} />
-            <DarkStatCard icon={Banknote} label="Posted Commissions" value={fmtKES(data.postedCommission)} sub={`Car wash · ${filterSummary}`} />
+            <DarkStatCard icon={Banknote} label="Posted Attendant Commissions" value={fmtKES(data.postedCommission)} sub={`Car wash · ${filterSummary}`} />
             <LightStatCard icon={AlertTriangle} label="Low Stock Items" value={String(data.lowStock.length)} sub="At or below minimum level" accent={data.lowStock.length > 0} />
           </div>}
 
-          {isAdmin && <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid gap-4 xl:grid-cols-3">
             <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">KES</span>}>
               {data.trendBuckets.some((point) => point.sales > 0) ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -555,7 +558,21 @@ export default function DashboardPage() {
               ) : <ChartEmptyState title="Payment data will appear here" detail="Cash, M-Pesa and card collections are grouped after paid transactions." />}
             </ChartPanel>
 
-            <ChartPanel title="Inventory Health" subtitle="Tracked products by stock status" icon={Boxes} className="xl:col-span-2" action={<Link href="/inventory" className="text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Manage inventory <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link>}>
+            <ChartPanel title="Paid Transaction Activity" subtitle="Completed payment count by time interval" icon={ShoppingCart}>
+              {data.trendBuckets.some((point) => point.transactions > 0) ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.trendBuckets} margin={{ top: 10, right: 12, left: 4, bottom: 0 }} barSize={22}>
+                    <CartesianGrid stroke="#F1F1F1" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 11 }} minTickGap={18} />
+                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: '#71717A', fontSize: 10 }} width={34} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #FED7AA', fontSize: 12 }} formatter={(value) => [Number(value), 'Paid transactions']} />
+                    <Bar dataKey="transactions" name="Paid transactions" fill="#27272A" radius={[5, 5, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : <ChartEmptyState title="No completed transactions yet" detail="Paid transaction activity will appear here as payments are completed." />}
+            </ChartPanel>
+
+            {isAdmin && <ChartPanel title="Inventory Health" subtitle="Tracked products by stock status" icon={Boxes} className="xl:col-span-2" action={<Link href="/inventory" className="text-xs font-bold text-[#C2410C] hover:text-[#9A3412]">Manage inventory <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></Link>}>
               {data.stockHealth.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.stockHealth} margin={{ top: 10, right: 12, left: 4, bottom: 0 }} barSize={34}>
@@ -570,8 +587,8 @@ export default function DashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : <ChartEmptyState title="No tracked stock for this area" detail="Car Wash services are not counted as stock-held products." />}
-            </ChartPanel>
-          </div>}
+            </ChartPanel>}
+          </div>
 
           {isAdmin && <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">

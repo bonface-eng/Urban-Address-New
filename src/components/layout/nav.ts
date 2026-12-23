@@ -38,7 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Reports', href: '/reports', icon: BarChart3, group: 'Sales & Finance', feature: 'reports' },
   { label: 'Staff Payroll', href: '/payroll', icon: Wallet, group: 'Sales & Finance', feature: 'payroll' },
   { label: 'Inventory', href: '/inventory', icon: Package, group: 'Inventory & Service', feature: 'inventory_view' },
-  { label: 'Commissions', href: '/commissions', icon: Banknote, group: 'Inventory & Service', feature: 'commissions_any' },
+  { label: 'Attendant Commissions', href: '/commissions', icon: Banknote, group: 'Inventory & Service', feature: 'commissions_any' },
   { label: 'Staff', href: '/staff', icon: Users, group: 'People & Admin', feature: 'staff_view' },
   { label: 'Access Matrix', href: '/access-matrix', icon: ShieldCheck, group: 'People & Admin', feature: 'account_requests' },
   { label: 'Roles & Access', href: '/roles', icon: LockKeyhole, group: 'People & Admin', feature: 'settings_admin' },

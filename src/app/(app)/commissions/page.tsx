@@ -34,6 +34,7 @@ import {
   stationToSlug,
 } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { PayslipDialog } from '@/components/commissions/payslip-dialog';
 import { friendlyError, MESSAGES } from '@/lib/messages';
@@ -63,8 +64,9 @@ const DEFAULT_LINES: CalcLine[] = [
 ];
 
 export default function AttendantCommissionsPage() {
+  const { isAdmin, resolved: roleResolved } = useAdminPeriodAccess();
   const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
-    defaultPeriod: 'THIS_MONTH',
+    defaultPeriod: 'TODAY',
     defaultStation: 'ALL',
   });
   const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
@@ -118,12 +120,16 @@ export default function AttendantCommissionsPage() {
   }, [period, station]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !roleResolved) return;
+    if (!isAdmin && period !== 'TODAY') {
+      setPeriod('TODAY');
+      return;
+    }
     loadSummary();
-  }, [loadSummary, hydrated]);
+  }, [loadSummary, hydrated, roleResolved, isAdmin, period, setPeriod]);
 
-  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated, onChange: loadSummary, onRefetch: loadSummary });
-  useRealtimeTable({ table: 'carwash_jobs', enabled: hydrated, onChange: loadSummary, onRefetch: loadSummary });
+  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated && roleResolved && (isAdmin || period === 'TODAY'), onChange: loadSummary, onRefetch: loadSummary });
+  useRealtimeTable({ table: 'carwash_jobs', enabled: hydrated && roleResolved && (isAdmin || period === 'TODAY'), onChange: loadSummary, onRefetch: loadSummary });
 
   const filteredRows = useMemo(() => {
     const list = data?.rows || [];
@@ -218,12 +224,12 @@ export default function AttendantCommissionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={`Car Wash · Commissions · ${filterSummary}`}
-        title="Staff Commissions"
+        eyebrow={`Car Wash · Attendant Commissions · ${filterSummary}`}
+        title="Attendant Commissions"
         description={
           data?.scope === 'SELF'
             ? `Your personal earnings and job breakdown for ${filterSummary} (Africa/Nairobi time).`
-            : `Attendant performance, commissions, tips, and printable pay slips for ${filterSummary} (Africa/Nairobi time).`
+            : `Attendant performance, attendant commissions, tips, and printable pay slips for ${filterSummary} (Africa/Nairobi time).`
         }
         icon={Banknote}
         dark
@@ -361,7 +367,7 @@ export default function AttendantCommissionsPage() {
         ) : filteredRows.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-200 bg-white px-5 py-12 text-center text-sm text-zinc-500">
             {station !== 'ALL' && station !== 'CARWASH'
-              ? 'Commissions apply to Car Wash attendants. Switch station to All or Car Wash.'
+              ? 'Attendant commissions apply to Car Wash attendants. Switch station to All or Car Wash.'
               : MESSAGES.emptyCommissions}
           </div>
         ) : (
@@ -441,7 +447,7 @@ export default function AttendantCommissionsPage() {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
-                    Loading staff commissions…
+                    Loading attendant commissions…
                   </td>
                 </tr>
               ) : filteredRows.length === 0 ? (
@@ -540,7 +546,7 @@ export default function AttendantCommissionsPage() {
         </div>
       </div>
 
-      {/* Collapsible Commission Rules Calculator */}
+      {/* Collapsible Attendant Commission Rules Calculator */}
       <section className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
         <button
           type="button"
@@ -551,7 +557,7 @@ export default function AttendantCommissionsPage() {
           <div className="flex items-center gap-2.5">
             <Calculator className="h-4 w-4 text-[#FF6A00]" />
             <div>
-              <p className="text-sm font-bold text-zinc-900">Commission Rule Calculator</p>
+              <p className="text-sm font-bold text-zinc-900">Attendant Commission Rule Calculator</p>
               <p className="text-xs text-zinc-500">Preview proportional commission payouts and unique line keys without changing records.</p>
             </div>
           </div>

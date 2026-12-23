@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import {
   PERIOD_OPTIONS,
   STATION_OPTIONS,
@@ -22,7 +24,7 @@ interface PeriodStationBarProps {
 
 export function PeriodStationBar({
   period,
-  periodOptions = PERIOD_OPTIONS,
+  periodOptions,
   onPeriodChange,
   station = 'ALL',
   onStationChange,
@@ -30,6 +32,13 @@ export function PeriodStationBar({
   accent = 'orange',
   compact = false,
 }: PeriodStationBarProps) {
+  const { isAdmin, resolved } = useAdminPeriodAccess();
+  const visiblePeriodOptions = periodOptions ?? (isAdmin ? PERIOD_OPTIONS : PERIOD_OPTIONS.filter((option) => option.value === 'TODAY'));
+
+  useEffect(() => {
+    if (resolved && !isAdmin && period !== 'TODAY') onPeriodChange('TODAY');
+  }, [resolved, isAdmin, period, onPeriodChange]);
+
   const activeClass =
     accent === 'charcoal'
       ? 'bg-zinc-900 text-white shadow-sm'
@@ -54,7 +63,7 @@ export function PeriodStationBar({
             onChange={(e) => onPeriodChange(e.target.value as PeriodFilter)}
             className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-900 outline-none focus-visible:border-[#FF6A00] focus-visible:ring-2 focus-visible:ring-[#FF6A00]/30"
           >
-            {periodOptions.map((opt) => (
+            {visiblePeriodOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -87,7 +96,7 @@ export function PeriodStationBar({
         aria-label="Filter by period"
         className="hidden flex-wrap items-center gap-1 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-1 sm:inline-flex"
       >
-        {periodOptions.map((opt) => {
+        {visiblePeriodOptions.map((opt) => {
           const active = period === opt.value;
           return (
             <button

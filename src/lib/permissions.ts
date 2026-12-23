@@ -53,7 +53,7 @@ export const FEATURE_METADATA: Record<FeatureKey, { label: string; group: string
   reports: { label: 'Business Reports', group: 'Sales & Finance', description: 'View turnover reports and export CSV' },
   finance: { label: 'Finance & Petty Cash', group: 'Sales & Finance', description: 'View revenue breakdown and petty cash' },
   payroll: { label: 'Staff Payroll', group: 'Sales & Finance', description: 'View salaries, advances, and payroll summaries' },
-  commissions_all: { label: 'All Attendant Commissions', group: 'Inventory & Service', description: 'View all attendants' commissions and print all slips' },
+  commissions_all: { label: 'All Attendant Commissions', group: 'Inventory & Service', description: "View all attendants' commissions and print all slips" },
   commissions_own: { label: 'Own Attendant Commission', group: 'Inventory & Service', description: 'View own jobs, attendant commission, and payslip only' },
   staff_view: { label: 'View Staff', group: 'People & Admin', description: 'View staff directory (no salary data)' },
   staff_manage: { label: 'Manage Staff', group: 'People & Admin', description: 'Edit staff details, pay settings, and deactivate' },

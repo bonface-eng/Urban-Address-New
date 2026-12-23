@@ -300,8 +300,8 @@ export function AppShell({
                     'group relative flex h-11 w-full items-center rounded-lg border-l-[3px] text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/40 motion-reduce:transition-none',
                     expanded ? 'gap-2.5 px-2.5' : 'justify-center px-0',
                     active
-                      ? 'border-[#FF6A00] bg-[#FFF7ED] font-semibold text-[#C2410C]'
-                      : 'border-transparent text-zinc-600 hover:bg-[#FAF9F7] hover:text-zinc-900',
+                      ? 'border-[#FF6A00] bg-[#FFFCF7] font-semibold text-[#C2410C]'
+                      : 'border-transparent text-zinc-600 hover:bg-[#FFFCF7] hover:text-zinc-900',
                   )}
                 >
                   <Icon
@@ -332,7 +332,7 @@ export function AppShell({
 
   return (
     <LivePermissionsProvider userId={userId} subject={liveSubject} permissions={permissions}>
-      <div className="flex min-h-[100dvh] bg-[#FAF9F7]">
+      <div className="flex min-h-[100dvh] bg-[#FFFCF7]">
         {/* Backdrop is limited to compact screens; desktop navigation occupies its own column. */}
         {pinnedExpanded && (
           <div
@@ -389,7 +389,7 @@ export function AppShell({
               aria-label={pinnedExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
               aria-expanded={pinnedExpanded}
               aria-controls="app-sidebar-rail"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFF7ED] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition hover:bg-[#FFFCF7] hover:text-[#FF6A00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
             >
               {pinnedExpanded ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
             </button>
@@ -401,7 +401,7 @@ export function AppShell({
         <div className={cn('flex min-w-0 flex-1 flex-col pl-0', railExpanded ? 'lg:pl-[224px]' : 'lg:pl-[56px]')}>
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200/80 bg-white px-3 sm:px-5 md:px-6">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <button type="button" onClick={() => setPinnedExpanded(true)} aria-label="Open navigation menu" aria-controls="app-sidebar-rail" aria-expanded={pinnedExpanded} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] lg:hidden"><Menu className="h-5 w-5" aria-hidden="true" /></button>
+              <button type="button" onClick={() => setPinnedExpanded(true)} aria-label="Open navigation menu" aria-controls="app-sidebar-rail" aria-expanded={pinnedExpanded} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:bg-[#FFFCF7] hover:text-[#C2410C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] lg:hidden"><Menu className="h-5 w-5" aria-hidden="true" /></button>
               <div className="lg:hidden">
                 <Image src="/assets/logo.png" alt="Urban Auto Express" width={104} height={32} className="h-7 w-auto object-contain" />
               </div>
@@ -431,7 +431,7 @@ export function AppShell({
                     setSignOutError(null);
                     setProfileOpen((prev) => !prev);
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF7ED] text-xs font-bold text-[#FF6A00] ring-1 ring-[#FED7AA] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFCF7] text-xs font-bold text-[#FF6A00] ring-1 ring-[#FED7AA] transition hover:bg-[#FF6A00] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] focus-visible:ring-offset-2"
                 >
                   {initials}
                 </button>
@@ -443,7 +443,7 @@ export function AppShell({
                     onKeyDown={onMenuKeyDown}
                     className="absolute right-0 top-[calc(100%+8px)] z-50 w-[264px] max-w-[calc(100vw-4.5rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10"
                   >
-                    <div className="border-b border-[#FFEDD5] bg-[#FFF9F2] p-3.5">
+                    <div className="border-b border-[#FFEDD5] bg-[#FFFCF7] p-3.5">
                       <div className="flex items-start gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6A00] text-xs font-bold text-white">
                           {initials}
@@ -474,7 +474,7 @@ export function AppShell({
                         href="/settings"
                         role="menuitem"
                         onClick={() => setProfileOpen(false)}
-                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-[#FFF7ED] hover:text-[#C2410C] focus-visible:bg-[#FFF7ED] focus-visible:text-[#C2410C] focus-visible:outline-none"
+                        className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-zinc-700 transition hover:bg-[#FFFCF7] hover:text-[#C2410C] focus-visible:bg-[#FFFCF7] focus-visible:text-[#C2410C] focus-visible:outline-none"
                       >
                         <UserCog className="h-4 w-4 shrink-0 text-[#FF6A00]" aria-hidden="true" />
                         <span>Profile Settings</span>
@@ -505,7 +505,7 @@ export function AppShell({
           </header>
 
           {liveNotice && (
-            <div role="status" className="border-b border-[#FED7AA] bg-[#FFF7ED] px-4 py-2 text-center text-xs font-medium text-[#C2410C]">
+            <div role="status" className="border-b border-[#FED7AA] bg-[#FFFCF7] px-4 py-2 text-center text-xs font-medium text-[#C2410C]">
               {liveNotice}
             </div>
           )}
@@ -516,7 +516,7 @@ export function AppShell({
             </div>
           </main>
 
-          <footer className="border-t-[3px] border-[#FF6A00] bg-[#F8F6F2] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
+          <footer className="border-t-[3px] border-[#FF6A00] bg-[#FFFCF7] px-4 py-3 text-center text-[11px] text-zinc-500 md:px-6">
             <span className="font-semibold text-zinc-800">Urban Auto Express</span> · Business Operations Platform
           </footer>
         </div>

@@ -7,6 +7,7 @@ import {
   FEATURE_KEYS,
   getFirstAllowedRoute,
   isAccountActive,
+  isFullAdmin,
 } from '../src/lib/permissions.ts';
 
 test('deny by default: null, unknown, CLIENT, pending, rejected, and suspended accounts get zero access', () => {
@@ -105,4 +106,13 @@ test('every declared role resolves cleanly and has at least one allowed route', 
       : { role, status: 'active' };
     assert.ok(getFirstAllowedRoute(subj), `Role ${role} should have a safe home route`);
   }
+});
+
+test('only active ADMIN and SUPER_ADMIN profiles qualify for full dashboard period access', () => {
+  assert.equal(isFullAdmin({ role: 'ADMIN', status: 'active' }), true);
+  assert.equal(isFullAdmin({ role: 'SUPER_ADMIN', status: 'active' }), true);
+  assert.equal(isFullAdmin({ role: 'CASHIER', status: 'active' }), false);
+  assert.equal(isFullAdmin({ role: 'MANAGER', status: 'active' }), false);
+  assert.equal(isFullAdmin({ role: 'ADMIN', approvalStatus: 'pending' }), false);
+  assert.equal(isFullAdmin({ role: 'ADMIN', disabled: true }), false);
 });

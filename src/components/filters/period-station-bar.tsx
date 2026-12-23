@@ -9,6 +9,7 @@ import {
 
 interface PeriodStationBarProps {
   period: PeriodFilter;
+  periodOptions?: ReadonlyArray<{ value: PeriodFilter; label: string }>;
   onPeriodChange: (period: PeriodFilter) => void;
   station?: StationFilter;
   onStationChange?: (station: StationFilter) => void;
@@ -21,6 +22,7 @@ interface PeriodStationBarProps {
 
 export function PeriodStationBar({
   period,
+  periodOptions = PERIOD_OPTIONS,
   onPeriodChange,
   station = 'ALL',
   onStationChange,
@@ -52,7 +54,7 @@ export function PeriodStationBar({
             onChange={(e) => onPeriodChange(e.target.value as PeriodFilter)}
             className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-900 outline-none focus-visible:border-[#FF6A00] focus-visible:ring-2 focus-visible:ring-[#FF6A00]/30"
           >
-            {PERIOD_OPTIONS.map((opt) => (
+            {periodOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -85,7 +87,7 @@ export function PeriodStationBar({
         aria-label="Filter by period"
         className="hidden flex-wrap items-center gap-1 rounded-xl border border-zinc-200 bg-[#FAF9F7] p-1 sm:inline-flex"
       >
-        {PERIOD_OPTIONS.map((opt) => {
+        {periodOptions.map((opt) => {
           const active = period === opt.value;
           return (
             <button

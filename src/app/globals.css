@@ -28,7 +28,7 @@
   * { @apply border-border; }
   html, body { min-height: 100dvh; }
   body {
-    @apply bg-[#FAF9F7] text-[#18181B] antialiased selection:bg-[#FF6A00]/10 selection:text-[#C2410C];
+    @apply bg-[#FFFCF7] text-[#18181B] antialiased selection:bg-[#FF6A00]/10 selection:text-[#C2410C];
     font-size: clamp(0.875rem, 0.84rem + 0.1vw, 1rem);
   }
 }
@@ -117,7 +117,7 @@
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #FAF9F7; }
+::-webkit-scrollbar-track { background: #FFFCF7; }
 ::-webkit-scrollbar-thumb { background: #E4E4E7; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #FED7AA; }
 

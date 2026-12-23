@@ -335,8 +335,8 @@ export default function AccessMatrixPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-xs">
               <thead>
-                <tr className="border-b border-[#FFEDD5] bg-[#FFF9F2] text-left text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-                  <th className="sticky left-0 z-10 bg-[#FFF9F2] px-4 py-3">Feature</th>
+                <tr className="border-b border-[#FFEDD5] bg-[#FFFCF7] text-left text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                  <th className="sticky left-0 z-10 bg-[#FFFCF7] px-4 py-3">Feature</th>
                   {FEATURE_ROLES.map((role) => (
                     <th key={role} className="px-2 py-3 text-center whitespace-nowrap">
                       {role.replace('_', ' ')}
@@ -357,7 +357,7 @@ export default function AccessMatrixPage() {
                       return (
                         <td key={role} className="px-2 py-2 text-center">
                           {locked ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFFCF7] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
                               Manage
                             </span>
                           ) : (
@@ -448,7 +448,7 @@ export default function AccessMatrixPage() {
                     type="button"
                     onClick={() => setSelectedUserId(s.id)}
                     className={`w-full rounded-xl border p-3 text-left transition ${
-                      selected ? 'border-[#FF6A00] bg-[#FFF7ED] text-zinc-900 shadow-sm' : 'border-zinc-200 bg-white hover:border-[#FED7AA]'
+                      selected ? 'border-[#FF6A00] bg-[#FFFCF7] text-zinc-900 shadow-sm' : 'border-zinc-200 bg-white hover:border-[#FED7AA]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">

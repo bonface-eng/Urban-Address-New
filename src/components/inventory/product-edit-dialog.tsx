@@ -108,7 +108,7 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-0 sm:p-4"
+      className="app-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/40 p-3 backdrop-blur-md sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label={`Edit ${item.name}`}
@@ -116,7 +116,7 @@ export function ProductEditDialog({ open, item, onClose, onSaved }: Props) {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
-      <div className="flex h-[100dvh] w-full flex-col bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#FFEDD5]">
+      <div className="app-modal-panel flex max-h-[min(92dvh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_28px_90px_-24px_rgba(15,23,42,0.42)]">
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <div className="min-w-0">
             <h3 className="truncate text-sm font-bold text-zinc-900">Edit Product</h3>

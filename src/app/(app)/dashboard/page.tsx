@@ -544,7 +544,7 @@ export default function DashboardPage() {
               ) : <ChartEmptyState title="No department revenue yet" detail="Paid sales by Lounge, Store and Car Wash will be shown here." />}
             </ChartPanel>
 
-            <ChartPanel title="Payment Method Mix" subtitle="Revenue collected by payment type" icon={CreditCard}>
+            <ChartPanel title="Payment Methods" subtitle="Revenue collected by payment type" icon={CreditCard}>
               {data.paymentMix.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>

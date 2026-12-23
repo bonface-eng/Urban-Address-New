@@ -101,7 +101,10 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const filterSummary = useMemo(() => formatActiveFilterSummary(period, station), [period, station]);
+  const filterSummary = useMemo(
+    () => isAdmin ? formatActiveFilterSummary(period, station) : 'Today · Assigned station(s)',
+    [period, station, isAdmin],
+  );
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);

@@ -24,6 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { isFullAdmin } from '@/lib/permissions';
 import { fmtKES, num } from '@/lib/utils';
 import { friendlyError } from '@/lib/messages';
 import { useRealtimeTable } from '@/lib/use-realtime-table';
@@ -31,6 +32,7 @@ import {
   formatActiveFilterSummary,
   getPeriodBounds,
   matchesStation,
+  PERIOD_OPTIONS,
   type StationFilter,
 } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
@@ -93,6 +95,8 @@ export default function DashboardPage() {
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [roleResolved, setRoleResolved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,14 +164,50 @@ export default function DashboardPage() {
     }
   }, [supabase, period, station]);
 
+  // Resolve the signed-in user's authoritative profile before enabling any period selection.
+  // Only ADMIN / SUPER_ADMIN profiles may use historical dashboard periods.
   useEffect(() => {
-    if (!hydrated) return;
-    loadDashboard();
-  }, [loadDashboard, hydrated]);
+    let active = true;
+    const resolveDashboardAccess = async () => {
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || !user) return;
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role,is_super_admin,status,approval_status,disabled')
+          .eq('id', user.id)
+          .maybeSingle();
+        if (profileError || !profile || !active) return;
+        setIsAdmin(isFullAdmin({
+          role: profile.role,
+          isSuperAdmin: Boolean(profile.is_super_admin),
+          status: profile.status,
+          approvalStatus: profile.approval_status,
+          disabled: Boolean(profile.disabled),
+        }));
+      } catch (accessError) {
+        console.warn('[DASHBOARD_PERIOD_ACCESS]', accessError);
+      } finally {
+        if (active) setRoleResolved(true);
+      }
+    };
+    void resolveDashboardAccess();
+    return () => { active = false; };
+  }, [supabase]);
 
-  useRealtimeTable({ table: 'orders', enabled: hydrated, onChange: loadDashboard, onRefetch: loadDashboard });
-  useRealtimeTable({ table: 'inventory', enabled: hydrated, onChange: loadDashboard, onRefetch: loadDashboard });
-  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: hydrated, onChange: loadDashboard, onRefetch: loadDashboard });
+  useEffect(() => {
+    if (!hydrated || !roleResolved) return;
+    if (!isAdmin && period !== 'TODAY') {
+      setPeriod('TODAY');
+      return;
+    }
+    loadDashboard();
+  }, [loadDashboard, hydrated, roleResolved, isAdmin, period, setPeriod]);
+
+  const dashboardRealtimeEnabled = hydrated && roleResolved && (isAdmin || period === 'TODAY');
+  useRealtimeTable({ table: 'orders', enabled: dashboardRealtimeEnabled, onChange: loadDashboard, onRefetch: loadDashboard });
+  useRealtimeTable({ table: 'inventory', enabled: dashboardRealtimeEnabled, onChange: loadDashboard, onRefetch: loadDashboard });
+  useRealtimeTable({ table: 'carwash_commission_ledger', enabled: dashboardRealtimeEnabled, onChange: loadDashboard, onRefetch: loadDashboard });
 
   const data = useMemo(() => {
     const bounds = getPeriodBounds(period);
@@ -378,9 +418,10 @@ export default function DashboardPage() {
       />
 
       <PeriodStationBar
-        period={period}
+        period={isAdmin ? period : 'TODAY'}
+        periodOptions={isAdmin ? PERIOD_OPTIONS : PERIOD_OPTIONS.filter((option) => option.value === 'TODAY')}
         station={station}
-        onPeriodChange={setPeriod}
+        onPeriodChange={isAdmin ? setPeriod : () => undefined}
         onStationChange={setStation}
       />
 

@@ -275,7 +275,7 @@ export default function PayrollPage() {
             <button
               type="button"
               onClick={() => setShowAdvanceModal(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-white px-3.5 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]"
             >
               <Plus className="h-3.5 w-3.5" /> Record Advance
             </button>

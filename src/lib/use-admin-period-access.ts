@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { isFullAdmin } from '@/lib/permissions';
 
-/** Only active ADMIN and SUPER_ADMIN profiles receive historical period-filter access. */
+/** Active ADMIN, SUPER_ADMIN and MANAGER profiles receive historical period-filter access. */
 export function useAdminPeriodAccess() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [resolved, setResolved] = useState(false);

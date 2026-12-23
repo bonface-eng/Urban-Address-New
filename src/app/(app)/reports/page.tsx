@@ -160,7 +160,7 @@ export default function ReportsPage() {
               type="button"
               onClick={loadReports}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7]"
             >
               <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -214,7 +214,7 @@ export default function ReportsPage() {
                 <span className="text-xs text-zinc-500">{report.dayRows.length} day(s)</span>
               </div>
               {report.dayRows.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-zinc-200 bg-[#FAF9F7] px-4 py-12 text-center">
+                <div className="rounded-xl border border-dashed border-zinc-200 bg-[#FFFCF7] px-4 py-12 text-center">
                   <p className="text-sm font-semibold text-zinc-700">No paid sales in this date range.</p>
                   <p className="mt-1 text-xs text-zinc-500">Try widening the dates or selecting another department.</p>
                 </div>
@@ -240,7 +240,7 @@ export default function ReportsPage() {
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     <th className="px-5 py-3">Department</th>
                     <th className="px-5 py-3 text-right">Sales</th>
                     <th className="px-5 py-3 text-right">Revenue</th>
@@ -270,7 +270,7 @@ export default function ReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[740px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     <th className="px-5 py-3">Date & Time</th>
                     <th className="px-5 py-3">Department</th>
                     <th className="px-5 py-3">Status</th>
@@ -282,10 +282,10 @@ export default function ReportsPage() {
                 </thead>
                 <tbody>
                   {filtered.slice(0, 100).map((o) => (
-                    <tr key={o.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                    <tr key={o.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/50">
                       <td className="px-5 py-3 whitespace-nowrap text-zinc-600">{fmtDate(num(o.timestamp_ms) || o.created_at)}</td>
                       <td className="px-5 py-3 text-zinc-800">{TYPE_LABELS[o.type || o.department || ''] || o.type || o.department || '—'}</td>
-                      <td className="px-5 py-3"><span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{o.status || '—'}</span></td>
+                      <td className="px-5 py-3"><span className="rounded-full bg-[#FFFCF7] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">{o.status || '—'}</span></td>
                       <td className="px-5 py-3 text-zinc-600">{o.payment_method || '—'}</td>
                       <td className="px-5 py-3 text-zinc-600">{o.cashier_name || '—'}</td>
                       <td className="px-5 py-3 text-right font-semibold tabular-nums text-zinc-900">{fmtKES(num(o.total))}</td>
@@ -294,7 +294,7 @@ export default function ReportsPage() {
                           type="button"
                           onClick={() => openReceipt(o)}
                           aria-label={`View receipt for order #${o.id.slice(0, 8).toUpperCase()}`}
-                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-[11px] font-bold text-[#C2410C] transition hover:bg-[#FFF7ED]"
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#FED7AA] bg-white px-2.5 text-[11px] font-bold text-[#C2410C] transition hover:bg-[#FFFCF7]"
                         >
                           <Printer className="h-3 w-3 text-[#FF6A00]" /> Receipt
                         </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import {
   buildFilterSearchParams,
   parsePeriodParam,
@@ -21,18 +22,20 @@ interface Options {
 export function usePeriodStationParams(options: Options = {}) {
   const defaultPeriod = options.defaultPeriod ?? 'TODAY';
   const defaultStation = options.defaultStation ?? 'ALL';
+  const { isAdmin, resolved: roleResolved } = useAdminPeriodAccess();
 
   const [period, setPeriodState] = useState<PeriodFilter>(defaultPeriod);
   const [station, setStationState] = useState<StationFilter>(defaultStation);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !roleResolved) return;
     const params = new URLSearchParams(window.location.search);
-    setPeriodState(parsePeriodParam(params.get('period'), defaultPeriod));
+    const requestedPeriod = parsePeriodParam(params.get('period'), defaultPeriod);
+    setPeriodState(isAdmin ? requestedPeriod : 'TODAY');
     setStationState(parseStationParam(params.get('station'), defaultStation));
     setHydrated(true);
-  }, [defaultPeriod, defaultStation]);
+  }, [defaultPeriod, defaultStation, isAdmin, roleResolved]);
 
   const replaceUrl = useCallback((next: { period?: PeriodFilter; station?: StationFilter }) => {
     if (typeof window === 'undefined') return;

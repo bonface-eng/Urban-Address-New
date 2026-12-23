@@ -472,7 +472,7 @@ export default function DashboardPage() {
             ) : (
               <div className="mt-4 grid gap-3 md:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4">
                 {insights.map((insight) => (
-                  <div key={insight.id} className="rounded-xl border border-[#FFEDD5] bg-[#FFF9F2] p-4">
+                  <div key={insight.id} className="rounded-xl border border-[#FFEDD5] bg-[#FFFCF7] p-4">
                     <div className="flex items-start gap-3">
                       <span
                         className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
@@ -515,7 +515,7 @@ export default function DashboardPage() {
           </div>}
 
           <div className="grid gap-4 xl:grid-cols-3">
-            <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">KES</span>}>
+            <ChartPanel title="Sales Performance" subtitle={'Paid revenue trend · ' + filterSummary} icon={TrendingUp} className="xl:col-span-2" action={<span className="rounded-full bg-[#FFFCF7] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">KES</span>}>
               {data.trendBuckets.some((point) => point.sales > 0) ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.trendBuckets} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
@@ -593,7 +593,7 @@ export default function DashboardPage() {
           {isAdmin && <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Activity className="h-5 w-5" /></div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFCF7] text-[#FF6A00]"><Activity className="h-5 w-5" /></div>
                 <div><h2 className="text-sm font-bold text-zinc-900">Business Operations Monitor</h2><p className="mt-0.5 text-xs text-zinc-500">Live indicators · {filterSummary}</p></div>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live data</span>
@@ -639,7 +639,7 @@ function ChartPanel({
     <section className={'min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ' + className}>
       <div className="flex min-h-10 items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#FF6A00]"><Icon className="h-4 w-4" /></div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFFCF7] text-[#FF6A00]"><Icon className="h-4 w-4" /></div>
           <div className="min-w-0"><h2 className="text-sm font-bold text-zinc-900">{title}</h2><p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p></div>
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -676,7 +676,7 @@ function MonitorMetric({
     green: 'bg-emerald-50 text-emerald-700',
     amber: 'bg-amber-50 text-amber-700',
     red: 'bg-red-50 text-red-700',
-    orange: 'bg-[#FFF7ED] text-[#C2410C]',
+    orange: 'bg-[#FFFCF7] text-[#C2410C]',
   };
   return (
     <div className="rounded-xl border border-zinc-100 bg-[#FAF9F7] p-4">
@@ -705,7 +705,7 @@ function DepartmentCard({
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-[#FFEDD5] bg-[#FFF9F2] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5"
+      className="group rounded-2xl border border-[#FFEDD5] bg-[#FFFCF7] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FED7AA] hover:shadow-lg hover:shadow-orange-900/5"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">

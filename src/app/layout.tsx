@@ -116,7 +116,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen bg-[#FAF9F7] text-[#18181B]`}>
+      <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen bg-[#F1F2F5] text-[#18181B]`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

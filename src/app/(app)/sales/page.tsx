@@ -8,6 +8,7 @@ import { friendlyError, MESSAGES } from '@/lib/messages';
 import { useRealtimeTable } from '@/lib/use-realtime-table';
 import { formatActiveFilterSummary, getPeriodBounds } from '@/lib/period-filters';
 import { usePeriodStationParams } from '@/lib/use-period-station-params';
+import { useAdminPeriodAccess } from '@/lib/use-admin-period-access';
 import { PeriodStationBar } from '@/components/filters/period-station-bar';
 import { buildReceiptFromOrder, type StoredOrderLike } from '@/lib/receipt-builder';
 import type { ReceiptData } from '@/lib/receipt-utils';
@@ -33,6 +34,7 @@ const PAGE_SIZE = 25;
 
 export default function SalesPage() {
   const supabase = getSupabaseBrowserClient();
+  const { isAdmin, resolved: roleResolved } = useAdminPeriodAccess();
   const { period, station, setPeriod, setStation, hydrated } = usePeriodStationParams({
     defaultPeriod: 'TODAY',
     defaultStation: 'ALL',
@@ -85,11 +87,15 @@ export default function SalesPage() {
   }, [supabase, period, station, status]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !roleResolved) return;
+    if (!isAdmin && period !== 'TODAY') {
+      setPeriod('TODAY');
+      return;
+    }
     loadSales();
-  }, [loadSales, hydrated]);
+  }, [loadSales, hydrated, roleResolved, isAdmin, period, setPeriod]);
 
-  useRealtimeTable({ table: 'orders', enabled: hydrated, onChange: loadSales, onRefetch: loadSales });
+  useRealtimeTable({ table: 'orders', enabled: hydrated && roleResolved && (isAdmin || period === 'TODAY'), onChange: loadSales, onRefetch: loadSales });
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

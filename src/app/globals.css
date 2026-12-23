@@ -298,3 +298,19 @@ body:has(.signup-auth-page) {
   .shift-auth-content { min-height: 100dvh; }
   .shift-auth-content section { padding-top: .5rem; padding-bottom: .75rem; }
 }
+
+
+/* Shared modal motion and backdrop treatment for dialogs across the application. */
+@keyframes app-modal-backdrop-in {
+  from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+  to { opacity: 1; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
+@keyframes app-modal-panel-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.app-modal-backdrop { animation: app-modal-backdrop-in 180ms ease-out both; }
+.app-modal-panel { transform-origin: center; animation: app-modal-panel-in 220ms cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .app-modal-backdrop, .app-modal-panel { animation: none !important; }
+}

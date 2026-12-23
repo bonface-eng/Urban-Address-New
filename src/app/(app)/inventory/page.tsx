@@ -282,7 +282,7 @@ export default function InventoryPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={loading || filtered.length === 0}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFF7ED] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#FED7AA] bg-white px-4 text-xs font-bold uppercase tracking-wider text-[#C2410C] hover:bg-[#FFFCF7] disabled:opacity-50"
             >
               <Download className="h-4 w-4" /> Export CSV
             </button>
@@ -306,7 +306,7 @@ export default function InventoryPage() {
       )}
 
       {notice && (
-        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#C2410C]">
+        <div role="status" className="rounded-xl border border-[#FED7AA] bg-[#FFFCF7] px-4 py-3 text-sm text-[#C2410C]">
           {notice}
         </div>
       )}
@@ -320,7 +320,7 @@ export default function InventoryPage() {
               aria-pressed={tab === t.id}
               onClick={() => { setTab(t.id); setShowLow(false); setPage(1); }}
               className={`min-h-[44px] rounded-full px-4 text-[11px] font-bold uppercase tracking-wider transition ${
-                tab === t.id ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#FFEDD5]'
+                tab === t.id ? 'bg-[#FF6A00] text-white shadow-sm shadow-orange-200' : 'bg-[#FFFCF7] text-[#C2410C] hover:bg-[#FFEDD5]'
               }`}
             >
               {t.label}
@@ -397,7 +397,7 @@ export default function InventoryPage() {
         {loading ? (
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-52 animate-pulse rounded-2xl border border-zinc-200 bg-[#FAF9F7]" />
+              <div key={i} className="h-52 animate-pulse rounded-2xl border border-zinc-200 bg-[#FFFCF7]" />
             ))}
           </div>
         ) : visible.length === 0 ? (
@@ -420,7 +420,7 @@ export default function InventoryPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b border-zinc-100 bg-[#FAF9F7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <tr className="border-b border-zinc-100 bg-[#FFFCF7] text-left text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                   <th className="px-5 py-3">{isServicesTab ? 'Service' : 'Product'}</th>
                   <th className="px-4 py-3">Category</th>
                   <th className="px-4 py-3">{isServicesTab ? 'Type' : 'Area'}</th>
@@ -441,14 +441,14 @@ export default function InventoryPage() {
                   const missing = costMissing(p);
                   const margin = marginPct(p);
                   return (
-                    <tr key={p.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFF9F2]/50">
+                    <tr key={p.id} className="border-b border-zinc-100 last:border-0 hover:bg-[#FFFCF7]/50">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           {p.image_url?.trim() ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={p.image_url} alt={p.name} loading="lazy" className="h-9 w-9 shrink-0 rounded-lg border border-zinc-200 bg-white object-contain" />
                           ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-[#FAF9F7] text-zinc-300">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-[#FFFCF7] text-zinc-300">
                               <Package className="h-4 w-4" aria-hidden="true" />
                             </div>
                           )}
@@ -460,7 +460,7 @@ export default function InventoryPage() {
                       </td>
                       <td className="px-4 py-3 text-zinc-600">{p.category || '—'}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
+                        <span className="rounded-full bg-[#FFFCF7] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
                           {isServicesTab ? p.service_type || 'CARWASH' : p.unit || '—'}
                         </span>
                       </td>
@@ -497,7 +497,7 @@ export default function InventoryPage() {
                                 title={isAdmin ? 'Click to adjust by custom quantity' : undefined}
                                 className={`min-w-[2.25rem] text-center font-bold tabular-nums ${
                                   out ? 'text-red-600' : low ? 'text-[#C2410C]' : 'text-zinc-900'
-                                } ${isAdmin ? 'cursor-pointer rounded px-1 hover:bg-[#FFF7ED]' : ''}`}
+                                } ${isAdmin ? 'cursor-pointer rounded px-1 hover:bg-[#FFFCF7]' : ''}`}
                               >
                                 {stock}
                               </button>
@@ -527,7 +527,7 @@ export default function InventoryPage() {
                         ) : out ? (
                           <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700">Out</span>
                         ) : low ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFFCF7] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C]">
                             <AlertTriangle className="h-3 w-3" /> Low
                           </span>
                         ) : (
@@ -540,7 +540,7 @@ export default function InventoryPage() {
                             type="button"
                             onClick={() => setEditingItem(p)}
                             aria-label={`Edit ${p.name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFF7ED] hover:text-[#C2410C]"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-[#FF6A00] hover:bg-[#FFFCF7] hover:text-[#C2410C]"
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
@@ -557,10 +557,10 @@ export default function InventoryPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3 text-xs text-zinc-500">
           <span>Showing {visible.length} of {filtered.length} items (page {safePage} of {totalPages})</span>
           <div className="flex items-center gap-1.5">
-            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFFCF7] disabled:opacity-40">
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
-            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFF7ED] disabled:opacity-40">
+            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 px-3 font-semibold text-zinc-700 hover:bg-[#FFFCF7] disabled:opacity-40">
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

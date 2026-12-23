@@ -91,7 +91,7 @@
 .auth-primary-button:hover { background: #EA580C; }
 .auth-primary-button:disabled { cursor: wait; opacity: .6; }
 .auth-secondary-button { border: 1px solid #FED7AA; background: #FFFFFF; color: #27272A; cursor: pointer; }
-.auth-secondary-button:hover { border-color: #FF6A00; background: #FFF7ED; color: #C2410C; }
+.auth-secondary-button:hover { border-color: #FF6A00; background: #FFFCF7; color: #C2410C; }
 .auth-divider { display: flex; align-items: center; gap: .75rem; margin: 1.05rem 0 .75rem; color: #71717A; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #FFEDD5; content: ''; }
 .auth-error { margin: 0; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; padding: .65rem .8rem; color: #b91c1c; font-size: .8rem; font-weight: 500; }

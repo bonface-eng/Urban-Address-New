@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 40 20% 97%;
+    --background: 220 18% 96%;
     --foreground: 0 0% 4%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 4%;
@@ -12,23 +12,23 @@
     --popover-foreground: 0 0% 4%;
     --primary: 25 100% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 33 100% 97%;
+    --secondary: 34 100% 95%;
     --secondary-foreground: 21 90% 38%;
-    --muted: 36 20% 95%;
+    --muted: 220 16% 95%;
     --muted-foreground: 240 4% 45%;
-    --accent: 33 100% 96%;
+    --accent: 34 100% 94%;
     --accent-foreground: 21 90% 38%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 89%;
-    --input: 240 6% 89%;
+    --border: 220 13% 90%;
+    --input: 220 13% 90%;
     --ring: 25 100% 50%;
     --radius: 0.75rem;
   }
   * { @apply border-border; }
   html, body { min-height: 100dvh; }
   body {
-    @apply bg-[#FFFCF7] text-[#18181B] antialiased selection:bg-[#FF6A00]/10 selection:text-[#C2410C];
+    @apply bg-[#F1F2F5] text-[#171717] antialiased selection:bg-[#FF6A00]/10 selection:text-[#C2410C];
     font-size: clamp(0.875rem, 0.84rem + 0.1vw, 1rem);
   }
 }
@@ -117,9 +117,9 @@
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #FFFCF7; }
+::-webkit-scrollbar-track { background: #F1F2F5; }
 ::-webkit-scrollbar-thumb { background: #E4E4E7; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #FED7AA; }
+::-webkit-scrollbar-thumb:hover { background: #F5DCC7; }
 
 @media print {
   @page {

@@ -72,7 +72,7 @@ export function StockAdjustDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="app-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/40 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={`Adjust stock for ${itemName}`}
@@ -80,7 +80,7 @@ export function StockAdjustDialog({
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#FFEDD5] bg-white shadow-2xl">
+      <div className="app-modal-panel w-full max-w-md rounded-2xl border border-white/70 bg-white shadow-[0_28px_90px_-24px_rgba(15,23,42,0.42)]">
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <div className="min-w-0">
             <h3 className="truncate text-sm font-bold text-zinc-900">Adjust Stock</h3>

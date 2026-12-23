@@ -32,7 +32,12 @@ export function usePeriodStationParams(options: Options = {}) {
     if (typeof window === 'undefined' || !roleResolved) return;
     const params = new URLSearchParams(window.location.search);
     const requestedPeriod = parsePeriodParam(params.get('period'), defaultPeriod);
-    setPeriodState(isAdmin ? requestedPeriod : 'TODAY');
+    const effectivePeriod = isAdmin ? requestedPeriod : 'TODAY';
+    setPeriodState(effectivePeriod);
+    if (!isAdmin && requestedPeriod !== 'TODAY') {
+      const qs = buildFilterSearchParams(window.location.search, { period: 'TODAY' });
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs}${window.location.hash}`);
+    }
     setStationState(parseStationParam(params.get('station'), defaultStation));
     setHydrated(true);
   }, [defaultPeriod, defaultStation, isAdmin, roleResolved]);
